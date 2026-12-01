@@ -1,0 +1,22 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head %}
+{% set S = content.staff %}
+{% block title %}Our staff · {{ site.name }}{% endblock %}
+{% block description %}{{ S.intro }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("About", "/about/"), ("Our staff", "/about/staff/")] %}
+{% set title = "Our staff" %}
+{% set lede = S.intro %}
+{% include "partials/page_head.html.j2" %}
+<section class="wrap section">
+{% for g in S.groups %}
+<div class="staff-group">
+{{ section_head(g.title, level=2) }}
+<div class="table-scroll"><table class="data"><thead><tr><th>Name</th><th>Role</th><th>Subject</th></tr></thead>
+<tbody>{% for m in g.people %}<tr><td>{{ m.name }}</td><td>{{ m.role }}</td><td>{{ m.subject or "" }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% else %}
+<div class="callout"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>The staff list is on its way.</b><div>It is being put together with each person's agreement to be listed. Leadership is on the <a href="/about/leadership/">leadership page</a>.</div></div></div>
+{% endfor %}
+</section>
+{% endblock %}

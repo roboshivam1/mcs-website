@@ -1,0 +1,24 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head, button %}
+{% from "components/content.html.j2" import ask_office %}
+{% block title %}Contact · {{ site.name }}{% endblock %}
+{% block description %}How to reach {{ site.name }}, Malviya Nagar, Jaipur: address, office phone, WhatsApp, email and hours.{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Contact", "/contact/")] %}
+{% set title = "Contact us" %}
+{% set lede = "The office is open " ~ school.office_hours ~ ". WhatsApp is the quickest way to reach us." %}
+{% include "partials/page_head.html.j2" %}
+<section class="wrap section split" style="--basis: 380px; align-items: stretch">
+<div class="contact-cards" style="flex-grow: 1">
+<div class="side-card"><b class="side-h">Visit</b><p>{% for line in school.address %}{{ line }}<br>{% endfor %}</p><p><a href="{{ school.map }}">Open in Google Maps ↗</a></p></div>
+<div class="side-card side-neel"><b class="side-h">Talk to us</b>
+<p>Office <a href="tel:{{ school.phone_office|replace('-', '') }}">{{ school.phone_office }}</a><br>WhatsApp <a href="{{ wa() }}">{{ site.whatsapp.display }}</a><br><a href="mailto:{{ school.email }}">{{ school.email }}</a></p>
+<p>{{ school.office_hours }}</p></div>
+{% if content.kidszone %}<div class="side-card side-haldi"><b class="side-h">Kids Zone branches</b>{% for b in content.kidszone.branches %}<p><b>{{ b.name }}</b><br>{{ b.line }}{% if b.map %} · <a href="{{ b.map }}">Maps ↗</a>{% endif %}</p>{% endfor %}</div>{% endif %}
+</div>
+<div class="map-box" style="flex-grow: 1.4">
+<iframe title="Map: {{ site.name }}" src="https://www.google.com/maps?q={{ school.map.split('query=')[1] }}&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+</section>
+<div class="wrap" style="padding-bottom: clamp(48px, 6vw, 88px)">{{ ask_office() }}</div>
+{% endblock %}

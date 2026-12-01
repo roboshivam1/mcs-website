@@ -529,6 +529,70 @@ class GymkhanaPage(Model):
     max_clubs: int = Field(default=2, ge=1, le=4)
 
 
+class TourStop(Model):
+    title: Short
+    text: str
+    photo: str
+
+
+class LifePage(Model):
+    intro: str
+    tour: list[TourStop] = Field(min_length=1)
+    tour_sample: bool = False
+
+
+class Stage(Model):
+    id: Slug
+    title: Short
+    classes: Short
+    text: str
+    points: list[str] = []
+    photo: str | None = None
+    link: str | None = None
+    link_label: str | None = None
+
+
+class LearningPage(Model):
+    intro: str
+    stages: list[Stage] = Field(min_length=1)
+    sample: bool = False
+
+
+class StaffMember(Model):
+    name: Short
+    role: Short
+    subject: str | None = None
+
+
+class StaffGroup(Model):
+    title: Short
+    people: list[StaffMember] = []
+
+
+class StaffPage(Model):
+    intro: str
+    groups: list[StaffGroup] = []
+
+
+class Opening(Model):
+    title: Short
+    kind: Literal["Full time", "Part time", "Contract"] = "Full time"
+    details: str = ""
+    sample: bool = False
+
+
+class CareersPage(Model):
+    intro: str
+    email: str
+    how: list[str]
+    openings: list[Opening] = []
+
+
+class ParentsPage(Model):
+    intro: str
+    faq: list[Question] = []
+
+
 # ----------------------------------------------------------------------------- loading
 
 @dataclass
@@ -548,6 +612,11 @@ class Content:
     disclosure: DisclosurePage | None = None
     kidszone: KidsZonePage | None = None
     gymkhana: GymkhanaPage | None = None
+    life: LifePage | None = None
+    learning: LearningPage | None = None
+    staff: StaffPage | None = None
+    careers: CareersPage | None = None
+    parents: ParentsPage | None = None
     hidden_samples: int = 0
 
     # ---- views the templates use
@@ -899,6 +968,15 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     c.disclosure = ld.page("disclosure", DisclosurePage)
     c.kidszone = ld.page("kids-zone", KidsZonePage)
     c.gymkhana = ld.page("gymkhana", GymkhanaPage)
+    c.life = ld.page("life", LifePage)
+    c.learning = ld.page("learning", LearningPage)
+    c.staff = ld.page("staff", StaffPage)
+    c.careers = ld.page("careers", CareersPage)
+    c.parents = ld.page("parents", ParentsPage)
+    if c.careers and production:
+        before = len(c.careers.openings)
+        c.careers.openings = [o for o in c.careers.openings if not o.sample]
+        ld.hidden += before - len(c.careers.openings)
     if c.gymkhana:
         clubs = {k.slug for k in c.clubs}
         for e in c.gymkhana.events:
@@ -930,6 +1008,10 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if c.kidszone:
         refs += [("pages/kids-zone.yaml", m.title, m.photo) for m in c.kidszone.day]
         refs += [("pages/kids-zone.yaml", m.name, m.photo) for m in c.kidszone.celebrations]
+    if c.life:
+        refs += [("pages/life.yaml", t.title, t.photo) for t in c.life.tour]
+    if c.learning:
+        refs += [("pages/learning.yaml", st.title, st.photo) for st in c.learning.stages]
     if c.gymkhana:
         refs += [("pages/gymkhana.yaml", "mosaic", pid) for pid in c.gymkhana.mosaic]
         refs += [("pages/gymkhana.yaml", e.title, e.photo) for e in c.gymkhana.events]

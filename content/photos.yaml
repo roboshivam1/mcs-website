@@ -48,3 +48,9 @@ A2: {caption: "The building in 2008, from the old album", ratio: 4/3, min: 1200}
 A3: {caption: "The building today, from the same spot as A2", ratio: 4/3, min: 2400}
 A4: {caption: "Uniform guide: summer, winter and house dress", ratio: 16/9, min: 3200}
 A5: {caption: "A family on a campus tour with a teacher", ratio: 5/4, min: 2400}
+
+# Added with Life at MCS and Learning (build step 4d)
+L1: {caption: "A science lab, students at work", ratio: 4/3, min: 2400}
+L2: {caption: "The library, a student reading", ratio: 4/3, min: 2400}
+L3: {caption: "A primary class: a group activity at the tables", ratio: 4/3, min: 2400}
+L4: {caption: "A Class XI or XII class in progress", ratio: 4/3, min: 2400}

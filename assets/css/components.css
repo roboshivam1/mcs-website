@@ -557,3 +557,64 @@ a.leader:hover em { text-decoration: underline; }
 @keyframes fly { to { transform: translate(60px, -160px) rotate(-30deg); opacity: 0; } }
 .patang-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; background: var(--geru-600); color: #fff; padding: 14px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .patang-toast:hover { color: #fff; }
+
+/* ---------- Life at MCS: albums, tour, gallery ---------- */
+.albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+.album-card { display: grid; gap: 6px; text-decoration: none; color: var(--neel-900); }
+.album-card .slot { aspect-ratio: 4 / 3; }
+.album-card b { font-size: 20px; margin-top: 6px; }
+.album-card span { font-size: 15px; color: var(--stone-600); }
+.album-card:hover b { color: var(--geru-600); }
+.wall-week + .wall-week { margin-top: 40px; }
+.wall-week .month-label { margin-top: 0; margin-bottom: 14px; }
+
+.tour { position: relative; }
+.tour-track { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding-bottom: 6px; }
+.tour-track::-webkit-scrollbar { display: none; }
+.tour-stop { flex: 0 0 min(760px, 86%); scroll-snap-align: start; display: grid; gap: 12px; }
+.tour-stop .slot { aspect-ratio: 16 / 9; }
+.tour-stop figcaption { display: grid; gap: 2px; }
+.tour-stop b { font-size: 24px; color: var(--neel-900); }
+.tour-n { font-size: 14px; font-weight: 650; color: var(--geru-600); }
+.tour-nav { display: flex; gap: 10px; margin-top: 16px; }
+.tour-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--neel-900); color: var(--chuna); font: 700 22px/1 inherit; cursor: pointer; }
+.tour-btn:hover { background: var(--neel-700); }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.gallery-item { padding: 0; border: 0; background: none; border-radius: 14px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
+.gallery-item img, .gallery-item .ph, .gallery-item .slot { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
+div.gallery-item { cursor: default; }
+@media (max-width: 600px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } }
+.lightbox { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+.lightbox::backdrop { background: rgba(30,26,22,.92); }
+.lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 12px; display: block; margin: 0 auto; }
+.lightbox p { color: var(--chuna); text-align: center; margin-top: 10px; }
+.lb-nav { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+
+/* ---------- Learning ---------- */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.stage.flip .stage-photo { order: 2; }
+.stage-photo .slot { aspect-ratio: 4 / 3; }
+.stage-text { display: grid; gap: 14px; justify-items: start; }
+.stage-text .t-title { color: var(--neel-900); }
+.stage-points { list-style: none; display: grid; gap: 8px; }
+.stage-points li { display: flex; gap: 10px; }
+.stage-points li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--haldi-500); margin-top: .5em; flex: none; }
+@media (max-width: 760px) { .stage { grid-template-columns: 1fr; } .stage.flip .stage-photo { order: 0; } }
+
+/* ---------- Careers, staff, contact, 404 ---------- */
+.opening { padding: 20px 0; border-bottom: 1px solid var(--stone-300); display: grid; gap: 8px; }
+.opening:first-of-type { border-top: 2px solid var(--neel-900); }
+.how { padding-left: 1.2em; display: grid; gap: 8px; }
+.staff-group + .staff-group { margin-top: 40px; }
+.contact-cards { display: grid; gap: 14px; align-content: start; }
+.map-box { min-height: 420px; border-radius: 24px; overflow: hidden; background: var(--stone-100); }
+.map-box iframe { width: 100%; height: 100%; min-height: 420px; border: 0; display: block; }
+.lost { display: flex; flex-wrap: wrap; align-items: center; gap: 40px; min-height: 60vh; }
+.lost .t-display { color: var(--neel-900); margin-top: 6px; }
+.lost .t-lede { margin-top: 14px; max-width: 30em; }
+.lost-kite { animation: sway 5s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes sway { 50% { transform: translateY(-12px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .lost-kite { animation: none; } }
+.stage-photo .slot-circle { aspect-ratio: 1; max-width: 380px; margin-inline: auto; box-shadow: 0 0 0 8px #fff; }
+@media (max-width: 600px) { .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .album-card b { font-size: 16px; } .album-card span { font-size: 13px; } }

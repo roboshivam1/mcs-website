@@ -33,6 +33,11 @@ Replace a sample with the real thing and delete the `sample: true` line.
 | Mandatory disclosure | `pages/disclosure.yaml`, scans in `disclosure/` | Scans as images, not PDFs |
 | Kids Zone | `pages/kids-zone.yaml`, recordings in `kids-zone/audio/` | Letters play the recording if there is one, else the phone's voice |
 | Gymkhana: intro, photos, events | `pages/gymkhana.yaml` | The Gymkhana team's file, with `clubs/` and the council in `people.yaml` |
+| Life at MCS: intro and campus tour | `pages/life.yaml` | Albums and the Wall have their own files |
+| Learning, one block per stage | `pages/learning.yaml` | |
+| Parents' corner questions | `pages/parents.yaml` | The rest of the page gathers itself |
+| Staff list | `pages/staff.yaml` | Only people who agreed to be listed |
+| Teaching openings | `pages/careers.yaml` | With none, the page says so |
 
 ## Who a notice is for
 

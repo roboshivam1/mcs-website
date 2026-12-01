@@ -1,0 +1,55 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head %}
+{% from "components/media.html.j2" import photo_slot, wall_card %}
+{% from "components/content.html.j2" import houses %}
+{% set L = content.life %}
+{% set week = content.wall[0] if content.wall else none %}
+{% block title %}Life at {{ site.short_name }} · {{ site.name }}{% endblock %}
+{% block description %}{{ L.intro }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Life at " ~ site.short_name, "/life/")] %}
+{% set title = "Life at " ~ site.short_name %}
+{% set lede = L.intro %}
+{% set anchors = [("albums", "Albums"), ("wall", "Wall of Prayaas"), ("tour", "Campus tour"), ("houses", "Houses")] %}
+{% include "partials/page_head.html.j2" %}
+
+<section class="wrap section" id="albums">
+{{ section_head("Albums", lede="Every event, in photos. Newest first.") }}
+{% if content.albums %}
+<div class="albums">{% for a in content.albums %}
+<a class="album-card" href="{{ a.url }}">
+{% if a.cover_src %}<figure class="slot slot-round"><img src="{{ a.cover_src }}" alt="" loading="lazy"></figure>{% elif a.photo %}{{ photo_slot(a.photo, round=true) }}{% else %}<figure class="slot slot-round"><div class="ph">Photos coming</div></figure>{% endif %}
+<b>{{ a.title }}</b><span>{{ a.date|datefmt('%B %Y') }} · {{ a.photos|length or a.placeholders }} photo{{ 's' if (a.photos|length or a.placeholders) != 1 }}</span>
+</a>
+{% endfor %}</div>
+{% if content.albums|selectattr("sample")|list %}<p class="t-small" style="margin-top: 12px">Sample albums.</p>{% endif %}
+{% else %}<p>Albums are on their way.</p>{% endif %}
+</section>
+
+{% if week %}
+<section class="jaal-chuna" id="wall">
+<div class="wrap section">
+{{ section_head("Wall of Prayaas", "Every week's wall", "/life/wall/", lede="Efforts we noticed this week. Not always the top mark.") }}
+<div class="grid wall-row" style="--min: 220px">{% for e in week.entries %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
+</div>
+</section>
+{% endif %}
+
+<section class="wrap section" id="tour">
+{{ section_head("Campus tour", lede="A walk through the school, stop by stop. Swipe, or use the arrows.") }}
+<div class="tour" data-tour>
+<div class="tour-track">{% for t in L.tour %}
+<figure class="tour-stop" id="stop-{{ loop.index }}">{{ photo_slot(t.photo, round=true) }}<figcaption><span class="tour-n">{{ loop.index }} / {{ L.tour|length }}</span><b>{{ t.title }}</b><span>{{ t.text }}</span></figcaption></figure>
+{% endfor %}</div>
+<div class="tour-nav"><button class="tour-btn" type="button" data-prev aria-label="Previous stop">←</button><button class="tour-btn" type="button" data-next aria-label="Next stop">→</button></div>
+</div>
+{% if L.tour_sample %}<p class="t-small" style="margin-top: 12px">Sample tour: stops and words to be confirmed by the school.</p>{% endif %}
+</section>
+
+<section class="bg-sand" id="houses">
+<div class="wrap section">
+{{ section_head("Four houses", lede="Every student belongs to one, from Class I to XII.") }}
+{{ houses() }}
+</div>
+</section>
+{% endblock %}

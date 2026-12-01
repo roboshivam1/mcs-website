@@ -1,0 +1,26 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head, button %}
+{% set C = content.careers %}
+{% block title %}Teach at {{ site.short_name }} · {{ site.name }}{% endblock %}
+{% block description %}Teaching positions at {{ site.name }}, Jaipur, and how to apply.{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Teach at " ~ site.short_name, "/careers/")] %}
+{% set title = "Teach at " ~ site.short_name %}
+{% set lede = C.intro %}
+{% include "partials/page_head.html.j2" %}
+<section class="wrap section split" style="--basis: 380px; align-items: flex-start">
+<div style="flex-grow: 1.4">
+{{ section_head("Open positions") }}
+{% for o in C.openings %}
+<article class="opening"><div class="chip-row"><span class="chip chip-tag chip-on">{{ o.kind }}</span>{% if o.sample %}<span class="chip chip-tag">Sample</span>{% endif %}</div><h3 class="t-heading">{{ o.title }}</h3>{% if o.details %}<p>{{ o.details }}</p>{% endif %}<a href="mailto:{{ C.email }}?subject={{ ('Application: ' ~ o.title)|urlencode }}">Apply by email →</a></article>
+{% else %}
+<p class="t-lede">No openings right now. We still welcome CVs from good teachers; we keep them for the next vacancy.</p>
+{% endfor %}
+</div>
+<div class="side-card side-neel">
+<b class="side-h">How to apply</b>
+<ol class="how">{% for h in C.how %}<li>{{ h }}</li>{% endfor %}</ol>
+{{ button("Email your CV", "mailto:" ~ C.email ~ "?subject=" ~ ("CV: subject and classes you teach"|urlencode), "haldi") }}
+</div>
+</section>
+{% endblock %}

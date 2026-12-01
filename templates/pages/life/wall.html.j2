@@ -1,0 +1,19 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs %}
+{% from "components/media.html.j2" import wall_card %}
+{% block title %}Wall of Prayaas · {{ site.name }}{% endblock %}
+{% block description %}Efforts noticed at {{ site.name }}, week by week. Not always the top mark.{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Life at " ~ site.short_name, "/life/"), ("Wall of Prayaas", "/life/wall/")] %}
+{% set title = "Wall of Prayaas" %}
+{% set lede = "Efforts we noticed, week by week. Not always the top mark. First name and class only." %}
+{% include "partials/page_head.html.j2" %}
+<section class="wrap section">
+{% for w in content.wall %}
+<div class="wall-week">
+<h2 class="month-label">Week of {{ w.week|datefmt('%-d %B %Y') }}{% if w.sample %} · sample{% endif %}</h2>
+<div class="grid" style="--min: 220px">{% for e in w.entries %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
+</div>
+{% else %}<p>The first wall goes up soon.</p>{% endfor %}
+</section>
+{% endblock %}

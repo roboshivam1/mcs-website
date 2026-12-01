@@ -1,0 +1,28 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head, button %}
+{% from "components/media.html.j2" import photo_slot %}
+{% set Ln = content.learning %}
+{% block title %}Learning · {{ site.name }}{% endblock %}
+{% block description %}{{ Ln.intro }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Learning", "/learning/")] %}
+{% set title = "Learning" %}
+{% set lede = Ln.intro %}
+{% set anchors = Ln.stages|pairs("id", "title") %}
+{% include "partials/page_head.html.j2" %}
+{% for st in Ln.stages %}
+<section class="{{ 'bg-sand' if loop.index is even else '' }}" id="{{ st.id }}">
+<div class="wrap section stage{% if loop.index is even %} flip{% endif %}">
+<div class="stage-photo">{% if st.photo %}{{ photo_slot(st.photo, round=true) }}{% endif %}</div>
+<div class="stage-text">
+<p class="from-k">{{ st.classes }}</p>
+<h2 class="t-title">{{ st.title }}</h2>
+<p class="t-lede">{{ st.text }}</p>
+{% if st.points %}<ul class="stage-points">{% for pt in st.points %}<li>{{ pt }}</li>{% endfor %}</ul>{% endif %}
+{% if st.link %}{{ button(st.link_label or "Find out more", st.link, "haldi") }}{% endif %}
+</div>
+</div>
+</section>
+{% endfor %}
+{% if Ln.sample %}<p class="wrap t-small" style="padding-block: 0 32px">Sample wording: each stage's subjects and timetable come from the school.</p>{% endif %}
+{% endblock %}

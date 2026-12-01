@@ -144,11 +144,15 @@ def route_for(template: Path) -> Path:
     rel = template.relative_to(TEMPLATES / "pages")
     name = rel.name.removesuffix(".html.j2")
     folder = rel.parent
+    if name == "404":
+        return folder / "404.html"
     return folder / "index.html" if name == "index" else folder / name / "index.html"
 
 
 def url_for(route: Path) -> str:
     """about/leadership/index.html -> /about/leadership/"""
+    if route.name == "404.html":
+        return "/404"
     parent = str(route.parent)
     return "/" if parent == "." else f"/{parent}/"
 
@@ -157,6 +161,8 @@ def collection_pages(content: Content):
     """(template, route, extra context) for every page made from content: one per notice, and so on."""
     for n in content.notices:
         yield "collections/notice.html.j2", Path("notices") / n.slug / "index.html", {"notice": n}
+    for a in content.albums:
+        yield "collections/album.html.j2", Path("life") / "albums" / a.slug / "index.html", {"album": a}
     for k in content.clubs:
         yield "collections/club.html.j2", Path("gymkhana") / "clubs" / k.slug / "index.html", {"club": k}
 

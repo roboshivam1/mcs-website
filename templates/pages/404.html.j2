@@ -1,0 +1,15 @@
+{% extends "base.html.j2" %}
+{% from "kz/patang.html.j2" import patang %}
+{% from "components/ui.html.j2" import button %}
+{% block title %}Page not found · {{ site.name }}{% endblock %}
+{% block main %}
+<section class="wrap section lost">
+<div class="lost-kite">{{ patang(200, "wink", "Patang the kite, flying away") }}</div>
+<div>
+<p class="from-k">Error 404</p>
+<h1 class="t-display">This page flew away.</h1>
+<p class="t-lede">Patang went looking for it and couldn't find it either. It may have moved when the new website arrived.</p>
+<div class="cluster" style="margin-top: 26px">{{ button("Go to the home page", "/", "haldi") }}{{ button("Notice board", "/notices/", "line") }}{{ button("Ask the office", style="line", wa_text="Hello, I was looking for a page on the website: ") }}</div>
+</div>
+</section>
+{% endblock %}

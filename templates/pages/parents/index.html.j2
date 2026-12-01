@@ -1,0 +1,49 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head, button %}
+{% from "components/notices.html.j2" import notice_row, events_list %}
+{% from "components/cards.html.j2" import link_card %}
+{% from "components/content.html.j2" import faq, ask_office %}
+{% set P = content.parents %}
+{% block title %}Parents' corner · {{ site.name }}{% endblock %}
+{% block description %}{{ P.intro }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Parents' corner", "/parents/")] %}
+{% set title = "Parents' corner" %}
+{% set lede = P.intro %}
+{% include "partials/page_head.html.j2" %}
+
+<section class="wrap section split" style="--basis: 440px; align-items: flex-start">
+<div style="flex-grow: 1.4">
+{{ section_head("Latest notices", "Notice board", "/notices/") }}
+<div class="notices">{% for n in (content.pinned(today) + content.latest(today, 4))[:4] %}{{ notice_row(n.row(today)) }}{% else %}<p style="padding: 18px 0">No notices yet.</p>{% endfor %}</div>
+</div>
+<div class="side-card">
+<b class="side-h">Coming up</b>
+{{ events_list(content.upcoming(today, 6)) }}
+<p style="margin-top: 12px"><a href="/calendar/mcs.ics">Add the school calendar to my phone →</a></p>
+</div>
+</section>
+
+<section class="bg-sand">
+<div class="wrap section">
+{{ section_head("Everything else") }}
+<div class="grid" style="--min: 260px">
+{{ link_card("/parents/rules/", "Rules and policies", "Timings, leave, fees, conduct and meeting teachers.", "Read", "neel") }}
+{{ link_card("/parents/rules/#fees", "Fees", "How and when fees are paid, late fees and refunds.", "See the rules") }}
+{{ link_card("/parents/rules/#uniform", "Uniform", "Summer, winter and house dress.", "See the guide") }}
+{{ link_card("/parents/rules/#transport", "Transport", "School conveyance and its fee.", "Find out") }}
+{{ link_card("/admissions/", "Admissions " ~ school.admissions.session, "The class finder, the enquiry and campus visits.", "Start", "haldi") }}
+{{ link_card(wa("Hello, could you share the book list for Class "), "Book lists", "One list per class. Coming to this page; until then, ask the office.", "Ask on WhatsApp") }}
+</div>
+</div>
+</section>
+
+{% if P.faq %}
+<section class="wrap section">
+{{ section_head("Questions parents ask") }}
+{{ faq(P.faq|pairs("q", "a")) }}
+</section>
+{% endif %}
+
+<div class="wrap" style="padding-bottom: clamp(48px, 6vw, 88px)">{{ ask_office() }}</div>
+{% endblock %}

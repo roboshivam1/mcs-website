@@ -1,0 +1,10 @@
+# Life at MCS. The campus tour is a walk through the school, one stop at a time.
+intro: "Assemblies, houses, clubs, the annual function and every ordinary day in between."
+tour:
+  - {title: The main gate, text: "Where every morning starts, and where Kids Zone waves goodbye.", photo: A1}
+  - {title: Classrooms, text: "Smart boards and small groups, from Class I to XII.", photo: P4}
+  - {title: Science labs, text: "Physics, chemistry and biology labs for the senior classes.", photo: L1}
+  - {title: The library, text: "Books for every class, and a quiet corner to read.", photo: L2}
+  - {title: The ground, text: "House practice, Sports Day and the morning assembly.", photo: P11}
+  - {title: The stage, text: "Prayaas, the investiture and every assembly performance.", photo: P12}
+tour_sample: true

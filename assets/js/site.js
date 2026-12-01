@@ -90,3 +90,29 @@ document.querySelectorAll("[data-sticker]").forEach((btn) => btn.addEventListene
   document.body.append(toast);
   setTimeout(() => toast.remove(), 5000);
 }));
+
+// Campus tour arrows.
+document.querySelectorAll("[data-tour]").forEach((tour) => {
+  const track = tour.querySelector(".tour-track");
+  const step = () => track.querySelector(".tour-stop").getBoundingClientRect().width + 18;
+  tour.querySelector("[data-prev]").addEventListener("click", () => track.scrollBy({ left: -step() }));
+  tour.querySelector("[data-next]").addEventListener("click", () => track.scrollBy({ left: step() }));
+});
+
+// Album lightbox.
+document.querySelectorAll("[data-gallery]").forEach((gal) => {
+  const box = document.getElementById("lightbox");
+  if (!box || !box.showModal) return;
+  const items = [...gal.querySelectorAll("[data-full]")];
+  let i = 0;
+  const show = (n) => {
+    i = (n + items.length) % items.length;
+    box.querySelector("img").src = items[i].dataset.full;
+    box.querySelector("img").alt = items[i].querySelector("img").alt;
+    box.querySelector("p").textContent = items[i].dataset.caption || "";
+  };
+  items.forEach((it, n) => it.addEventListener("click", () => { show(n); box.showModal(); }));
+  box.querySelector("[data-lb-prev]").addEventListener("click", () => show(i - 1));
+  box.querySelector("[data-lb-next]").addEventListener("click", () => show(i + 1));
+  box.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(i - 1); if (e.key === "ArrowRight") show(i + 1); });
+});

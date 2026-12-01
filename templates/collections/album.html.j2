@@ -1,0 +1,22 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs %}
+{% from "components/media.html.j2" import photo_slot %}
+{% set a = album %}
+{% block title %}{{ a.title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ a.title }}, {{ a.date|datefmt('%B %Y') }}. {{ a.summary }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Life at " ~ site.short_name, "/life/"), (a.title, a.url)] %}
+{% set title = a.title %}
+{% set lede = a.date|datefmt ~ (". " ~ a.summary if a.summary else "") %}
+{% include "partials/page_head.html.j2" %}
+<section class="wrap section">
+{% if a.photos %}
+<div class="gallery" data-gallery>{% for p in a.photos %}<button class="gallery-item" type="button" data-full="{{ p.src }}" data-caption="{{ p.caption }}"><img src="{{ p.src }}" alt="{{ p.caption or a.title ~ ', photo ' ~ loop.index }}" loading="lazy"></button>{% endfor %}</div>
+<dialog class="lightbox" id="lightbox"><img alt=""><p></p><div class="lb-nav"><button class="cta cta-white" type="button" data-lb-prev>←</button><form method="dialog"><button class="cta cta-white">Close</button></form><button class="cta cta-white" type="button" data-lb-next>→</button></div></dialog>
+{% else %}
+<div class="gallery">{% if a.photo %}<div class="gallery-item">{{ photo_slot(a.photo) }}</div>{% endif %}{% for i in range(a.placeholders - (1 if a.photo else 0)) %}<div class="gallery-item"><div class="ph" role="img" aria-label="Photo coming"><span>Photo {{ loop.index + (1 if a.photo else 0) }}</span></div></div>{% endfor %}</div>
+<p class="t-small" style="margin-top: 14px">Photos for this album are on their way{% if a.sample %} (sample album){% endif %}.</p>
+{% endif %}
+<p style="margin-top: 32px"><a href="/life/#albums">← All albums</a></p>
+</section>
+{% endblock %}

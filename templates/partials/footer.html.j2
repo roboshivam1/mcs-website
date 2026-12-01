@@ -3,6 +3,7 @@
 <div><img src="/assets/img/crest-white.svg" alt="{{ site.name }} crest" width="80" height="80"><b class="foot-name">{{ site.name }}</b><span class="hi">{{ site.tagline_hi }}</span></div>
 <div><h2>Visit</h2>{% for line in school.address %}{{ line }}<br>{% endfor %}<a href="{{ school.map }}">Open in Google Maps ↗</a></div>
 <div><h2>Talk to us</h2>Office {{ school.phone_office }}<br><a href="{{ wa() }}">WhatsApp {{ site.whatsapp.display }}</a><br>{{ school.email }}<br>{{ school.office_hours }}</div>
+<div><h2>Explore</h2><a href="/kids-zone/">Kids Zone</a><br><a href="/gymkhana/">Gymkhana</a><br><a href="/parents/">Parents' corner</a><br><a href="/about/disclosure/">Mandatory disclosure</a><br><a href="/careers/">Careers</a><br><a href="/contact/">Contact</a></div>
 <div><h2>Follow</h2>{% for name, url in site.social.items() %}<a href="{{ url }}">{{ {'instagram':'Instagram','facebook':'Facebook','youtube':'YouTube','x':'X'}[name] }} ↗</a><br>{% endfor %}</div>
 </div>
 <div class="wrap foot-legal"><span>© {{ year }} {{ site.name }} · {{ school.society }}, since {{ school.society_since }} · CBSE Affiliation No. {{ school.affiliation_no }}</span><span>सत्यमेव जयते</span></div>

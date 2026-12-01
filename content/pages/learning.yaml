@@ -1,0 +1,35 @@
+# Learning: one block per stage of school. points are short lines; link is optional.
+intro: "From the first story circle to the board exams: what each stage of school looks like at MCS."
+sample: true
+stages:
+  - id: kids-zone
+    title: Kids Zone
+    classes: Toddler to Prep
+    text: "Learning through play: stories, songs, puppets, colours and the first letters in Hindi and English."
+    photo: K3
+    link: /kids-zone/
+    link_label: Visit Kids Zone
+  - id: primary
+    title: Primary
+    classes: Classes I to V
+    text: "Reading, writing and numbers, with art, music and sport every week."
+    points: ["Subjects and weekly timetable to be added by the school"]
+    photo: L3
+  - id: middle
+    title: Middle school
+    classes: Classes VI to VIII
+    text: "More subjects, more projects, and the first olympiads and clubs."
+    points: ["Subjects and activities to be added by the school"]
+    photo: P4
+  - id: secondary
+    title: Secondary
+    classes: Classes IX and X
+    text: "The CBSE Class X years, with regular tests, a pre-board and guidance from the class teacher."
+    points: ["Subjects offered to be added by the school"]
+    photo: P5
+  - id: senior
+    title: Senior secondary
+    classes: Classes XI and XII
+    text: "Three streams, chosen in Class XI."
+    points: ["Science: Physics, Chemistry, with Mathematics (PCM) or Biology (PCB)", "Commerce", "Humanities", "Optional subjects to be added by the school"]
+    photo: L4
