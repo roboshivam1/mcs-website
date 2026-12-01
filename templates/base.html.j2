@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{% block lang %}en{% endblock %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.name }}, Jaipur{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.name }}, Malviya Nagar, Jaipur: an English-medium, co-educational CBSE school from Kids Zone to Class XII. {{ site.tagline }}{% endblock %}">
+{% if not production %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<meta name="theme-color" content="#1B2852">
+<link rel="icon" href="/assets/img/crest.png">
+<link rel="preload" href="/assets/fonts/anek-devanagari-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
+<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ site.tagline }} {{ site.tagline_hi }}">
+<meta property="og:type" content="website">
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% include "partials/header.html.j2" %}
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+{% include "partials/footer.html.j2" %}
+<script src="{{ asset('js/site.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

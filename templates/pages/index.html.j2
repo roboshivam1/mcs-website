@@ -1,0 +1,32 @@
+{% extends "base.html.j2" %}
+{% from "partials/macros.html.j2" import photo_slot, ask_office %}
+{% block main %}
+<section class="hero">
+{{ photo_slot("P1", cls="hero-photo", dark=true, eager=true) }}
+<div class="wrap hero-in">
+<div class="hero-card jaal-neel">
+<p class="eyebrow">Malviya Nagar, Jaipur · since 2008</p>
+<h1 class="display">Where every<br><span class="ef">effort</span><br>is seen.</h1>
+<p class="hi-line">{{ site.tagline_hi }}</p>
+<p class="lede">An English-medium, co-educational CBSE school, from the first day at Kids Zone to the last board exam in Class XII.</p>
+<div class="row-cta"><a class="cta cta-haldi" href="/admissions/">Apply for {{ site.session }}</a><a class="cta cta-line" href="{{ wa('Hello, I would like to visit the school.') }}">Plan a visit on WhatsApp</a></div>
+</div>
+</div>
+</section>
+
+<section class="wrap build-note">
+<h2>The new mcsjaipur.com is being built</h2>
+<p>This is a preview. The pages below arrive one by one; each step ships to this address so it can be checked on a phone.</p>
+<ol class="steps">
+<li class="done"><b>Step 1</b> Set-up: repository, brand pack, build script, preview hosting</li>
+<li><b>Step 2</b> Foundations: fonts, colours and every component, on a styleguide page</li>
+<li><b>Step 3</b> Content model: notices, events, albums, clubs, people</li>
+<li><b>Step 4</b> Pages: Home, Notice board, About, Rules, Admissions, Kids Zone, Gymkhana and the rest</li>
+<li><b>Step 5</b> Class finder, notice search, Hindi, add-to-calendar, Kids Zone games</li>
+<li><b>Step 6</b> Forms that reach the office on Telegram</li>
+<li><b>Step 7</b> Motion: the jharokha portal, Patang, lite mode</li>
+</ol>
+</section>
+
+<div class="wrap ask-wrap">{{ ask_office() }}</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+# Old mcsjaipur.com addresses -> new pages. Cloudflare Pages reads this as _redirects.
+# Filled in at step 8, once every new page exists. Format: /old-path /new-path 301

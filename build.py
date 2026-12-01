@@ -1,0 +1,220 @@
+"""Malviya Convent School website: static site generator.
+
+    python build.py                 build into dist/ (preview: not indexed by search engines)
+    python build.py --production    build for mcsjaipur.com (indexable)
+    python build.py serve           build, serve on http://localhost:8000, rebuild on every change
+
+Content (content/*.yaml) + templates (templates/) + assets (assets/, brand/) -> dist/
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.server
+import os
+import re
+import shutil
+import socketserver
+import sys
+import threading
+import time
+from fractions import Fraction
+from pathlib import Path
+from urllib.parse import quote
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+
+ROOT = Path(__file__).resolve().parent
+CONTENT = ROOT / "content"
+TEMPLATES = ROOT / "templates"
+ASSETS = ROOT / "assets"
+BRAND = ROOT / "brand"
+OUT = ROOT / "dist"
+PHOTO_DIR = CONTENT / "photos"
+PHOTO_EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif")
+
+BRAND_FILES = {
+    "assets/logo/crest/mcs-crest.png": "img/crest.png",
+    "assets/logo/mcs-crest-solid-white.svg": "img/crest-white.svg",
+    "assets/logo/prayaas-wordmark.svg": "img/prayaas.svg",
+    "assets/devices/buta.svg": "img/buta.svg",
+    "assets/devices/jharokha-portrait-mask.svg": "img/jk-mask.svg",
+    "assets/devices/jharokha-portrait-arch-haldi.svg": "img/jk-arch-haldi.svg",
+    "assets/devices/jharokha-portrait-arch-chuna.svg": "img/jk-arch-chuna.svg",
+    "assets/patterns/jaal-watermark-on-neel.svg": "img/jaal-neel.svg",
+    "assets/patterns/jaal-watermark-on-chuna.svg": "img/jaal-chuna.svg",
+    "assets/patterns/band-haldi-on-neel.svg": "img/band-haldi.svg",
+}
+
+
+# ----------------------------------------------------------------------------- content
+
+def load_yaml(name: str) -> dict:
+    return yaml.safe_load((CONTENT / name).read_text(encoding="utf-8")) or {}
+
+
+class Photos:
+    """Photo slots by ID. A slot shows the file content/photos/<ID>.* if present, else a placeholder."""
+
+    def __init__(self, registry: dict):
+        self.registry = registry
+        self.used: set[str] = set()
+        self.missing: set[str] = set()
+
+    def __call__(self, pid: str) -> dict:
+        if pid not in self.registry:
+            raise KeyError(f"Unknown photo ID {pid!r}: add it to content/photos.yaml (and the inputs list)")
+        self.used.add(pid)
+        spec = self.registry[pid]
+        ratio = float(Fraction(str(spec.get("ratio", "4/3"))))
+        src = None
+        for ext in PHOTO_EXT:
+            f = PHOTO_DIR / f"{pid}{ext}"
+            if f.exists():
+                dest = OUT / "photos" / f.name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, dest)
+                src = f"/photos/{f.name}"
+                break
+        if src is None:
+            self.missing.add(pid)
+        return {"id": pid, "src": src, "caption": spec["caption"], "ratio": ratio,
+                "frame": spec.get("frame", "plain")}
+
+
+# ----------------------------------------------------------------------------- rendering
+
+def fingerprint(rel: str) -> str:
+    f = OUT / "assets" / rel
+    h = hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else "dev"
+    return f"/assets/{rel}?v={h}"
+
+
+def make_env(site: dict, school: dict, photos: Photos, production: bool) -> Environment:
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]),
+                      undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
+    number = site["whatsapp"]["number"]
+
+    def wa(text: str | None = None) -> str:
+        """WhatsApp click-to-chat link to the school's number, with the message typed in."""
+        return f"https://wa.me/{number}" + (f"?text={quote(text)}" if text else "")
+
+    env.globals.update(site=site, school=school, photo=photos, wa=wa, asset=fingerprint,
+                       production=production, year=time.strftime("%Y"))
+    return env
+
+
+def route_for(template: Path) -> Path:
+    """pages/index.html.j2 -> index.html, pages/about.html.j2 -> about/index.html."""
+    name = template.name.removesuffix(".html.j2")
+    return Path("index.html") if name == "index" else Path(name) / "index.html"
+
+
+def copy_assets() -> None:
+    dest = OUT / "assets"
+    shutil.copytree(ASSETS, dest, dirs_exist_ok=True)
+    shutil.copytree(BRAND / "assets" / "fonts", dest / "fonts", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("*.txt"))
+    tokens = (BRAND / "tokens" / "tokens.css").read_text(encoding="utf-8")
+    (dest / "css" / "tokens.css").write_text(tokens.replace("../assets/fonts/", "../fonts/"), encoding="utf-8")
+    for src, rel in BRAND_FILES.items():
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(BRAND / src, dest / rel)
+
+
+def write_meta_files(production: bool) -> None:
+    robots = "User-agent: *\nAllow: /\n" if production else "User-agent: *\nDisallow: /\n"
+    (OUT / "robots.txt").write_text(robots)
+    (OUT / "_headers").write_text(
+        "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+        "/photos/*\n  Cache-Control: public, max-age=604800\n"
+        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+    )
+    redirects = CONTENT / "redirects.txt"
+    if redirects.exists():
+        shutil.copy2(redirects, OUT / "_redirects")
+
+
+def build(production: bool = False, quiet: bool = False) -> None:
+    t0 = time.time()
+    if not BRAND.exists():
+        sys.exit("brand/ is missing: run `git submodule update --init`")
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    copy_assets()
+    site, school = load_yaml("site.yaml"), load_yaml("school.yaml")
+    photos = Photos(load_yaml("photos.yaml"))
+    env = make_env(site, school, photos, production)
+    pages = sorted((TEMPLATES / "pages").glob("*.html.j2"))
+    for tpl in pages:
+        route = route_for(tpl)
+        html = env.get_template(f"pages/{tpl.name}").render(path="/" + str(route.parent).replace(".", "").strip("/"))
+        html = re.sub(r"\n\s*\n+", "\n", html)
+        out = OUT / route
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+    write_meta_files(production)
+    if not quiet:
+        print(f"built {len(pages)} page(s) in {time.time() - t0:.2f}s -> {OUT.relative_to(ROOT)}/"
+              f"  ({'production' if production else 'preview, not indexed'})")
+        if photos.missing:
+            print(f"photo slots still placeholders: {', '.join(sorted(photos.missing))}")
+
+
+# ----------------------------------------------------------------------------- dev server
+
+def snapshot() -> dict:
+    files = {}
+    for base in (CONTENT, TEMPLATES, ASSETS, BRAND / "tokens"):
+        for f in base.rglob("*"):
+            if f.is_file():
+                files[f] = f.stat().st_mtime
+    return files
+
+
+def serve(port: int) -> None:
+    build()
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, directory=str(OUT), **kw)
+
+        def log_message(self, *a):
+            pass
+
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = socketserver.ThreadingTCPServer(("", port), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    print(f"serving http://localhost:{port}  (Ctrl+C to stop; edits rebuild automatically)")
+    last = snapshot()
+    try:
+        while True:
+            time.sleep(0.8)
+            now = snapshot()
+            if now != last:
+                last = now
+                try:
+                    build(quiet=True)
+                    print(time.strftime("%H:%M:%S"), "rebuilt")
+                except Exception as e:
+                    print("build failed:", e)
+    except KeyboardInterrupt:
+        httpd.shutdown()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", nargs="?", default="build", choices=["build", "serve"])
+    ap.add_argument("--production", action="store_true", help="indexable build for the live domain")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
+    a = ap.parse_args()
+    if a.command == "serve":
+        serve(a.port)
+    else:
+        build(production=a.production or os.environ.get("SITE_ENV") == "production")
+
+
+if __name__ == "__main__":
+    main()

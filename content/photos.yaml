@@ -1,0 +1,50 @@
+# Every photo slot on the site, keyed by its ID in the "Inputs and Photo List" doc.
+# Drop the file in content/photos/ named by its ID (P1.jpg, K4.heic, A2.png ...) and rebuild:
+# the slot shows the photo. Without a file it shows a striped placeholder with this caption.
+# ratio = the shape the site crops to (width/height); min = smallest long edge in px.
+
+P1: {caption: "School building, front facade, golden hour", ratio: 16/9, min: 4000, phone_ratio: 4/5}
+P3: {caption: "Nursery children in a story circle", ratio: 4/3, min: 2400}
+P4: {caption: "A teacher with a Class VII student at the smart board", ratio: 4/3, min: 2400}
+P5: {caption: "Kinetic club testing a robot on the floor", ratio: 4/3, min: 2400}
+P6: {caption: "Student portrait for the Wall of Prayaas", ratio: 4/5, min: 2000}
+P7: {caption: "Student portrait for the Wall of Prayaas", ratio: 4/5, min: 2000}
+P8: {caption: "Student portrait for the Wall of Prayaas", ratio: 4/5, min: 2000}
+P9: {caption: "Investiture Ceremony, the council taking the oath", ratio: 4/3, min: 2400}
+P10: {caption: "Elegante MUN delegates mid-debate", ratio: 3/4, min: 2400}
+P11: {caption: "Sports Day relay, the baton change", ratio: 4/3, min: 2400}
+P12: {caption: "Prayaas dancers under stage light", ratio: 3/4, min: 2400}
+P13: {caption: "Principal, official portrait", ratio: 2/3, min: 2400, frame: jharokha}
+P14: {caption: "Chairman, official portrait", ratio: 2/3, min: 2400, frame: jharokha}
+P15: {caption: "Director, official portrait", ratio: 2/3, min: 2400, frame: jharokha}
+P16: {caption: "Vice Principal, official portrait", ratio: 2/3, min: 2400, frame: jharokha}
+
+K1: {caption: "Prep children laughing together", ratio: 1/1, min: 2000, frame: circle}
+K2: {caption: "A toddler stacking blocks", ratio: 1/1, min: 2000, frame: circle}
+K3: {caption: "A teacher reading aloud", ratio: 1/1, min: 2000, frame: circle}
+K4: {caption: "Morning hello circle", ratio: 1/1, min: 1600, frame: circle}
+K5: {caption: "Puppet story time", ratio: 1/1, min: 1600, frame: circle}
+K6: {caption: "Play time in the play area", ratio: 1/1, min: 1600, frame: circle}
+K7: {caption: "Tiffin together", ratio: 1/1, min: 1600, frame: circle}
+K8: {caption: "Painting hands, art and music", ratio: 1/1, min: 1600, frame: circle}
+K9: {caption: "Waving goodbye at the gate", ratio: 1/1, min: 1600, frame: circle}
+K10: {caption: "Janmashtami dress-up", ratio: 3/4, min: 2000}
+K11: {caption: "Diwali diya painting", ratio: 3/4, min: 2000}
+K12: {caption: "Rakhi making", ratio: 3/4, min: 2000}
+K13: {caption: "Little ones doing yoga", ratio: 3/4, min: 2000}
+
+G1: {caption: "Gymkhana logo", ratio: 1/1, min: 1000}
+G3: {caption: "Gymkhana council portraits", ratio: 3/4, min: 2000}
+G7: {caption: "Hack-a-Thon night, teams around laptops", ratio: 16/9, min: 3200}
+G8: {caption: "Persona on stage: Macbeth", ratio: 1/1, min: 1600}
+G9: {caption: "Pulse dance crew mid-move", ratio: 1/1, min: 1600}
+G10: {caption: "Enviro green drive, planting", ratio: 1/1, min: 1600}
+G11: {caption: "Cosmos stargazing at dusk", ratio: 1/1, min: 1600}
+G12: {caption: "Hack-a-Thon finalists presenting", ratio: 4/3, min: 2400}
+G13: {caption: "Macbeth curtain call", ratio: 4/3, min: 2400}
+
+A1: {caption: "The main gate, students arriving in the morning", ratio: 4/3, min: 2400}
+A2: {caption: "The building in 2008, from the old album", ratio: 4/3, min: 1200}
+A3: {caption: "The building today, from the same spot as A2", ratio: 4/3, min: 2400}
+A4: {caption: "Uniform guide: summer, winter and house dress", ratio: 16/9, min: 3200}
+A5: {caption: "A family on a campus tour with a teacher", ratio: 5/4, min: 2400}

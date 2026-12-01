@@ -1,0 +1,28 @@
+# Facts the site prints. The office confirms anything marked "to confirm" in the inputs list.
+name: Malviya Convent School
+society: Sanjeeta Shiksha Samiti
+society_since: 1968
+opened: 2008-04-01
+board: CBSE, New Delhi
+level: Senior Secondary
+affiliation_no: "1730506"
+affiliation_valid: 1 April 2022 to 31 March 2027
+classes: Toddler (Kids Zone) to Class XII
+streams: Science (PCM, PCB), Commerce, Humanities
+medium: English, co-educational
+houses: [Shravan, Prahlad, Eklavya, Bharat]
+
+address:
+  - 2, Institutional Area, A-Block, Sudha Sagar Colony
+  - Near Kardhani Shopping Centre, Malviya Nagar
+  - Jaipur, Rajasthan 302017
+map: https://www.google.com/maps/search/?api=1&query=26.854646,75.815794
+phone_office: 0141-2522447
+email: malviya.mcs2019@gmail.com
+office_hours: Monday to Saturday, 9:00 am to 6:00 pm
+
+leaders:
+  - {name: Shri Rajiv Arora, role: Chairman}
+  - {name: "Dr. (CA) Sunny Kapoor", role: Director}
+  - {name: Mrs. Svetika Kapoor, role: Principal}
+  - {name: Mrs. Sulekha Malhotra, role: Vice Principal}

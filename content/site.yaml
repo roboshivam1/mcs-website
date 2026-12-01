@@ -1,0 +1,37 @@
+# Site-wide settings. Facts about the school live in school.yaml.
+name: Malviya Convent School
+short_name: MCS
+tagline: Where every effort is seen.
+tagline_hi: हर प्रयास की पहचान
+domain: mcsjaipur.com
+session: 2026-27
+
+whatsapp:
+  number: "918852991000"
+  display: "+91 88529 91000"
+  hours: Monday to Saturday, 9 am to 6 pm
+  quick_questions:
+    - label: School timings
+      text: "Hello, what are the school timings this season?"
+    - label: Fee due dates
+      text: "Hello, when is the next fee instalment due?"
+    - label: Uniform
+      text: "Hello, I have a question about the school uniform."
+    - label: School bus
+      text: "Hello, does the school van come to my area?"
+    - label: Admissions
+      text: "Hello, I'd like to know about admissions for 2026-27."
+
+nav:
+  - {label: About, href: /about/}
+  - {label: Learning, href: /learning/}
+  - {label: Kids Zone, href: /kids-zone/, highlight: true}
+  - {label: Gymkhana, href: /gymkhana/, highlight: true}
+  - {label: Life at MCS, href: /life/}
+  - {label: Parents, href: /parents/}
+
+social:
+  instagram: https://www.instagram.com/malviya_convent_school/
+  facebook: https://www.facebook.com/SSSMCS/
+  youtube: https://www.youtube.com/@malviyaconventschool3830
+  x: https://x.com/malviya_mcs/

@@ -1,0 +1,13 @@
+<header class="top">
+<div class="wrap top-in">
+<a class="brand" href="/">
+<img src="/assets/img/crest.png" alt="" width="48" height="48">
+<span><b>{{ site.name }}</b><small>Jaipur · CBSE Affiliation {{ school.affiliation_no }}</small></span>
+</a>
+<nav class="nav" id="nav" aria-label="Main">
+{% for item in site.nav %}<a href="{{ item.href }}"{% if item.get('highlight') %} class="hl"{% endif %}{% if path == item.href.rstrip('/') %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+</nav>
+<a class="cta cta-geru apply" href="/admissions/">Admissions {{ site.session }}</a>
+<button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+</div>
+</header>
