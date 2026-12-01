@@ -26,3 +26,16 @@ office_hours: Monday to Saturday, 9:00 am to 6:00 pm
 timings:
 
 # Leadership and their messages are in people.yaml.
+
+# Class finder on Home and Admissions: the minimum age on the session's start date for each class.
+# Sample values until the office confirms the cut-offs (inputs list, item 2).
+admissions:
+  session: 2026-27
+  age_on: 2026-04-01
+  sample: true
+  cutoffs:
+    - {class: Toddler, min_years: 2, where: Kids Zone}
+    - {class: Nursery, min_years: 3, where: Kids Zone}
+    - {class: KG, min_years: 4, where: Kids Zone}
+    - {class: Prep, min_years: 5, where: Kids Zone}
+    - {class: Class I, min_years: 6, where: Main school}

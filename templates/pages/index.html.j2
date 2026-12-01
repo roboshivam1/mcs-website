@@ -1,8 +1,13 @@
 {% extends "base.html.j2" %}
-{% from "components/media.html.j2" import photo_slot %}
-{% from "components/ui.html.j2" import button %}
+{% from "components/media.html.j2" import photo_slot, wall_card, lately, from_leader %}
+{% from "components/ui.html.j2" import button, chip, section_head %}
+{% from "components/cards.html.j2" import door, numbers_block %}
+{% from "components/notices.html.j2" import today_strip, notice_row, month_calendar, events_list %}
 {% from "components/content.html.j2" import ask_office %}
-{% from "components/notices.html.j2" import today_strip %}
+{% from "components/forms.html.j2" import class_finder %}
+{% set principal = content.people.leaders|selectattr("role", "equalto", "Principal")|first %}
+{% set week = content.wall[0] if content.wall else none %}
+{% block body_attrs %} class="has-actionbar"{% endblock %}
 {% block main %}
 <section class="hero">
 {{ photo_slot("P1", cls="hero-photo", tone="dark", eager=true) }}
@@ -12,25 +17,79 @@
 <h1 class="t-display">Where every<br><span class="wide">effort</span><br>is seen.</h1>
 <p class="t-hi" lang="hi">{{ site.tagline_hi }}</p>
 <p class="t-lede">An English-medium, co-educational CBSE school, from the first day at Kids Zone to the last board exam in Class XII.</p>
-<div class="cluster">{{ button("Apply for " ~ site.session, "/admissions/", "haldi") }}{{ button("Plan a visit on WhatsApp", style="line", wa_text="Hello, I would like to visit the school.") }}</div>
+<div class="cluster">{{ button("Apply for " ~ site.session, "/admissions/", "haldi") }}{{ button("Take the campus tour", "/life/#tour", "line") }}</div>
 </div>
+<button class="film-pill" type="button" data-open="film"><span class="film-play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span><span><b>A minute at MCS</b><small>Campus film, 60 seconds</small></span></button>
 </div>
 </section>
+<dialog class="film" id="film" aria-label="A minute at MCS">
+{% if site.get('film') %}<iframe src="{{ site.film }}" title="A minute at MCS" allow="autoplay; fullscreen" allowfullscreen></iframe>
+{% else %}<div class="ph ph-dark film-ph"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Campus film coming: a 60-second day at MCS</span></div>{% endif %}
+<form method="dialog"><button class="cta cta-white" type="submit">Close</button></form>
+</dialog>
+
 {{ today_strip(content.today(today, school.timings)) }}
 
-<section class="wrap section">
-<h2 class="t-title">The new mcsjaipur.com is being built</h2>
-<p class="t-lede" style="margin: 12px 0 24px; color: var(--stone-600)">This is a preview. The pages arrive one by one; each step ships to this address so it can be checked on a phone. <a href="/styleguide/">See the styleguide →</a></p>
-<ol class="steps-list">
-<li class="done"><b>Step 1</b> Set-up: repository, brand pack, build script, preview hosting</li>
-<li class="done"><b>Step 2</b> Foundations: fonts, colours and every component, on a styleguide page</li>
-<li class="done"><b>Step 3</b> Content model: notices, events, albums, clubs, people</li>
-<li><b>Step 4</b> Pages: Home, Notice board, About, Rules, Admissions, Kids Zone, Gymkhana and the rest</li>
-<li><b>Step 5</b> Class finder, notice search, Hindi, add-to-calendar, Kids Zone games</li>
-<li><b>Step 6</b> Forms that reach the office on Telegram</li>
-<li><b>Step 7</b> Motion: the jharokha portal, Patang, lite mode</li>
-</ol>
+<section class="wrap section split home-notices" style="--basis: 520px">
+<div style="flex-grow: 1.3">
+{{ section_head("Notice board", "All notices", "/notices/") }}
+<div class="chip-row scroll">{{ chip("All classes", "/notices/", on=true) }}{% for key, label in [("kids-zone", "Kids Zone"), ("primary", "I–V"), ("middle", "VI–VIII"), ("secondary", "IX–X"), ("senior", "XI–XII")] %}{{ chip(label, "/notices/?for=" ~ key) }}{% endfor %}</div>
+<div class="notices" style="margin-top: 18px">{% for n in (content.pinned(today) + content.latest(today, 3))[:3] %}{{ notice_row(n.row(today)) }}{% else %}<p style="padding: 18px 0">No notices yet.</p>{% endfor %}</div>
+</div>
+<div>
+{% call month_calendar(today.year, today.month, content.month_marks(today.year, today.month, today), title="This month", link="/calendar/mcs.ics") %}
+{{ events_list(content.upcoming(today, 3)) }}
+{% endcall %}
+</div>
+</section>
+
+<section class="wrap section" style="padding-top: 0">
+<div class="grid doors" style="--min: 300px">
+{{ door("/kids-zone/", "P3", "Toddler to Prep", "Kids Zone", "A natural, stress-free start, with its own little website to play in.", "Say hello") }}
+{{ door("/learning/", "P4", "Classes I to XII", "Learning", "Primary, middle and senior school, with Science, Commerce and Humanities in XI and XII.", "See how we teach", "neel") }}
+{{ door("/gymkhana/", "P5", "Run by students", "Gymkhana", content.clubs|length ~ " clubs across " ~ content.councils|length ~ " councils, from robotics to theatre to debate.", "Enter the Gymkhana", "kajal") }}
+</div>
 </section>
 
 <div class="wrap" style="padding-bottom: clamp(48px, 6vw, 88px)">{{ ask_office() }}</div>
+
+{% if week %}
+<section class="wrap section" style="padding-top: 0">
+{{ section_head("Wall of Prayaas", "This week's wall", "/life/wall/", lede="Efforts we noticed this week. Not always the top mark.") }}
+<div class="grid wall-row" style="--min: 240px">{% for e in week.entries[:3] %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
+<p class="t-small" style="margin-top: 12px">{% if week.sample %}Sample names and stories. {% endif %}First name and class only.</p>
+</section>
+{% endif %}
+
+{% if content.numbers %}
+<section class="jaal-neel on-dark">
+<div class="wrap section">
+<div class="sec-head"><h2 class="t-title" style="color: var(--chuna)">{{ site.short_name }}, by the numbers.</h2><a href="/about/results/">Explore results by year →</a></div>
+{{ numbers_block(content.numbers) }}
+</div>
+</section>
+<div class="band" aria-hidden="true"></div>
+{% endif %}
+
+{% if content.albums %}
+<section class="section lately-wrap">
+<div class="wrap">{{ section_head("Lately at " ~ site.short_name, "Full gallery", "/life/") }}</div>
+{{ lately(content.albums[:6]) }}
+</section>
+{% endif %}
+
+{% if principal %}<section class="bg-sand"><div class="wrap section">{{ from_leader(principal) }}</div></section>{% endif %}
+
+<section class="bg-haldi admit" id="admissions">
+<div class="wrap section split" style="--basis: 420px">
+<div style="flex-grow: 1.2">
+<h2 class="admit-h">Your prayaas<br>starts here.</h2>
+<p class="admit-p">Admissions are open for {{ school.admissions.session }}. Seats are limited. Find the right class, then apply online or book a visit.</p>
+<div class="cluster">{{ button("Apply online", "/admissions/#apply") }}{{ button("Book a campus visit", "/admissions/#visit", "line") }}{{ button("WhatsApp " ~ site.whatsapp.display, style="line", wa_text="Hello, I'd like to know about admissions for " ~ school.admissions.session ~ ".") }}</div>
+</div>
+<div>{{ class_finder(school.admissions) }}</div>
+</div>
+</section>
+
+<nav class="actionbar" aria-label="Quick actions">{{ button("Apply", "/admissions/", "haldi") }}{{ button("WhatsApp", wa_text="Hello") }}<a class="cta" href="tel:{{ school.phone_office|replace('-', '') }}">Call</a></nav>
 {% endblock %}

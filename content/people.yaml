@@ -3,7 +3,7 @@
 leaders:
   - {name: Shri Rajiv Arora, role: Chairman, photo: P14, message: chairman}
   - {name: "Dr. (CA) Sunny Kapoor", role: Director, photo: P15, message: director}
-  - {name: Mrs. Svetika Kapoor, role: Principal, photo: P13, message: principal}
+  - {name: Mrs. Svetika Kapoor, role: Principal, photo: P13, message: principal, note: "Naari Shakti Award, 2025"}
   - {name: Mrs. Sulekha Malhotra, role: Vice Principal, photo: P16}
 
 # The student council of the Gymkhana for this session. First names and class only on the public site

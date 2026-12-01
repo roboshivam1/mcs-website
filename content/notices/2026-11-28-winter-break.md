@@ -6,6 +6,8 @@ classes: [all]
 summary: School reopens on Saturday, 2 January.
 ref: C-039
 pinned_until: 2026-12-24
+key_dates:
+  - {date: 2027-01-02, label: School reopens}
 sample: true
 ---
 Dear parents,

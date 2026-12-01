@@ -28,7 +28,7 @@ nav:
   - {label: Kids Zone, href: /kids-zone/, highlight: true}
   - {label: Gymkhana, href: /gymkhana/, highlight: true}
   - {label: Life at MCS, href: /life/}
-  - {label: Parents, href: /parents/}
+  - {label: Parents, href: /parents/, also: [/notices/]}
 
 social:
   instagram: https://www.instagram.com/malviya_convent_school/

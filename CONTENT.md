@@ -30,7 +30,7 @@ Replace a sample with the real thing and delete the `sample: true` line.
 
 ## Who a notice is for
 
-`classes:` takes `[all]`, or any mix of `kids-zone`, `primary` (I–V), `middle` (VI–VIII), `senior` (IX–XII)
+`classes:` takes `[all]`, or any mix of `kids-zone`, `primary` (I–V), `middle` (VI–VIII), `secondary` (IX–X), `senior` (XI–XII)
 and single classes (`X`, `XII`, or `10`). The site writes it out ("Classes X, XII") and files the notice
 under the right chips on the notice board.
 

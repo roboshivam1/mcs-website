@@ -1,0 +1,63 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import chip, crumbs, button %}
+{% from "components/notices.html.j2" import notice_row, notice_pinned, events_list %}
+{% block title %}Notice board · {{ site.name }}{% endblock %}
+{% block description %}Circulars, notices and letters from {{ site.name }}, Jaipur, newest first, by class.{% endblock %}
+{% set pinned = content.pinned(today) %}
+{% set groups = [("kids-zone", "Kids Zone"), ("primary", "I–V"), ("middle", "VI–VIII"), ("secondary", "IX–X"), ("senior", "XI–XII")] %}
+{% block main %}
+<section class="wrap section nb">
+{{ crumbs([("Home", "/"), ("Parents' corner", "/parents/"), ("Notice board", "/notices/")]) }}
+<h1 class="t-display nb-h">Notice board</h1>
+<div class="split" style="--basis: 300px; align-items: flex-start">
+<div style="flex-grow: 2.4" data-board>
+<form class="nb-tools" role="search" onsubmit="return false">
+<div class="nb-search"><label class="sr" for="nb-q">Search notices</label><input class="input" id="nb-q" type="search" placeholder="Search notices" autocomplete="off" data-q></div>
+<div class="chip-row scroll" role="group" aria-label="Classes">
+<button type="button" class="chip chip-on" data-for="" aria-pressed="true">All classes</button>
+{% for key, label in groups %}<button type="button" class="chip" data-for="{{ key }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+</div>
+<div class="seg seg-light" role="group" aria-label="Type">
+{% for key, label in [("", "Everything"), ("circular", "Circulars"), ("notice", "Notices"), ("letter", "Letters")] %}<button type="button" data-type="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>{% endfor %}
+</div>
+</form>
+
+{% for n in pinned %}<div class="nb-pin" data-item data-groups="{{ n.groups|join(' ') }}" data-type="{{ n.type }}" data-text="{{ n.search_text }}">{{ notice_pinned(n.row(today)) }}</div>{% endfor %}
+
+{% for month, items in content.notices_by_month(today) %}
+{% set shown = items|reject("in", pinned)|list %}
+{% if shown %}
+<div class="nb-month" data-month>
+<h2 class="month-label">{{ month }}</h2>
+<div class="notices">{% for n in shown %}<div data-item data-groups="{{ n.groups|join(' ') }}" data-type="{{ n.type }}" data-text="{{ n.search_text }}">{{ notice_row(n.row(today)) }}</div>{% endfor %}</div>
+</div>
+{% endif %}
+{% else %}
+<p>No notices yet.</p>
+{% endfor %}
+<p class="nb-empty" hidden data-empty>No notices match. <button class="linklike" type="button" data-reset>Show all notices</button></p>
+<p class="nb-more"><button class="cta cta-line" type="button" data-more hidden>Show older notices</button></p>
+{% if content.notices|selectattr("sample")|list %}<p class="t-small">Sample notices.</p>{% endif %}
+</div>
+
+<aside class="nb-side stack">
+<div class="side-card side-neel">
+<b class="side-h">Never miss a notice</b>
+<p>Get every circular for your child's class on WhatsApp, the moment it is posted.</p>
+{{ button("Get notices on WhatsApp", style="haldi", wa_text="Hello, please add me to the notices for my child's class. Class and section: ") }}
+</div>
+<div class="side-card">
+<b class="side-h">Coming up</b>
+{{ events_list(content.upcoming(today, 5)) }}
+<p style="margin-top: 14px"><a href="/calendar/mcs.ics">Add the school calendar to my phone →</a></p>
+</div>
+<div class="side-card side-haldi">
+<b class="side-h">Can't find it?</b>
+<p>Message the office on WhatsApp. They reply {{ site.whatsapp.hours }}.</p>
+<p><a href="{{ wa('Hello, I am looking for a notice about ') }}">Ask on WhatsApp →</a></p>
+</div>
+</aside>
+</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/notices.js') }}" defer></script>{% endblock %}

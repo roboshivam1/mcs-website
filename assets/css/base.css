@@ -16,6 +16,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--haldi-500); outline-offset: 3px; }
 ::selection { background: var(--haldi-500); color: var(--neel-900); }
 [lang="hi"] { font-family: "MCS Sep", "Anek Devanagari", "Noto Serif Devanagari", sans-serif; }
+[hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--neel-900); color: var(--chuna); padding: 10px 16px; border-radius: 10px; }
 .skip:focus { top: 12px; }

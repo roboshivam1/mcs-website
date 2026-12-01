@@ -14,4 +14,4 @@ Write the notice here, in plain sentences. Leave a blank line between paragraphs
 
 Save the file as YYYY-MM-DD-short-name.md in this folder, with the same date as above.
 type is circular, notice or letter. classes is all, kids-zone, primary (I–V), middle (VI–VIII),
-senior (IX–XII), or single classes like X. summary, ref and pinned_until are optional.
+secondary (IX–X), senior (XI–XII), or single classes like X. summary, ref and pinned_until are optional.

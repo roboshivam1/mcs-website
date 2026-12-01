@@ -32,3 +32,30 @@
 <span class="chip chip-on compare-tag l">{{ left_label }}</span><span class="chip chip-haldi compare-tag r">{{ right_label }}</span>
 </div>
 {%- endmacro %}
+
+{# A strip of the latest albums, scrolling sideways: wide and narrow tiles take turns #}
+{% macro lately(albums) -%}
+<div class="lately" tabindex="0" aria-label="Latest albums">
+{% for a in albums %}
+<a class="lately-item{% if loop.index is even %} narrow{% endif %}" href="{{ a.url }}">
+{% if a.cover_src %}<figure class="slot slot-round"><img src="{{ a.cover_src }}" alt="{{ a.title }}" loading="lazy"></figure>
+{% elif a.photo %}{{ photo_slot(a.photo, round=true) }}
+{% else %}<figure class="slot slot-round"><div class="ph" role="img" aria-label="Photos coming">{{ a.title }}</div></figure>{% endif %}
+<span>{{ a.title }}</span>
+</a>
+{% endfor %}
+</div>
+{%- endmacro %}
+
+{# A leader's portrait beside the excerpt from their message #}
+{% macro from_leader(person) -%}
+<div class="from">
+<div class="from-photo">{{ photo_slot(person.photo) }}</div>
+<div class="from-text">
+<p class="from-k">From the {{ person.role }}</p>
+<blockquote class="t-quote">{{ person.excerpt or ("A two-line excerpt from " ~ person.name ~ "'s message goes here, chosen with " ~ person.pronoun.replace('his', 'him') ~ ".") }}</blockquote>
+<p class="from-who"><b>{{ person.name }}</b>, {{ person.role }}{% if person.note %} · {{ person.note }}{% endif %}</p>
+<div class="cluster">{% if person.message %}<a href="/about/leadership/#{{ person.message }}">Read {{ person.pronoun }} message →</a>{% endif %}<a href="/about/leadership/">Meet the leadership →</a></div>
+</div>
+</div>
+{%- endmacro %}

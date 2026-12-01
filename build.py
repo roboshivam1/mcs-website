@@ -135,9 +135,46 @@ def make_env(site: dict, school: dict, photos: Photos, content: Content, product
 
 
 def route_for(template: Path) -> Path:
-    """pages/index.html.j2 -> index.html, pages/about.html.j2 -> about/index.html."""
-    name = template.name.removesuffix(".html.j2")
-    return Path("index.html") if name == "index" else Path(name) / "index.html"
+    """pages/index.html.j2 -> index.html, pages/about.html.j2 -> about/index.html,
+    pages/about/index.html.j2 -> about/index.html, pages/about/leadership.html.j2 -> about/leadership/index.html."""
+    rel = template.relative_to(TEMPLATES / "pages")
+    name = rel.name.removesuffix(".html.j2")
+    folder = rel.parent
+    return folder / "index.html" if name == "index" else folder / name / "index.html"
+
+
+def url_for(route: Path) -> str:
+    """about/leadership/index.html -> /about/leadership/"""
+    parent = str(route.parent)
+    return "/" if parent == "." else f"/{parent}/"
+
+
+def collection_pages(content: Content):
+    """(template, route, extra context) for every page made from content: one per notice, and so on."""
+    for n in content.notices:
+        yield "collections/notice.html.j2", Path("notices") / n.slug / "index.html", {"notice": n}
+
+
+def ics_escape(s: str) -> str:
+    return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def write_calendar(content: Content, site: dict) -> None:
+    """calendar/mcs.ics: the school calendar, for "Add to my phone". Phones that subscribe get updates."""
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Malviya Convent School//Website//EN",
+             "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{ics_escape(site['name'])}",
+             "X-WR-TIMEZONE:Asia/Kolkata", "REFRESH-INTERVAL;VALUE=DURATION:P1D"]
+    for e in content.events:
+        uid = f"{e.date:%Y%m%d}-{re.sub(r'[^a-z0-9]+', '-', e.title.lower()).strip('-')}@{site['domain']}"
+        desc = describe_classes(e.classes) + (f". Details: https://{site['domain']}{content.notice(e.notice).url}" if e.notice else "")
+        lines += ["BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{stamp}", f"DTSTART;VALUE=DATE:{e.date:%Y%m%d}",
+                  f"DTEND;VALUE=DATE:{e.last + dt.timedelta(days=1):%Y%m%d}", f"SUMMARY:{ics_escape(e.title)}",
+                  f"DESCRIPTION:{ics_escape(desc)}"] + ([f"LOCATION:{ics_escape(e.where)}"] if e.where else []) + ["END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    out = OUT / "calendar" / "mcs.ics"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
 
 
 def copy_assets() -> None:
@@ -158,6 +195,8 @@ def write_meta_files(production: bool) -> None:
     (OUT / "_headers").write_text(
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/photos/*\n  Cache-Control: public, max-age=604800\n"
+        "/albums/*\n  Cache-Control: public, max-age=604800\n"
+        "/calendar/*\n  Content-Type: text/calendar; charset=utf-8\n  Cache-Control: public, max-age=3600\n"
         "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
     )
     redirects = CONTENT / "redirects.txt"
@@ -178,14 +217,17 @@ def build(production: bool = False, quiet: bool = False) -> None:
     content = load_content(CONTENT, OUT, production, set(registry))
     photos = Photos(registry)
     env = make_env(site, school, photos, content, production)
-    pages = sorted((TEMPLATES / "pages").glob("*.html.j2"))
-    for tpl in pages:
-        route = route_for(tpl)
-        html = env.get_template(f"pages/{tpl.name}").render(path="/" + str(route.parent).replace(".", "").strip("/"))
+    jobs = [(f"pages/{t.relative_to(TEMPLATES / 'pages')}", route_for(t), {})
+            for t in sorted((TEMPLATES / "pages").rglob("*.html.j2"))]
+    jobs += list(collection_pages(content))
+    for template, route, extra in jobs:
+        html = env.get_template(template).render(path=url_for(route), **extra)
         html = re.sub(r"\n\s*\n+", "\n", html)
         out = OUT / route
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
+    pages = jobs
+    write_calendar(content, site)
     write_meta_files(production)
     if not quiet:
         print(f"built {len(pages)} page(s) in {time.time() - t0:.2f}s -> {OUT.relative_to(ROOT)}/"

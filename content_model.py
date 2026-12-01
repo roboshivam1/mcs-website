@@ -52,9 +52,10 @@ GROUPS = {  # filter chips on the notice board, in order
     "kids-zone": ("Kids Zone", []),
     "primary": ("I–V", ROMAN[0:5]),
     "middle": ("VI–VIII", ROMAN[5:8]),
-    "senior": ("IX–XII", ROMAN[8:12]),
+    "secondary": ("IX–X", ROMAN[8:10]),
+    "senior": ("XI–XII", ROMAN[10:12]),
 }
-CLASS_HINT = "use all, kids-zone, primary, middle, senior, or classes like X or XI"
+CLASS_HINT = "use all, kids-zone, primary, middle, secondary, senior, or classes like X or XI"
 
 
 def parse_classes(values: list[str]) -> list[str]:
@@ -109,6 +110,11 @@ def groups_for(classes: list[str]) -> list[str]:
 
 # ----------------------------------------------------------------------------- notices
 
+class KeyDate(Model):
+    date: dt.date
+    label: Short
+
+
 class Notice(Model):
     title: Short
     date: dt.date
@@ -117,10 +123,12 @@ class Notice(Model):
     summary: Annotated[str, StringConstraints(max_length=200)] = ""
     ref: str | None = None
     pinned_until: dt.date | None = None
+    key_dates: list[KeyDate] = []
     sample: bool = False
     # filled by the loader
     slug: str = ""
     body: str = ""
+    text: str = ""
 
     @field_validator("classes")
     @classmethod
@@ -140,6 +148,11 @@ class Notice(Model):
     @property
     def type_label(self) -> str:
         return self.type.capitalize()
+
+    @property
+    def search_text(self) -> str:
+        """Lower-case words the notice board's search box matches against."""
+        return " ".join([self.title, self.summary, self.ref or "", self.classes_label, self.type, self.text]).lower()
 
     @property
     def classes_label(self) -> str:
@@ -243,6 +256,7 @@ class Leader(Model):
     photo: str                         # a photo ID, jharokha frame
     message: str | None = None         # file in content/messages/, without .md
     excerpt: str | None = None
+    note: str | None = None            # a line after the role, like an award
     message_html: str = ""
 
     @property
@@ -276,6 +290,7 @@ class Album(Model):
     date: dt.date
     summary: str = ""
     cover: str | None = None           # file name in the album folder; default: the first photo
+    photo: str | None = None           # a photo ID from photos.yaml, shown as the cover until photos arrive
     captions: dict[str, str] = {}      # file name -> caption
     placeholders: int = 0              # empty slots to show until photos arrive
     tags: list[str] = []
@@ -378,6 +393,18 @@ class Content:
 
     def latest(self, day: dt.date, count: int = 5, skip_pinned: bool = True) -> list[Notice]:
         return [n for n in self.notices if n.date <= day and not (skip_pinned and n.pinned_on(day))][:count]
+
+    def related(self, n: Notice, count: int = 2) -> list[Notice]:
+        """Other notices for the same classes, nearest in date first."""
+        pool = [m for m in self.notices if m.slug != n.slug and set(m.groups) & set(n.groups)]
+        return sorted(pool, key=lambda m: abs((m.date - n.date).days))[:count]
+
+    def key_dates(self, n: Notice) -> list[dict]:
+        """The notice's own key dates, plus calendar events that point to it, by date."""
+        rows = [{"date": k.date, "label": k.label} for k in n.key_dates]
+        rows += [{"date": e.date, "label": e.title} for e in self.events if e.notice == n.slug
+                 and not any(r["date"] == e.date for r in rows)]
+        return sorted(rows, key=lambda r: r["date"])
 
     def notices_by_month(self, day: dt.date):
         """[(month label, [notices])], newest first; future-dated notices wait for their date."""
@@ -540,6 +567,7 @@ class Loader:
                 self.problem(f, "the notice has no text below the details")
                 continue
             n.slug, n.body = f.stem, markdown(body)
+            n.text = re.sub(r"[#*_|`>\[\]()-]+", " ", body)[:600]
             if self.keep(n):
                 out.append(n)
         return sorted(out, key=lambda n: (n.date, n.slug), reverse=True)
@@ -672,6 +700,7 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     refs = [("people.yaml", l.name, l.photo) for l in (c.people.leaders if c.people else [])]
     refs += [(f"clubs/{k.slug}.md", k.name, k.photo) for k in c.clubs]
     refs += [("wall.yaml", e.name, e.photo) for w in c.wall for e in w.entries]
+    refs += [(f"albums/{a.slug}/album.yaml", a.title, a.photo) for a in c.albums]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")

@@ -1,0 +1,45 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, button %}
+{% set n = notice %}
+{% set dates = content.key_dates(n) %}
+{% set related = content.related(n) %}
+{% block title %}{{ n.title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ n.type_label }} for {{ n.classes_label|lower if n.classes == ['all'] else n.classes_label }}, {{ n.date|datefmt }}. {{ n.summary }}{% endblock %}
+{% block main %}
+<article class="wrap section nd">
+{{ crumbs([("Home", "/"), ("Notice board", "/notices/"), (n.ref or n.title, n.url)]) }}
+<div class="split" style="--basis: 300px; align-items: flex-start">
+<div class="nd-main" style="flex-grow: 2.2">
+<div class="chip-row"><span class="chip chip-on chip-tag">{{ n.type_label }}</span><span class="chip chip-tag">{{ n.classes_label }}</span>{% if n.ref %}<span class="chip chip-tag">{{ n.ref }}</span>{% endif %}<span class="chip chip-tag"><time datetime="{{ n.date }}">{{ n.date|datefmt }}</time></span></div>
+<h1 class="t-title nd-h">{{ n.title }}</h1>
+<div class="prose">{{ n.body|safe }}</div>
+{% if n.sample %}<p class="t-small" style="margin-top: 24px">Sample {{ n.type }}.</p>{% endif %}
+<div class="nd-share cluster">
+<a class="chip chip-wa" href="https://wa.me/?text={{ (n.title ~ ' · https://' ~ site.domain ~ n.url)|urlencode }}">WhatsApp</a>
+<button class="chip" type="button" data-copy="https://{{ site.domain }}{{ n.url }}">Copy link</button>
+<button class="chip" type="button" data-print>Print</button>
+</div>
+</div>
+<aside class="nb-side stack">
+{% if dates %}
+<div class="side-card side-neel">
+<b class="side-h">Key dates</b>
+<ul class="keydates">{% for d in dates %}<li><span class="kd-date"><b>{{ d.date.day }}</b>{{ d.date|datefmt('%b') }}</span>{{ d.label }}</li>{% endfor %}</ul>
+<p><a href="/calendar/mcs.ics">Add these dates to my phone →</a></p>
+</div>
+{% endif %}
+{% if related %}
+<div class="side-card">
+<b class="side-h">Related notices</b>
+<ul class="related">{% for r in related %}<li><a href="{{ r.url }}">{{ r.title }} →</a></li>{% endfor %}</ul>
+</div>
+{% endif %}
+<div class="side-card side-haldi">
+<b class="side-h">Something not clear?</b>
+<p>Message the office on WhatsApp.{% if n.ref %} Your message starts with this {{ n.type }}'s number, {{ n.ref }}.{% endif %}</p>
+<p><a href="{{ wa(('About ' ~ n.ref ~ ' (' ~ n.title ~ '): ') if n.ref else ('About the notice "' ~ n.title ~ '": ')) }}">Ask on WhatsApp →</a></p>
+</div>
+</aside>
+</div>
+</article>
+{% endblock %}

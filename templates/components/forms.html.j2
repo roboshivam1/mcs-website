@@ -41,3 +41,15 @@
 {% macro success(title, text) -%}
 <div class="success" role="status"><div class="success-h">{{ title }}</div><p>{{ text }}</p></div>
 {%- endmacro %}
+
+{# Class finder: date of birth in, class out, from the cut-offs in school.yaml. Works out the answer in the
+   browser; without JavaScript it shows the cut-off table instead. #}
+{% macro class_finder(a, id="finder") -%}
+<form class="finder" data-finder='{{ {"on": a.age_on|string, "session": a.session, "cutoffs": a.cutoffs}|tojson }}' aria-label="Class finder" onsubmit="return false">
+<b class="finder-h">Which class can my child join?</b>
+<div class="field"><label for="{{ id }}-dob">Child's date of birth</label><input class="input" id="{{ id }}-dob" type="date" min="2014-01-01" max="{{ a.age_on }}" required></div>
+<div class="result" aria-live="polite" hidden><small>For the {{ a.session }} session</small><b data-out="class"></b><span data-out="age"></span></div>
+<noscript><dl class="events">{% for c in a.cutoffs %}<dt>{{ c.class }}</dt><dd>{{ c.min_years }}+ years on {{ a.age_on|datefmt('%-d %B %Y') }}</dd>{% endfor %}</dl></noscript>
+{% if a.sample %}<span class="t-small">Sample: age cut-offs to be confirmed by the school.</span>{% endif %}
+</form>
+{%- endmacro %}
