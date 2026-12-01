@@ -1,0 +1,38 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, polaroid, torn, button, cover, draft_tag %}
+{% set pr = project %}
+{% set k = content.club(pr.club) %}
+{% set c = content.council_of(k) %}
+{% set more = content.projects|selectattr("club", "equalto", pr.club)|rejectattr("slug", "equalto", pr.slug)|list %}
+{% block title %}{{ pr.title }} · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}{{ pr.title }}, made by {{ k.name }}{% if pr.makers %} ({{ pr.makers|join(", ") }}){% endif %}. {{ pr.summary }}{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-pages.css') }}">{% endblock %}
+{% block main %}
+<div class="gw">
+<nav class="g-crumbs mono pr-crumbs" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <a href="/gymkhana/projects/">Projects</a> / <span aria-current="page">{{ pr.title }}</span></nav>
+<section class="pr-page">
+<div class="pr-pics">
+{% if pr.photo %}{{ polaroid(pr.photo, seed=pr.slug, cls="pr-main") }}{% else %}{{ cover(k, cls="pr-cover pr-main") }}{% endif %}
+{% if pr.photos %}<div class="pr-more-pics">{% for pid in pr.photos %}{{ polaroid(pid, seed=pr.slug ~ pid) }}{% endfor %}</div>{% endif %}
+</div>
+<div class="pr-text">
+{% if pr.sample and not production %}<span class="draft-tag" style="position: static; align-self: flex-start">Sample</span>{% endif %}{{ draft_tag(pr) }}
+<h1 class="g-title">{{ pr.title }}</h1>
+{% if pr.summary %}<p class="g-lede">{{ pr.summary }}</p>{% endif %}
+{% call paper(pr.slug ~ "f", fix="tape", council=c.slug, cls="pad pr-facts", spread=0.8) %}
+<div><span class="mono">Made by</span><b>{{ pr.makers|join(", ") if pr.makers else "To come" }}</b></div>
+<div><span class="mono">Club</span><b><a href="{{ k.url }}">{{ k.name }}</a></b></div>
+<div><span class="mono">When</span><b>{{ pr.when }}</b></div>
+{% endcall %}
+{% if pr.body %}<div class="club-prose">{{ pr.body|safe }}</div>{% endif %}
+{% if pr.links %}<p class="pr-links">{% for l in pr.links %}<a class="mk paper-btn" href="{{ l.url }}" rel="noopener">{{ l.label }} ↗</a>{% endfor %}</p>{% endif %}
+</div>
+</section>
+{% if more %}
+<section class="gsec club-more"><h2 class="g-head">More from {{ k.name }}</h2>
+<div class="more-row">{% for m in more %}<a class="club-row on-board" href="{{ m.url }}"><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span><span><b>{{ m.title }}</b><br><span>{{ m.when }}</span></span></a>{% endfor %}</div></section>
+{% endif %}
+<section class="gsec ev-ask"><a class="g-more" href="/gymkhana/projects/">All projects →</a></section>
+</div>
+{% endblock %}

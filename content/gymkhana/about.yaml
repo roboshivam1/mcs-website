@@ -1,0 +1,34 @@
+# The Gymkhana's About page. The councils' one-line descriptions are in councils.yaml.
+# The two lists of who does what, the values and the closing line come from the old mcsgymkhana.in
+# About page. The intro and the rulebook are drafts for the council to check.
+draft: true
+intro: "The Gymkhana is the student body of Malviya Convent School. Students plan the events, run the clubs and look after each other; teachers guide, and the Principal approves."
+leaders_do:
+  - Plan the year's event calendar
+  - Manage club budgets and logistics
+  - Coordinate between clubs
+  - Mentor junior members
+mentors_do:
+  - Guide and approve event proposals
+  - Make sure safety rules are followed
+  - Provide resources and admin support
+  - Oversee ethical conduct
+values: [Integrity, Inclusivity, Responsibility, Excellence, Teamwork]
+values_note: Members uphold the school's discipline and dignity, openly and with respect.
+rulebook:
+  - title: Code of conduct
+    body: |
+      Gymkhana members follow the school's rules first. Treat every member with respect, whatever their class. Club spaces and equipment are shared: leave them as you found them.
+
+      Anything posted for the Gymkhana, on this site or anywhere else, uses first names and class only, and photos only with consent.
+  - title: How elections work
+    body: |
+      Each year the school holds elections for the President, Vice President and the three council secretaries. Nominations, campaigns, voting and results each have their dates on the Council page.
+
+      Voting happens in school, not on this site.
+  - title: Starting a new club
+    body: |
+      Bring the idea to the council: what the club would do, who'd join, and a teacher willing to mentor it. The council and the Principal decide, and a new club starts at the beginning of a session.
+  - title: Proposing an event
+    body: |
+      Any club can propose an event. Write down what it is, when, where, and what you'd need, and send it to your council secretary. A faculty mentor approves it before anything is announced.

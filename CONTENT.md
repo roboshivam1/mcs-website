@@ -66,6 +66,10 @@ are new, whether school is open, what's coming up. The live site rebuilds itself
 | Recruitment season | `pages/gymkhana.yaml` → `recruitment` | The banner shows between `opens` and `closes` |
 | The council's handwriting | `gymkhana/hand/<key>.png` | Replaces the stand-in handwriting wherever that key is used |
 | An event | `gymkhana/events/<date>-<name>.md` | Copy `_TEMPLATE.md.txt`. Each event gets its own page, which shows a countdown and sign-up before the day and results after it. `signup:` is team, solo, volunteer or none; sign-ups close the day before unless `closes:` says otherwise |
+| A project | `gymkhana/projects/<name>.md` | Copy `_TEMPLATE.md.txt`. `kind:` is built, performed, made or changed. It shows on Projects and on its club's page. First names and class only |
+| Elections, mentors, past councils | `gymkhana/council.yaml` | The Council page switches to election mode from the first stage's date until three weeks after the last. The council's names and photos stay in people.yaml |
+| The Gymkhana's About page | `gymkhana/about.yaml` | Intro, who does what, values and the rulebook |
+| Who made the site | `gymkhana/made-by.yaml` | Credits, what changed, house rules. Leave a name empty and the page says "To come" |
 | The club quiz | `gymkhana/join.yaml` | Each question has up to six answers; each answer gives 1 to 3 points to a few clubs. The three clubs with the most points are your matches. The questions under the application are here too |
 | An event's results | the same file | After it's over, add `results`, `numbers`, `recap` and `photos`. The page switches to them by itself the day after |
 | Who can join a club | `who:` in its file | Write it as "Classes VI to XII": the "Open to" filter on All clubs reads the class numbers from it |

@@ -30,6 +30,23 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
     document.querySelectorAll(".gh-nav a").forEach((a) => a.addEventListener("click", () => set(false)));
   }
+  // The one more secret: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) shakes the noticeboard loose.
+  const code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let pos = 0;
+  document.addEventListener("keydown", (e) => {
+    pos = e.key.toLowerCase() === code[pos].toLowerCase() ? pos + 1 : (e.key === code[0] ? 1 : 0);
+    if (pos < code.length) return;
+    pos = 0;
+    const calm = document.documentElement.classList.contains("lite") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calm) document.body.classList.add("konami");
+    const s = document.createElement("div");
+    s.className = "konami-stk";
+    s.setAttribute("role", "status");
+    s.innerHTML = "<b>You found it!</b><small>Clearly LoopStack material.</small>";
+    document.body.appendChild(s);
+    setTimeout(() => { document.body.classList.remove("konami"); s.remove(); }, 6000);
+  });
+
   const marks = document.querySelectorAll("[data-draw]");
   if (!("IntersectionObserver" in window) || document.documentElement.classList.contains("lite")) {
     marks.forEach((m) => m.classList.add("drawn"));

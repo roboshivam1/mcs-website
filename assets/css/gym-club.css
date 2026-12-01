@@ -243,3 +243,10 @@
   .vy-record { opacity: .35; }
 }
 .bp-fig .slot { background: transparent; }
+
+.built-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 30px 24px; }
+.built { display: flex; flex-direction: column; gap: 8px; text-decoration: none; transform: rotate(var(--tilt)); }
+.built .pola { transform: none; }
+.built .pola .slot { aspect-ratio: 4 / 3; }
+.built .mono { color: var(--soft); }
+.lite .built { transform: none; }

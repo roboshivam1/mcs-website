@@ -1,11 +1,6 @@
 /* Join: the steps, the quiz, your matches and the picture to share, the recruitment board and the FAQ.
    The application form itself uses the shared .g-join and .pick styles in gym.css. */
 
-.steps { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; }
-.steps a { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; }
-.steps b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sticky); color: var(--ink); font: 700 16px/1 "Gym Mono", monospace; }
-.steps a:hover b { background: var(--paper); }
-
 /* ---------- quiz ---------- */
 .quiz-wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: start; scroll-margin-top: 20px; }
 .quiz-intro { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
@@ -87,11 +82,3 @@
   .board-close:empty::after { content: none; }
 }
 
-/* ---------- questions ---------- */
-.faq-list { display: grid; gap: 14px; max-width: 820px; }
-.faq-i { padding: 0; }
-.faq-i summary { cursor: pointer; padding: 16px 20px; font-weight: 800; font-size: 19px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-.faq-i summary::-webkit-details-marker { display: none; }
-.faq-i summary::after { content: "+"; font: 700 24px/1 "Gym Mono", monospace; color: var(--marker); }
-.faq-i[open] summary::after { content: "–"; }
-.faq-i p { margin: 0; padding: 0 20px 18px; font-size: 17px; line-height: 1.5; color: #3D3730; }

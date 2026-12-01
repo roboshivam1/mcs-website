@@ -1,0 +1,17 @@
+---
+# Copy this file, name it short-name.md, and fill it in. First names and class only.
+title: KX-2 line follower
+club: kinetic
+# built (tech), performed (stage), made (art, film, writing) or changed (drives, campaigns)
+kind: built
+makers: ["Aarav, X A", "Meher, IX C"]
+when: Term 2, 2025
+year: 2025
+summary: What it is, in one line.
+# photo: C1
+# photos: [C1]
+# links:
+#   - {label: Video, url: "https://..."}
+featured: false
+---
+The story: the problem, what you tried, what broke, what worked.

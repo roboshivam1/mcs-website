@@ -1,0 +1,67 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, torn, button, cover, draft_tag %}
+{% set g = content.gymkhana %}
+{% set kinds = [("built", "Built"), ("performed", "Performed"), ("made", "Made"), ("changed", "Changed")] %}
+{% set projects = content.projects %}
+{% set feat = (projects|selectattr("featured")|list or projects)[:1] %}
+{% block title %}Projects · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}Things {{ site.short_name }} students made: robots, apps, films, plays, paintings and campaigns, each with the people who made them.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-pages.css') }}">{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-pages.js') }}" defer></script>{% endblock %}
+{% block main %}
+<section class="gw clubs-head">
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">Projects</span></nav>
+<h1 class="g-display g-display-s">Things students made.</h1>
+<p class="g-lede">Robots, apps, films, plays, paintings, campaigns. Each one with the people who made it.</p>
+</section>
+
+{% if projects %}
+<section class="gw filters" data-pr-filters hidden aria-label="Filter projects">
+<div class="f-row" role="group" aria-label="Kind">
+<button type="button" class="fchip" data-f-kind="" aria-pressed="true">Everything</button>
+{% for v, label in kinds %}{% if projects|selectattr("kind", "equalto", v)|list %}<button type="button" class="fchip" data-f-kind="{{ v }}" aria-pressed="false">{{ label }}</button>{% endif %}{% endfor %}
+</div>
+<label class="fsel">Club <select data-f-club><option value="">all clubs</option>{% for k in content.clubs %}{% if projects|selectattr("club", "equalto", k.slug)|list %}<option value="{{ k.slug }}">{{ k.name }}</option>{% endif %}{% endfor %}</select></label>
+<p class="f-count mono" data-f-count aria-live="polite"></p>
+</section>
+
+{% for pr in feat %}{% set k = content.club(pr.club) %}
+<section class="gw gsec pr-feature" data-pr data-kind="{{ pr.kind }}" data-club="{{ pr.club }}">
+<a class="pr-feat-pic" href="{{ pr.url }}">{% if pr.photo %}{{ photo_slot(pr.photo, eager=true) }}{% else %}{{ cover(k, cls="pr-cover") }}{% endif %}</a>
+<div class="pr-feat-text">
+<span class="mono">Featured · {{ k.name }} · {{ pr.kind }}{% if pr.sample and not production %} · <span class="ev-sample">sample</span>{% endif %}</span>
+<h2 class="g-title g-title-s"><a href="{{ pr.url }}">{{ pr.title }}</a></h2>
+{% if pr.summary %}<p class="g-lede">{{ pr.summary }}</p>{% endif %}
+{% if pr.makers %}<p class="pr-by">by {{ pr.makers|join(" and " if pr.makers|length == 2 else ", ") }}</p>{% endif %}
+<div class="g-actions">{{ button("See how it works", pr.url) }}{% for l in pr.links[:1] %}<a class="mk paper-btn" href="{{ l.url }}" rel="noopener">{{ l.label }} ↗</a>{% endfor %}</div>
+</div>
+</section>
+{% endfor %}
+
+<section class="gw gsec">
+<div class="pr-grid">
+{% for pr in projects if pr not in feat %}{% set k = content.club(pr.club) %}
+<a class="pr-card" href="{{ pr.url }}" data-pr data-kind="{{ pr.kind }}" data-club="{{ pr.club }}" style="--tilt: {{ pr.slug|tilt(2.2) }}">
+<span class="pola">{% if pr.photo %}{{ photo_slot(pr.photo) }}{% else %}{{ cover(k, cls="pr-cover") }}{% endif %}<span class="pola-cap">{{ pr.title }}</span></span>
+<span class="mono" style="color: var(--{{ k.council }}-l, var(--soft))">{{ k.name }} · {{ pr.kind }}{% if pr.sample and not production %} · <span class="ev-sample">sample</span>{% endif %}</span>
+{% if pr.makers %}<span class="pr-makers">{{ pr.makers|join(", ") }}</span>{% endif %}
+</a>
+{% endfor %}
+</div>
+</section>
+<section class="gw gsec" data-f-empty hidden>{% call paper("pr-empty", cls="pad empty-note") %}<b class="g-head">Nothing here yet.</b><p>Try another kind or club.</p>{% endcall %}</section>
+{% else %}
+<section class="gw gsec">{% call paper("pr-none", cls="pad empty-note", spread=1.5) %}<b class="g-head">The wall is empty, for now.</b><p>Clubs pin up what they've made here: robots, apps, films, plays, paintings and campaigns.</p>{% endcall %}</section>
+{% endif %}
+
+<section class="gw gsec start-club">
+<div class="sticky pad" style="--tilt: -1deg">
+<span class="tape corner" aria-hidden="true"></span>
+<span class="mono">Made something?</span>
+{{ hand("made-something", "Put it on the wall.", cls="idea-h") }}
+<p>Send a photo and three lines about it. Your club captain adds it here.</p>
+{{ button("Send on WhatsApp", "", "ink", wa="*A project for the Gymkhana site*\n\nWhat it is: \nClub: \nMade by (first names, class): \nThree lines about it: \n\n(Attach a photo)", number=(g.whatsapp or site.whatsapp.number)) }}
+</div>
+</section>
+{% endblock %}

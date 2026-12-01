@@ -1,0 +1,117 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, sticker, torn, button, draft_tag %}
+{% set cp = content.council_page %}
+{% set people = content.people.gymkhana_council if content.people else [] %}
+{% set el = cp.election if cp else none %}
+{% set el_on = el and el.on(today) %}
+{% set now = el.stage_now(today) if el else 0 %}
+{% block title %}Council · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}The {{ site.short_name }} Gymkhana council: the President, Vice President, council secretaries, club captains and faculty mentors{% if el_on %}, and this year's elections{% endif %}.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-pages.css') }}">{% endblock %}
+{% block main %}
+<section class="gw clubs-head">
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">Council</span></nav>
+<h1 class="g-display g-display-s">The people<br>running it.</h1>
+<ol class="steps">
+{% if el_on %}<li><a href="#elections"><b>!</b> Elections {{ el.session }}</a></li>{% endif %}
+<li><a href="#council">Council {{ content.people.gymkhana_session if content.people else "" }}</a></li>
+<li><a href="#captains">Captains</a></li>
+<li><a href="#mentors">Mentors</a></li>
+{% if cp and cp.past %}<li><a href="#past">Past councils</a></li>{% endif %}
+</ol>
+</section>
+
+{% if el_on %}
+<section class="gw gsec" id="elections">
+<div class="el-board">
+<div class="el-head">
+<span class="stamp" style="--tilt: -8deg">{{ "Results are in" if now >= el.stages|length else "Elections" }}</span>
+<h2 class="g-title g-title-s">Council <span class="nw">{{ el.session }}</span></h2>
+{% if now < el.stages|length %}<p class="g-lede">{{ el.stages[now].name }}{{ " now" if today >= el.stages[now].start else " next" }}: {{ el.stages[now].label }}.</p>{% endif %}
+{% if el.sample and not production %}<span class="draft-tag" style="position: static">Sample election</span>{% endif %}
+</div>
+<ol class="el-steps">
+{% for st in el.stages %}
+<li class="{{ 'done' if loop.index0 < now else ('now' if loop.index0 == now else '') }}"><span class="mono">{{ "Done" if loop.index0 < now else ("Now" if loop.index0 == now and today >= st.start else ("Next" if loop.index0 == now else "Then")) }}</span><b>{{ st.name }}</b><span>{{ st.label }}</span></li>
+{% endfor %}
+</ol>
+</div>
+
+{% if el.results %}
+<div class="el-results">
+{% for r in el.results %}{{ sticker(r.name, r.post|upper, "haldi" if loop.first else "sci-tech", 150, seed=r.post) }}{% endfor %}
+</div>
+{% endif %}
+
+{% if el.posts %}
+<div class="el-posts">
+<h3 class="g-head">Posts, and who can stand</h3>
+<dl>{% for p in el.posts %}<div><dt>{{ p.post }}</dt><dd>{{ p.who }}</dd></div>{% endfor %}</dl>
+</div>
+{% endif %}
+
+{% if el.candidates %}
+<h3 class="g-head el-cands-h">Candidates</h3>
+<div class="el-cands">
+{% for cd in el.candidates %}
+<article class="el-cand">
+<figure class="pola" style="--tilt: {{ cd.name|tilt(3) }}">{% if cd.photo %}{{ photo_slot(cd.photo) }}{% else %}<div class="ph" role="img" aria-label="Portrait coming">portrait</div>{% endif %}<figcaption><b>{{ cd.name }}, {{ cd.klass }}</b><span class="mono">for {{ cd.post }}</span></figcaption></figure>
+{% if cd.manifesto %}<details class="el-man"><summary>Read the manifesto</summary><div class="club-prose">{{ cd.manifesto_html|safe }}</div></details>{% endif %}
+</article>
+{% endfor %}
+</div>
+{% endif %}
+<p class="el-note mono">Voting happens in school, not on this site. {% if not el.results %}Results appear here on {{ el.stages[-1].label }}.{% endif %}</p>
+</section>
+{% endif %}
+
+<section class="gw gsec" id="council">
+{{ torn("Council " ~ (content.people.gymkhana_session if content.people else ""), "council") }}
+{% if people %}
+<div class="cn-grid">
+{% for m in people %}{% set ml = content.councils|selectattr("name", "in", m.post)|list %}{% set mc = ml[0] if ml else none %}
+<figure class="pola cn-p{% if loop.index <= 2 %} cn-lead{% endif %}" style="--tilt: {{ m.post|tilt(3) }}">
+{% if m.photo %}{{ photo_slot(m.photo) }}{% else %}<div class="ph" role="img" aria-label="Portrait coming">portrait</div>{% endif %}
+<figcaption><span class="mono" style="color: {{ mc.colour if mc else 'var(--marker)' }}">{{ m.post }}</span><b>{{ m.name }}</b><span>Class {{ m.klass }}</span>{% if m.line %}<span class="hand cn-line">“{{ m.line }}”</span>{% endif %}</figcaption>
+</figure>
+{% endfor %}
+</div>
+{% else %}
+{% call paper("cn-none", cls="pad empty-note") %}<b class="g-head">The council for this session is announced soon.</b><p>Their names and photos go up here once the school confirms them.</p>{% endcall %}
+{% endif %}
+</section>
+
+<section class="gw gsec" id="captains">
+{{ torn("Club captains", "captains") }}
+<div class="cap-grid">
+{% for c, clubs in content.council_clubs() %}
+{% call paper("cap-" ~ c.slug, fix="tape", council=c.slug, cls="pad cap-card", spread=1) %}
+<h3 class="g-head">{{ c.name }}</h3>
+<ul>{% for k in clubs %}<li><a href="{{ k.url }}"><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span><b>{{ k.name }}</b></a><span>{{ k.captains|join(" · ") if k.captains else "To come" }}</span></li>{% endfor %}</ul>
+{% endcall %}
+{% endfor %}
+</div>
+</section>
+
+<section class="gw gsec" id="mentors">
+{{ torn("Faculty mentors", "mentors") }}
+<dl class="mentors">
+<div><dt class="mono">The whole Gymkhana</dt><dd>{{ cp.overall_mentor if cp and cp.overall_mentor else "To come" }}</dd></div>
+{% for c in content.councils %}<div style="--c: var(--{{ c.slug }})"><dt class="mono">{{ c.name }}</dt><dd>{{ c.mentor or "To come" }}</dd></div>{% endfor %}
+</dl>
+<p class="mono" style="color: var(--soft)">Mentors and the Principal guide every council and approve every event.</p>
+</section>
+
+{% if cp and cp.past %}
+<section class="gw gsec" id="past">
+{{ torn("Past councils", "past") }}
+<div class="faq-list">
+{% for pc in cp.past %}
+<details class="paper faq-i"><summary>{{ pc.session }}{% if pc.members %} · {{ pc.members[0].post }} {{ pc.members[0].name }}{% endif %}</summary>
+<div class="past-body">{% if pc.members %}<ul>{% for m in pc.members %}<li><b>{{ m.post }}</b> {{ m.name }}</li>{% endfor %}</ul>{% endif %}{% if pc.note %}<p>{{ pc.note }}</p>{% endif %}</div></details>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+{% endblock %}

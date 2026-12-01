@@ -1,0 +1,18 @@
+# The Made by page: who made this site, what changed lately, and the house rules.
+# Leave names empty until the Gymkhana and the school agree who's credited: the page shows "To come".
+credits:
+  - {role: Built by, names: "", team: LoopStack web team}
+  - {role: Drawn by, names: "", team: "Canvas: doodles and stickers"}
+  - {role: Photos by, names: "", team: ImagiLens}
+  - {role: Words by, names: "", team: LoreBound and the council}
+# What changed, newest first. Add a line when something new goes up.
+changes:
+  - {date: 2026-12-01, title: "Projects, council and this page", note: "Things students made, the council and elections, and the Gymkhana's rulebook."}
+  - {date: 2026-12-01, title: The club quiz, note: "Five questions, your top three clubs, and the application filled in."}
+  - {date: 2026-12-01, title: Events with sign-ups, note: "Every event has its own page, with team sign-up and calendar files."}
+  - {date: 2026-12-01, title: A page for every club, note: "Each one in its own style, from Kinetic's blueprint to VoiceFloor's podium."}
+rules:
+  - First names and class only, unless a student and the school agree otherwise.
+  - Photos only with consent.
+  - No logins, no comments, no phone numbers of students.
+  - Students write, a faculty mentor publishes.

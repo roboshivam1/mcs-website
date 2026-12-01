@@ -1,0 +1,69 @@
+{% extends "gym/base.html.j2" %}
+{% from "gym/ui.html.j2" import hand, paper, sticker, torn, button %}
+{% set m = content.made_by %}
+{% set g = content.gymkhana %}
+{% block title %}Who made this site · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}Who made the {{ site.short_name }} Gymkhana site, what changed lately, its house rules, and where to send an idea.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-pages.css') }}">{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-pages.js') }}" defer></script>{% endblock %}
+{% block main %}
+<section class="gw clubs-head">
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">Made by</span></nav>
+<h1 class="g-display g-display-s">Who made this.</h1>
+<p class="g-lede">Who's behind these pages, what changed lately, and how to add your idea.</p>
+</section>
+
+{% if m and m.credits %}
+<section class="gw gsec">
+{{ torn("Credits", "credits") }}
+<div class="credits">
+{% for cr in m.credits %}
+{% call paper("cr" ~ loop.index, fix=("pin" if loop.index is even else "tape"), cls="pad credit", spread=2) %}
+<span class="mono muted">{{ cr.role }}</span>
+<b class="hand credit-n">{{ cr.names or "To come" }}</b>
+{% if cr.team %}<span>{{ cr.team }}</span>{% endif %}
+{% endcall %}
+{% endfor %}
+</div>
+</section>
+{% endif %}
+
+<section class="gw gsec mb-two">
+{% if m and m.changes %}
+<div>
+{{ torn("What changed", "changes") }}
+<ol class="year-list">{% for ch in m.changes %}<li><span class="yr-when">{{ ch.date.strftime("%-d %b")|upper }}</span><span><b>{{ ch.title }}</b>{% if ch.note %}<span>{{ ch.note }}</span>{% endif %}</span></li>{% endfor %}</ol>
+</div>
+{% endif %}
+<div class="mb-term-wrap">
+<div class="mb-term" data-mterm>
+<div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/gymkhana</span></div>
+<div class="mb-out" data-mterm-out aria-live="polite"><p><span class="t-dim">$</span> whoami</p><p>a student at {{ site.short_name }}, probably</p><p><span class="t-dim">$</span> help</p><p>clubs · events · join · projects · credits · clear</p></div>
+<form class="term-in" data-mterm-form hidden><label for="mterm">$</label><input id="mterm" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="start typing anywhere on this page"></form>
+</div>
+<p class="mono mb-hint">Psst. There's one more secret somewhere on the Gymkhana pages. Old-school gamers will find it.</p>
+</div>
+</section>
+
+<section class="gw gsec mb-two">
+<form class="sticky pad idea" style="--tilt: -1.6deg" data-mb-idea data-wa="{{ g.ideas_whatsapp or g.whatsapp or site.whatsapp.number }}" novalidate>
+<span class="pin" aria-hidden="true"></span>
+<span class="mono">Idea drop</span>
+{{ hand("idea-site", "An event, a club, a fix for this site?", cls="idea-h") }}
+<div class="idea-kinds" role="radiogroup" aria-label="What kind of idea">{% for kind in ["Event idea", "New club", "Website fix"] %}<label class="idea-k"><input type="radio" name="kind" value="{{ kind }}"{% if loop.first %} checked{% endif %}><span>{{ kind }}</span></label>{% endfor %}</div>
+<label class="gline">Tell us<textarea name="idea" rows="3" required></textarea></label>
+<label class="gline"><span>Your first name and class <span class="opt">(optional)</span></span><input name="who"></label>
+<div class="g-send"><button class="mk ink" type="submit"><span class="wa-icon" aria-hidden="true"></span>Send on WhatsApp</button></div>
+</form>
+{% if m and m.rules %}
+{% call paper("houserules", kind="grid", fix="tape", cls="pad mb-rules", spread=1) %}
+<h2 class="g-head">House rules for this site</h2>
+<ol>{% for r in m.rules %}<li>{{ r }}</li>{% endfor %}</ol>
+<p class="mono muted">They apply to every Gymkhana page.</p>
+{% endcall %}
+{% endif %}
+</section>
+{% set clubs_list = content.clubs|map(attribute="slug")|list %}
+{% set ev = [] %}{% for e in content.gym_upcoming(today)[:4] %}{% set _ = ev.append(e.date.strftime("%-d %b")|upper ~ "  " ~ e.title) %}{% endfor %}
+<script type="application/json" id="mterm-data">{{ {"clubs": clubs_list, "events": ev, "credits": (m.credits|map(attribute="team")|list if m else []), "projects": "/gymkhana/projects/" in routes}|tojson }}</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+# The Council page. The council itself (names, posts, photos) is in people.yaml; club captains are
+# in each club's file. This file holds the overall mentor, elections and past councils.
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
+draft: true
+# The teacher who guides the whole Gymkhana. Each council's mentor is in councils.yaml.
+overall_mentor: ""
+# Elections: the page switches to election mode from the first stage until three weeks after the last.
+# This one is a sample (preview site only) so you can see how it looks. Replace it with the real dates.
+election:
+  sample: true
+  session: 2027-28
+  stages:
+    - {name: Nominations, start: 2026-11-28, end: 2026-12-08}
+    - {name: Campaigns and speeches, start: 2026-12-09, end: 2026-12-15}
+    - {name: Voting, start: 2026-12-17}
+    - {name: Results and investiture, start: 2026-12-19}
+  posts:
+    - {post: President, who: Class XII}
+    - {post: Vice President, who: Class XII}
+    - {post: Secretaries, who: Class XI}
+  candidates:
+    - name: Candidate A
+      class: XII B
+      post: President
+      manifesto: |
+        Three things: a club fair in the first week, a fixed day each month for inter-house events, and a suggestion box that someone actually opens.
+    - name: Candidate B
+      class: XII A
+      post: President
+      manifesto: |
+        More events between clubs. Science & Tech and Canvas together make better posters than either alone.
+  results: []
+# Past councils, newest first. Add each year's council here when the new one takes over.
+past: []

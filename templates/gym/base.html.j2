@@ -28,7 +28,7 @@
 {% block footer %}
 <div class="gw">
 <footer class="gf">
-<span>{% if "/gymkhana/made-by/" in routes %}<a class="gf-made" href="/gymkhana/made-by/">Made by students →</a> · {% else %}Built by students, for students · {% endif %}<a href="mailto:{{ content.gymkhana.email }}">{{ content.gymkhana.email }}</a>{% if content.gymkhana.instagram %} · <a href="{{ content.gymkhana.instagram }}">Instagram</a>{% endif %}</span>
+<span>Run by students, for students · {% if "/gymkhana/made-by/" in routes %}<a class="gf-made" href="/gymkhana/made-by/">Who made this site →</a> · {% endif %}<a href="mailto:{{ content.gymkhana.email }}">{{ content.gymkhana.email }}</a>{% if content.gymkhana.instagram %} · <a href="{{ content.gymkhana.instagram }}">Instagram</a>{% endif %}</span>
 <span class="foot-end"><button class="lite-toggle" type="button" data-lite aria-pressed="false">Lite mode: off</button><span>mcsgymkhana.in brings you here · <a href="/">{{ site.name }} ↗</a></span></span>
 </footer>
 </div>

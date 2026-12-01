@@ -67,6 +67,14 @@
 </section>
 {% endif %}
 
+{% set built = content.projects|selectattr("club", "equalto", k.slug)|list %}
+{% if built %}
+<section class="gsec club-built">
+<div class="sec-row">{{ torn("What we built", k.slug ~ "b") }}<a class="g-more" href="/gymkhana/projects/?club={{ k.slug }}">All {{ k.name }} projects →</a></div>
+<div class="built-row">{% for pr in built[:3] %}<a class="built" href="{{ pr.url }}" style="--tilt: {{ pr.slug|tilt(3) }}"><span class="pola">{% if pr.photo %}{{ photo_slot(pr.photo) }}{% else %}<span class="cover cv-{{ k.room }}" style="display: block; aspect-ratio: 4 / 3"></span>{% endif %}<span class="pola-cap">{{ pr.title }}</span></span><span class="mono">{{ pr.when }}{% if pr.sample and not production %} · sample{% endif %}</span></a>{% endfor %}</div>
+</section>
+{% endif %}
+
 {% if k.trophies %}
 <section class="gsec club-trophies">
 {{ torn("Trophy shelf", k.slug ~ "t") }}

@@ -318,6 +318,7 @@ class CouncilMember(Model):
     post: Short
     klass: str = Field(alias="class")
     photo: str | None = None
+    line: Annotated[str, StringConstraints(max_length=140)] | None = None  # "What I want to do this year"
     sample: bool = False
 
 
@@ -682,6 +683,145 @@ class JoinPage(Model):
     draft: bool = False
 
 
+class ProjectLink(Model):
+    label: Short                       # "Code", "Video", "The competition"
+    url: Annotated[str, StringConstraints(pattern=r"^https://")]
+
+
+class Project(Model):
+    """Something students made: a file in content/gymkhana/projects/."""
+    title: Short
+    club: Slug
+    kind: Literal["built", "performed", "made", "changed"]   # tech, stage, art/film/writing, drives and campaigns
+    makers: list[str] = []             # "Aarav, X A": first names and class only
+    when: Short                        # "Term 2, 2025"
+    year: int = Field(ge=2000, le=2100)
+    summary: Annotated[str, StringConstraints(max_length=160)] = ""
+    photo: str | None = None
+    photos: list[str] = []
+    links: list[ProjectLink] = []
+    featured: bool = False
+    draft: bool = False
+    sample: bool = False
+    slug: str = ""
+    body: str = ""
+
+    @property
+    def url(self) -> str:
+        return f"/gymkhana/projects/{self.slug}/"
+
+
+class ElectionStage(Model):
+    name: Short                        # "Nominations"
+    start: dt.date
+    end: dt.date | None = None         # empty: one day
+
+    @property
+    def last(self) -> dt.date:
+        return self.end or self.start
+
+    @property
+    def label(self) -> str:
+        if not self.end or self.end == self.start:
+            return self.start.strftime("%-d %b")
+        return f"{self.start:%-d %b} to {self.end:%-d %b}"
+
+
+class ElectionPost(Model):
+    post: Short
+    who: str                           # who can stand: "Class XII"
+
+
+class Candidate(Model):
+    name: Short
+    klass: str = Field(alias="class")
+    post: Short
+    photo: str | None = None
+    manifesto: str = ""                # Markdown, written by the candidate
+
+    @property
+    def manifesto_html(self) -> str:
+        return markdown(self.manifesto) if self.manifesto else ""
+
+
+class Elected(Model):
+    post: Short
+    name: Short
+
+
+class Election(Model):
+    session: str                       # the council being elected: "2027-28"
+    stages: list[ElectionStage] = Field(min_length=1)
+    posts: list[ElectionPost] = []
+    candidates: list[Candidate] = []
+    results: list[Elected] = []
+    sample: bool = False
+
+    def on(self, day: dt.date) -> bool:
+        """Election mode: from the first stage until three weeks after the last."""
+        return self.stages[0].start <= day <= self.stages[-1].last + dt.timedelta(days=21)
+
+    def stage_now(self, day: dt.date) -> int:
+        """Index of the stage happening now, or the next one; len(stages) once all are over."""
+        for i, st in enumerate(self.stages):
+            if day <= st.last:
+                return i
+        return len(self.stages)
+
+
+class PastCouncil(Model):
+    session: str
+    members: list[Elected] = []
+    note: str = ""
+
+
+class CouncilPage(Model):
+    """content/gymkhana/council.yaml: mentors, elections and past councils."""
+    overall_mentor: str | None = None
+    election: Election | None = None
+    past: list[PastCouncil] = []
+    draft: bool = False
+
+
+class RuleSection(Model):
+    title: Short
+    body: str
+
+    @property
+    def html(self) -> str:
+        return markdown(self.body)
+
+
+class GymAbout(Model):
+    """content/gymkhana/about.yaml."""
+    intro: str
+    leaders_do: list[str] = []
+    mentors_do: list[str] = []
+    values: list[str] = []
+    values_note: str = ""
+    rulebook: list[RuleSection] = []
+    draft: bool = False
+
+
+class Credit(Model):
+    role: Short                        # "Built by"
+    names: str = ""                    # empty: "To come"
+    team: str = ""                     # "LoopStack web team"
+
+
+class Change(Model):
+    date: dt.date
+    title: Short
+    note: str = ""
+
+
+class MadeBy(Model):
+    """content/gymkhana/made-by.yaml: credits, what changed, house rules."""
+    credits: list[Credit] = []
+    changes: list[Change] = []
+    rules: list[str] = []
+
+
 class Polaroid(Model):
     photo: str
     caption: Annotated[str, StringConstraints(max_length=28)] = ""
@@ -782,6 +922,10 @@ class Content:
     clubs: list[Club] = field(default_factory=list)
     gym_events: list[ClubEvent] = field(default_factory=list)
     join: JoinPage | None = None
+    projects: list[Project] = field(default_factory=list)
+    council_page: CouncilPage | None = None
+    gym_about: GymAbout | None = None
+    made_by: MadeBy | None = None
     people: People | None = None
     albums: list[Album] = field(default_factory=list)
     results: list[YearResult] = field(default_factory=list)
@@ -1076,6 +1220,20 @@ class Loader:
                 out.append(e)
         return sorted(out, key=lambda e: (e.date, e.time or "", e.title))
 
+    def projects(self, clubs: set[str]) -> list[Project]:
+        out = []
+        for f, meta, body in self.markdown_files("gymkhana/projects"):
+            pr = self.build(Project, meta, f)
+            if pr is None:
+                continue
+            if pr.club not in clubs:
+                self.problem(f, f"club {pr.club!r} isn't a file in clubs/")
+                continue
+            pr.slug, pr.body = f.stem, markdown(body) if body else ""
+            if self.keep(pr):
+                out.append(pr)
+        return sorted(out, key=lambda pr: (not pr.featured, -pr.year, pr.title))
+
     def people(self) -> People | None:
         f = self.root / "people.yaml"
         p = self.build(People, self.yaml_file("people.yaml", {}), f)
@@ -1173,6 +1331,14 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     c.councils = ld.councils()
     c.clubs = ld.clubs({x.slug for x in c.councils})
     c.gym_events = ld.gym_events({k.slug for k in c.clubs})
+    c.projects = ld.projects({k.slug for k in c.clubs})
+    for name, attr, model in (("council", "council_page", CouncilPage), ("about", "gym_about", GymAbout), ("made-by", "made_by", MadeBy)):
+        f = root / "gymkhana" / f"{name}.yaml"
+        if f.exists():
+            setattr(c, attr, ld.build(model, ld.yaml_file(f"gymkhana/{name}.yaml", {}) or {}, f))
+    if c.council_page and c.council_page.election and production and c.council_page.election.sample:
+        c.council_page.election = None
+        ld.hidden += 1
     jf = root / "gymkhana" / "join.yaml"
     if jf.exists():
         c.join = ld.build(JoinPage, ld.yaml_file("gymkhana/join.yaml", {}) or {}, jf)
@@ -1234,6 +1400,9 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if c.gymkhana:
         refs += [("pages/gymkhana.yaml", "mosaic", m.photo) for m in c.gymkhana.mosaic]
     refs += [(f"gymkhana/events/{e.slug}.md", e.title, pid) for e in c.gym_events for pid in [e.photo, *e.photos]]
+    refs += [(f"gymkhana/projects/{pr.slug}.md", pr.title, pid) for pr in c.projects for pid in [pr.photo, *pr.photos]]
+    if c.council_page and c.council_page.election:
+        refs += [("gymkhana/council.yaml", cd.name, cd.photo) for cd in c.council_page.election.candidates]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")
@@ -1241,5 +1410,5 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if ld.problems:
         raise ContentError(ld.problems)
     c.hidden_samples = ld.hidden
-    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft] + [f"gymkhana/events/{e.slug}.md" for e in c.gym_events if e.draft] + (["gymkhana/join.yaml"] if c.join and c.join.draft else [])
+    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft] + [f"gymkhana/events/{e.slug}.md" for e in c.gym_events if e.draft] + (["gymkhana/join.yaml"] if c.join and c.join.draft else []) + [f"gymkhana/projects/{pr.slug}.md" for pr in c.projects if pr.draft] + [f"gymkhana/{n}.yaml" for n, x in (("council", c.council_page), ("about", c.gym_about)) if x and x.draft]
     return c

@@ -186,6 +186,8 @@ def collection_pages(content: Content):
         yield "collections/club.html.j2", Path("gymkhana") / "clubs" / k.slug / "index.html", {"club": k}
     for e in content.gym_events:
         yield "collections/gym_event.html.j2", Path("gymkhana") / "events" / e.slug / "index.html", {"event": e}
+    for pr in content.projects:
+        yield "collections/gym_project.html.j2", Path("gymkhana") / "projects" / pr.slug / "index.html", {"project": pr}
 
 
 def ics_fold(lines: list[str]) -> str:

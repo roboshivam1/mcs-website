@@ -1,0 +1,81 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, draft_tag %}
+{% set a = content.gym_about %}
+{% set groups = content.council_clubs() %}
+{% set colours = ["sci-tech", "red", "social", "haldi", "cultural"] %}
+{% block title %}About · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}How the {{ site.short_name }} Gymkhana works: its councils and clubs, who does what, what it stands for, and its rulebook.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-pages.css') }}">{% endblock %}
+{% block main %}
+<section class="gw ab-hero">
+<div>
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">About</span></nav>
+<h1 class="g-display g-display-s">A student body,</h1>
+{{ hand("not-a-notice-board", "not a notice board.", cls="g-hero-hand") }}
+{% if a %}<p class="g-lede">{{ a.intro }}</p>{% endif %}
+{% if a and a.draft and not production %}<span class="draft-tag" style="position: static">Draft words</span>{% endif %}
+</div>
+{{ polaroid("G3", "the whole council", seed="about", cls="ab-pola") }}
+</section>
+
+<section class="gw gsec">
+{{ torn("How it's organised", "org") }}
+<div class="org">
+<div class="org-top"><span class="org-box">President</span><span class="org-line" aria-hidden="true"></span><span class="org-box">Vice President</span></div>
+<div class="org-councils">
+{% for c, clubs in groups %}
+<div class="org-c" style="--c: var(--{{ c.slug }})">
+<span class="org-box org-cn">{{ c.name }}<small>Secretary</small></span>
+<ul>{% for k in clubs %}<li><a href="{{ k.url }}"><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span>{{ k.name }}</a></li>{% endfor %}</ul>
+</div>
+{% endfor %}
+</div>
+<p class="org-foot hand">Faculty mentors and the Principal guide every level and approve every event.</p>
+</div>
+</section>
+
+<section class="gw gsec">
+{{ torn(["", "One pillar", "Two pillars", "Three pillars", "Four pillars"][groups|length] if groups|length < 5 else "The councils", "pillars") }}
+<div class="council-board">
+{% for c, clubs in groups %}
+{% call paper("pl-" ~ c.slug, fix=("pin" if loop.index is even else "tape"), council=c.slug, cls="pad pillar", spread=1.2) %}
+<h3 class="g-head" style="color: {{ c.colour }}">{{ c.name }}</h3>
+{% if c.line %}<p>{{ c.line }}</p>{% endif %}
+<a class="cc-more" href="/gymkhana/clubs/?council={{ c.slug }}">Its {{ clubs|length }} clubs →</a>
+{% endcall %}
+{% endfor %}
+</div>
+</section>
+
+{% if a and (a.leaders_do or a.mentors_do) %}
+<section class="gw gsec ab-who">
+{% if a.leaders_do %}{% call paper("leaders", kind="grid", fix="corner", cls="pad", spread=1) %}<h3 class="g-head">Student leaders</h3><ul class="ticks">{% for x in a.leaders_do %}<li>{{ x }}</li>{% endfor %}</ul>{% endcall %}{% endif %}
+{% if a.mentors_do %}{% call paper("mentorsdo", kind="kraft", fix="pin", cls="pad", spread=1) %}<h3 class="g-head">Faculty mentors</h3><ul class="ticks">{% for x in a.mentors_do %}<li>{{ x }}</li>{% endfor %}</ul>{% endcall %}{% endif %}
+</section>
+{% endif %}
+
+{% if a and a.values %}
+<section class="gw gsec ab-values">
+{{ torn("What we stand for", "values") }}
+<div class="vals">{% for v in a.values %}{{ sticker(v|upper, "", colours[loop.index0 % 5], 132, seed=v) }}{% endfor %}</div>
+{% if a.values_note %}<p class="g-lede">{{ a.values_note }}</p>{% endif %}
+</section>
+{% endif %}
+
+{% if a and a.rulebook %}
+<section class="gw gsec" id="rulebook">
+{{ torn("The rulebook", "rules") }}
+<div class="faq-list">{% for r in a.rulebook %}<details class="paper faq-i" id="rule-{{ loop.index }}"><summary>{{ r.title }}</summary><div class="club-prose rule-body">{{ r.html|safe }}</div></details>{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="gw gsec start-club">
+<div class="sticky pad" style="--tilt: 1.4deg">
+<span class="pin" aria-hidden="true"></span>
+{{ hand("join-the-legacy", "Join the legacy.", cls="idea-h") }}
+<p>Every club takes new members each session.</p>
+{{ button("Find your club", "/gymkhana/join/" if "/gymkhana/join/" in routes else "/gymkhana/clubs/", "ink") }}
+</div>
+</section>
+{% endblock %}
