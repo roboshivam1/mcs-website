@@ -3,6 +3,7 @@
 {% from "components/media.html.j2" import photo_slot %}
 {% from "components/content.html.j2" import stepper, faq %}
 {% from "components/forms.html.j2" import field, select, textarea, checkbox, choices, class_finder %}
+{% from "kz/patang.html.j2" import hidden_patang %}
 {% set ad = content.admissions %}
 {% set cut = school.admissions %}
 {% set days = content.visit_days(today) %}
@@ -51,7 +52,8 @@
 </div>
 </section>
 
-<section class="wrap section adm-step" id="visit">
+<section class="wrap section adm-step" id="visit" style="position: relative">
+{{ hidden_patang("admissions", "left: 1%; bottom: 10px") }}
 <div class="split" style="--basis: 380px; align-items: flex-start">
 <div><p class="step-k">Step 3 · {{ ad.steps[2].title }}</p><p class="t-lede">{{ ad.steps[2].text }} About {{ ad.visits.minutes }} minutes.</p></div>
 <form class="form-card form" data-visit style="flex-grow: 1.5">

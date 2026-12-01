@@ -5,6 +5,7 @@
 {% from "components/notices.html.j2" import today_strip, notice_row, month_calendar, events_list %}
 {% from "components/content.html.j2" import ask_office %}
 {% from "components/forms.html.j2" import class_finder %}
+{% from "kz/patang.html.j2" import hidden_patang %}
 {% set principal = content.people.leaders|selectattr("role", "equalto", "Principal")|first %}
 {% set week = content.wall[0] if content.wall else none %}
 {% block body_attrs %} class="has-actionbar"{% endblock %}
@@ -43,7 +44,8 @@
 </div>
 </section>
 
-<section class="wrap section" style="padding-top: 0">
+<section class="wrap section" style="padding-top: 0; position: relative">
+{{ hidden_patang("home", "left: 31%; top: -36px") }}
 <div class="grid doors" style="--min: 300px">
 {{ door("/kids-zone/", "P3", "Toddler to Prep", "Kids Zone", "A natural, stress-free start, with its own little website to play in.", "Say hello") }}
 {{ door("/learning/", "P4", "Classes I to XII", "Learning", "Primary, middle and senior school, with Science, Commerce and Humanities in XI and XII.", "See how we teach", "neel") }}

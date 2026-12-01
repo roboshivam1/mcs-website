@@ -1,0 +1,33 @@
+# Kids Zone, the little ones' own site. Photos are IDs from photos.yaml; ring is the circle's border colour.
+intro: "Kids Zone is where school begins at Malviya Convent: Toddler, Nursery, KG and Prep. Stories, songs, puppets and play, every single day."
+day:
+  - {title: Hello circle, text: "Songs, the date, and how is everyone feeling?", photo: K4, ring: "#F0C76A"}
+  - {title: Story time, text: "Stories and puppet shows, in Hindi and English.", photo: K5, ring: "#C25A3A"}
+  - {title: Play time, text: "Dramatic play, blocks and sensory games.", photo: K6, ring: "#2F7A4B"}
+  - {title: Tiffin, text: "Eating together, and learning to share.", photo: K7, ring: "#E2A62C"}
+  - {title: Art and music, text: "Colours, clay and rhythm.", photo: K8, ring: "#2F55A4"}
+  - {title: Goodbye song, text: And a wave at the gate., photo: K9, ring: "#B23A2E"}
+day_sample: true
+celebrations:
+  - {name: Janmashtami, photo: K10}
+  - {name: Diwali, photo: K11}
+  - {name: Raksha Bandhan, photo: K12}
+  - {name: Yoga Day, photo: K13}
+# Say it with me. Until a teacher records each sound (audio: a.mp3 in content/kids-zone/audio/),
+# the phone's own voice reads `say` aloud.
+letters:
+  - {char: अ, say: अ, lang: hi-IN, colour: "#C25A3A"}
+  - {char: आ, say: आ, lang: hi-IN, colour: "#E2A62C"}
+  - {char: इ, say: इ, lang: hi-IN, colour: "#2F55A4"}
+  - {char: A, say: "A, for apple", lang: en-IN, colour: "#2F7A4B"}
+  - {char: B, say: "B, for ball", lang: en-IN, colour: "#B23A2E"}
+  - {char: C, say: "C, for cat", lang: en-IN, colour: "#4A5EA6"}
+pack:
+  - Tiffin and a water bottle with their name
+  - A spare set of clothes
+  - Small towel and hanky
+  - The school diary, every day
+pack_sample: true
+branches:
+  - {name: Malviya Nagar, line: "Main campus, Institutional Area", map: "https://www.google.com/maps/search/?api=1&query=26.854646,75.815794"}
+  - {name: Siddharth Nagar, line: Address to be added}

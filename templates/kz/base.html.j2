@@ -1,0 +1,23 @@
+{% extends "base.html.j2" %}
+{% from "kz/patang.html.j2" import patang %}
+{% block theme %}#FBF0D6{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/kidszone.css') }}">{% endblock %}
+{% block body_attrs %} class="kz"{% endblock %}
+{% block header %}
+<header class="kz-head">
+<a class="kz-brand" href="/kids-zone/"><img src="/assets/img/crest.png" alt="" width="46" height="46"><span><b>Kids Zone</b><small>at {{ site.name }}</small></span></a>
+<nav class="kz-nav" aria-label="Kids Zone">
+<a class="pill pill-haldi" href="/kids-zone/#play">Play corner</a>
+<a class="pill" href="/kids-zone/#day">A day here</a>
+<a class="pill" href="/kids-zone/#parents">For parents</a>
+<a class="pill pill-line" href="/">Big school →</a>
+</nav>
+</header>
+{% endblock %}
+{% block footer %}
+<footer class="kz-foot">
+<span>Kids Zone · {{ site.name }}, Malviya Nagar, Jaipur · <a href="{{ wa('Hello, I have a question about Kids Zone.') }}">{{ site.whatsapp.display }}</a></span>
+<a href="/">Back to the big school →</a>
+</footer>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/kidszone.js') }}" defer></script>{% endblock %}

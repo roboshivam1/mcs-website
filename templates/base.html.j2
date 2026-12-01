@@ -6,9 +6,9 @@
 <title>{% block title %}{{ site.name }}, Jaipur{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ site.name }}, Malviya Nagar, Jaipur: an English-medium, co-educational CBSE school from Kids Zone to Class XII. {{ site.tagline }}{% endblock %}">
 {% if not production %}<meta name="robots" content="noindex, nofollow">{% endif %}
-<meta name="theme-color" content="#1B2852">
+<meta name="theme-color" content="{% block theme %}#1B2852{% endblock %}">
 <meta name="wa-number" content="{{ site.whatsapp.number }}">
-<link rel="icon" href="/assets/img/crest.png">
+<link rel="icon" href="{% block icon %}/assets/img/crest.png{% endblock %}">
 <link rel="preload" href="/assets/fonts/anek-devanagari-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
 <link rel="stylesheet" href="{{ asset('css/base.css') }}">
@@ -20,11 +20,11 @@
 </head>
 <body{% block body_attrs %}{% endblock %}>
 <a class="skip" href="#main">Skip to content</a>
-{% include "partials/header.html.j2" %}
+{% block header %}{% include "partials/header.html.j2" %}{% endblock %}
 <main id="main">
 {% block main %}{% endblock %}
 </main>
-{% include "partials/footer.html.j2" %}
+{% block footer %}{% include "partials/footer.html.j2" %}{% endblock %}
 <script src="{{ asset('js/site.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

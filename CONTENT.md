@@ -31,6 +31,8 @@ Replace a sample with the real thing and delete the `sample: true` line.
 | Rules and policies | `pages/rules.yaml` | One section per topic; the contents list builds itself |
 | Admissions: steps, documents, visit slots, FAQ | `pages/admissions.yaml` | Class cut-offs are in `school.yaml` → `admissions` |
 | Mandatory disclosure | `pages/disclosure.yaml`, scans in `disclosure/` | Scans as images, not PDFs |
+| Kids Zone | `pages/kids-zone.yaml`, recordings in `kids-zone/audio/` | Letters play the recording if there is one, else the phone's voice |
+| Gymkhana: intro, photos, events | `pages/gymkhana.yaml` | The Gymkhana team's file, with `clubs/` and the council in `people.yaml` |
 
 ## Who a notice is for
 

@@ -1,0 +1,32 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% set k = club %}
+{% set c = content.council_of(k) %}
+{% set siblings = content.clubs|selectattr("council", "equalto", k.council)|rejectattr("slug", "equalto", k.slug)|list %}
+{% block title %}{{ k.name }} · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}{{ k.name }}, a {{ c.name }} club of the {{ site.short_name }} Gymkhana: {{ k.tagline }}{% endblock %}
+{% block main %}
+<section class="club-hero" style="--c: {{ c.colour }}">
+<div class="gwrap">
+<nav class="gcrumbs" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <a href="/gymkhana/#councils">{{ c.name }}</a> / <span aria-current="page">{{ k.name }}</span></nav>
+<h1 class="gym-h1">{{ k.name }}</h1>
+<p class="gym-lede">{{ k.tagline }}</p>
+<div class="club-meta">{% if k.meets %}<span>Meets {{ k.meets }}</span>{% endif %}{% if k.captains %}<span>Captains: {{ k.captains|join(", ") }}</span>{% endif %}{% if k.instagram %}<a href="{{ k.instagram }}">Instagram ↗</a>{% endif %}</div>
+</div>
+</section>
+<section class="gwrap gym-sec club-body">
+<div class="club-photo">{% if k.photo %}{{ photo_slot(k.photo, tone="night", round=true, eager=true) }}{% else %}<div class="ph ph-night club-ph" role="img" aria-label="Photo coming">A photo of {{ k.name }} in action, from the Gymkhana team</div>{% endif %}</div>
+<div class="club-text">
+<div class="prose gprose">{{ k.body|safe }}</div>
+<a class="gcta gcta-haldi" href="/gymkhana/#join">Join {{ k.name }}</a>
+</div>
+</section>
+{% if siblings %}
+<section class="gym-band">
+<div class="gwrap">
+<h2 class="gym-h2 small">More in {{ c.name }}</h2>
+<div class="councils one" style="--c: {{ c.colour }}"><div class="council">{% for s in siblings %}<a class="club" href="{{ s.url }}"><b>{{ s.name }}</b><span>{{ s.tagline }}</span></a>{% endfor %}</div></div>
+</div>
+</section>
+{% endif %}
+{% endblock %}

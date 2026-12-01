@@ -1,0 +1,10 @@
+# The Gymkhana's own corner of the site. The Gymkhana team edits this file, clubs/, and the
+# council in people.yaml. mosaic: photo IDs for the top grid, the first one shown large.
+intro: "The Gymkhana is the student body of Malviya Convent School. {clubs} clubs in {councils} councils, led by a student President and Vice President, under the Principal and faculty mentors who approve every event."
+email: mcsgymkhana@gmail.com
+mosaic: [G7, G8, G9, G10, G11]
+max_clubs: 2
+events:
+  - {title: Annual Hack-a-Thon, club: loopstack, month: 2024-11, photo: G12}
+  - {title: The Macbeth production, club: persona, month: 2024-10, photo: G13}
+  - {title: Campus Green Drive, club: enviro, month: 2024-09, photo: G10}

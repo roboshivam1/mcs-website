@@ -1,6 +1,7 @@
 {% extends "base.html.j2" %}
 {% from "components/ui.html.j2" import chip, crumbs, button %}
 {% from "components/notices.html.j2" import notice_row, notice_pinned, events_list %}
+{% from "kz/patang.html.j2" import hidden_patang %}
 {% block title %}Notice board · {{ site.name }}{% endblock %}
 {% block description %}Circulars, notices and letters from {{ site.name }}, Jaipur, newest first, by class.{% endblock %}
 {% set pinned = content.pinned(today) %}
@@ -40,7 +41,8 @@
 {% if content.notices|selectattr("sample")|list %}<p class="t-small">Sample notices.</p>{% endif %}
 </div>
 
-<aside class="nb-side stack">
+<aside class="nb-side stack" style="position: relative">
+{{ hidden_patang("notices", "right: -10px; bottom: -40px") }}
 <div class="side-card side-neel">
 <b class="side-h">Never miss a notice</b>
 <p>Get every circular for your child's class on WhatsApp, the moment it is posted.</p>

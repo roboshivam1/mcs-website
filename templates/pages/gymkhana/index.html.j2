@@ -1,0 +1,81 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% set g = content.gymkhana %}
+{% set groups = content.council_clubs() %}
+{% block title %}Gymkhana · {{ site.name }}{% endblock %}
+{% block description %}The MCS Gymkhana: the student body of {{ site.name }}, Jaipur. {{ content.clubs|length }} clubs in {{ content.councils|length }} councils, run by students and guided by teachers.{% endblock %}
+{% block main %}
+<section class="gwrap gym-hero">
+<h1 class="gym-h1">Run by students.<br><span>Guided by teachers.</span></h1>
+<div class="gym-hero-row">
+<p class="gym-lede">{{ g.intro.replace("{clubs}", content.clubs|length|string).replace("{councils}", content.councils|length|string) }}</p>
+<div class="gym-stats"><div><b>{{ content.clubs|length }}</b><span>clubs</span></div><div><b>{{ content.councils|length }}</b><span>councils</span></div></div>
+</div>
+</section>
+
+<section class="gwrap gym-mosaic" aria-label="Gymkhana in action">
+{% for pid in g.mosaic %}{{ photo_slot(pid, cls="m" ~ loop.index, tone="night", round=true, eager=loop.first) }}{% endfor %}
+</section>
+
+<section class="gym-band" id="councils">
+<div class="gwrap">
+<h2 class="gym-h2">{{ ["", "One council", "Two councils", "Three councils", "Four councils"][groups|length] if groups|length < 5 else groups|length ~ " councils" }}. Pick your people.</h2>
+<p class="gym-sub">Each council has its own secretary. Each club has its own page, captains and membership rules.</p>
+<div class="council-tabs" role="tablist" aria-label="Councils">{% for c, clubs in groups %}<button type="button" role="tab" id="tab-{{ c.slug }}" aria-controls="council-{{ c.slug }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ c.short }}</button>{% endfor %}</div>
+<div class="councils">
+{% for c, clubs in groups %}
+<div class="council" id="council-{{ c.slug }}" role="tabpanel" aria-labelledby="tab-{{ c.slug }}" style="--c: {{ c.colour }}">
+<div class="council-h"><b>{{ c.name }}</b><span>{{ clubs|length }} club{{ 's' if clubs|length != 1 }}</span></div>
+{% for k in clubs %}<a class="club" href="{{ k.url }}"><b>{{ k.name }}</b><span>{{ k.tagline }}</span></a>{% endfor %}
+</div>
+{% endfor %}
+</div>
+</div>
+</section>
+
+{% if g.events %}
+<section class="gwrap gym-sec" id="events">
+<div class="gym-sec-head"><h2 class="gym-h2">What we've made happen</h2></div>
+<div class="gym-events">
+{% for e in g.events %}{% set k = content.club(e.club) %}{% set c = content.council_of(k) %}
+<article class="gevent" style="--c: {{ c.colour }}">
+{% if e.photo %}{{ photo_slot(e.photo, tone="night") }}{% endif %}
+<div><a class="gevent-k" href="{{ k.url }}">{{ k.name }} · {{ e.month_label }}</a><b>{{ e.title }}</b>{% if e.summary %}<p>{{ e.summary }}</p>{% endif %}</div>
+</article>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+
+<section class="gym-band" id="team">
+<div class="gwrap">
+<h2 class="gym-h2">The council, {{ content.people.gymkhana_session }}</h2>
+<div class="gym-team">
+{% for m in content.people.gymkhana_council %}
+<div class="member">{% if m.photo %}{{ photo_slot(m.photo, tone="night", round=true) }}{% else %}<div class="ph ph-night member-ph" role="img" aria-label="Portrait coming">Portrait</div>{% endif %}<b>{{ m.name }}</b><span>{{ m.post }}</span></div>
+{% endfor %}
+</div>
+<p class="gym-sub" style="margin-top: 24px">Faculty mentors and the Principal guide every council.{% if content.people.gymkhana_council|selectattr("sample")|list %} The Gymkhana team fills in this section.{% endif %}</p>
+</div>
+</section>
+
+<section class="gwrap gym-sec gym-join" id="join">
+<div>
+<h2 class="gym-h2">Join a club.</h2>
+<p class="gym-sub">Tell us who you are and which clubs you want. The club captains get back to you, and a faculty mentor confirms.</p>
+</div>
+<form class="gform" data-join data-email="{{ g.email }}" data-max="{{ g.max_clubs }}" novalidate>
+<div class="gform-2">
+<label class="gfield">Your name<input class="gfld" name="name" required autocomplete="name"></label>
+<label class="gfield">Class and section<input class="gfld" name="klass" required placeholder="IX B"></label>
+</div>
+<fieldset class="gfield"><legend>Pick up to {{ g.max_clubs }} clubs</legend>
+<div class="gchips">{% for k in content.clubs %}<label class="gchip"><input type="checkbox" name="club" value="{{ k.name }}"><span>{{ k.name }}</span></label>{% endfor %}</div>
+<span class="gnote" data-pick-note></span>
+</fieldset>
+<label class="gfield">Why do you want to join?<textarea class="gfld" name="why" rows="3"></textarea></label>
+<div><button class="gcta gcta-haldi" type="submit">Send my application</button></div>
+<p class="gnote">Sending opens your email app with everything filled in, addressed to the Gymkhana team.</p>
+</form>
+</section>
+{% endblock %}

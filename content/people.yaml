@@ -6,12 +6,12 @@ leaders:
   - {name: Mrs. Svetika Kapoor, role: Principal, photo: P13, message: principal, note: "Naari Shakti Award, 2025"}
   - {name: Mrs. Sulekha Malhotra, role: Vice Principal, photo: P16}
 
-# The student council of the Gymkhana for this session. First names and class only on the public site
-# unless the Gymkhana team and the school agree otherwise.
+# The student council of the Gymkhana for this session, filled in by the Gymkhana team.
+# First names and class only on the public site unless the Gymkhana team and the school agree otherwise.
 gymkhana_session: 2026-27
 gymkhana_council:
-  - {name: Aditi, post: President, class: XII, sample: true}
-  - {name: Vihaan, post: Vice President, class: XII, sample: true}
-  - {name: Saanvi, post: "Secretary, Science & Tech", class: XI, sample: true}
-  - {name: Arjun, post: "Secretary, Cultural", class: XI, sample: true}
-  - {name: Ira, post: "Secretary, Social Impact", class: XI, sample: true}
+  - {name: Name to come, post: President, class: XII, sample: true}
+  - {name: Name to come, post: Vice President, class: XII, sample: true}
+  - {name: Name to come, post: "Secretary, Science & Tech", class: XI, sample: true}
+  - {name: Name to come, post: "Secretary, Cultural", class: XI, sample: true}
+  - {name: Name to come, post: "Secretary, Social Impact", class: XI, sample: true}

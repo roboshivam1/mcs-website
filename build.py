@@ -157,6 +157,8 @@ def collection_pages(content: Content):
     """(template, route, extra context) for every page made from content: one per notice, and so on."""
     for n in content.notices:
         yield "collections/notice.html.j2", Path("notices") / n.slug / "index.html", {"notice": n}
+    for k in content.clubs:
+        yield "collections/club.html.j2", Path("gymkhana") / "clubs" / k.slug / "index.html", {"club": k}
 
 
 def ics_escape(s: str) -> str:
@@ -232,6 +234,9 @@ def build(production: bool = False, quiet: bool = False) -> None:
         out.write_text(html, encoding="utf-8")
     pages = jobs
     write_calendar(content, site)
+    for folder, dest in (("kids-zone/audio", "kids-zone/audio"), ("disclosure", "disclosure")):
+        if (CONTENT / folder).is_dir():
+            shutil.copytree(CONTENT / folder, OUT / dest, dirs_exist_ok=True)
     write_meta_files(production)
     if not quiet:
         print(f"built {len(pages)} page(s) in {time.time() - t0:.2f}s -> {OUT.relative_to(ROOT)}/"

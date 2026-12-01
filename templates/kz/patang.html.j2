@@ -1,0 +1,16 @@
+{# Patang, the Kids Zone kite. size: the kite's height in px. mood: "happy" or "wink". #}
+{% macro patang(size=120, mood="happy", label="Patang the kite") -%}
+<svg class="patang" width="{{ (size * 0.8)|int }}" height="{{ size }}" viewBox="-80 -110 160 250" role="img" aria-label="{{ label }}">
+<path d="M0,-104 L74,0 L0,104 L-74,0 Z" fill="#C25A3A"/><path d="M0,-104 L74,0 L-74,0 Z" fill="#A9432A"/>
+<path d="M0,-104 L0,104 M-74,0 L74,0" stroke="#FBF0D6" stroke-width="3.5"/>
+<circle cx="-22" cy="-22" r="8" fill="#fff"/><circle cx="22" cy="-22" r="8" fill="#fff"/>
+<circle cx="-20" cy="-21" r="4" fill="#1B2852"/>{% if mood == "wink" %}<path d="M16,-21 h12" stroke="#1B2852" stroke-width="4" stroke-linecap="round"/>{% else %}<circle cx="24" cy="-21" r="4" fill="#1B2852"/>{% endif %}
+<path d="M-18,12 Q0,30 18,12" stroke="#1B2852" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<path d="M0,104 l-14,22 28,0 z" fill="#E2A62C"/>
+</svg>
+{%- endmacro %}
+
+{# A Patang hidden somewhere on a page. Tapping it adds sticker `id` to the Kids Zone sticker book. #}
+{% macro hidden_patang(id, pos="right: 2%; top: -24px") -%}
+<button class="patang-hide" type="button" style="{{ pos }}" data-sticker="{{ id }}" aria-label="You found Patang! Tap to collect a sticker">{{ patang(44, "wink", "Patang, hiding") }}</button>
+{%- endmacro %}

@@ -74,3 +74,19 @@ document.querySelectorAll("[data-compare]").forEach((box) => {
     if (e.key === "ArrowRight") { set(pos + step); e.preventDefault(); }
   });
 });
+
+// Patang hides on a few pages of the main site. Finding him adds a sticker to the Kids Zone sticker book.
+document.querySelectorAll("[data-sticker]").forEach((btn) => btn.addEventListener("click", () => {
+  const KEY = "mcs-kz-stickers";
+  let got = [];
+  try { got = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+  if (!got.includes(btn.dataset.sticker)) got.push(btn.dataset.sticker);
+  try { localStorage.setItem(KEY, JSON.stringify(got)); } catch {}
+  btn.classList.add("found");
+  const toast = document.createElement("a");
+  toast.className = "patang-toast";
+  toast.href = "/kids-zone/#play";
+  toast.textContent = `You found Patang! Sticker ${got.length} of 6 →`;
+  document.body.append(toast);
+  setTimeout(() => toast.remove(), 5000);
+}));

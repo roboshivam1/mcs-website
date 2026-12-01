@@ -469,6 +469,66 @@ class DisclosurePage(Model):
     sections: list[DisclosureSection]
 
 
+class KzMoment(Model):
+    title: Short
+    text: str
+    photo: str
+    ring: Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")] = "#F0C76A"
+
+
+class KzCelebration(Model):
+    name: Short
+    photo: str
+
+
+class KzLetter(Model):
+    char: Annotated[str, StringConstraints(min_length=1, max_length=2)]
+    say: str                           # what the browser voice says until a teacher's recording arrives
+    lang: Literal["hi-IN", "en-IN"]
+    audio: str | None = None           # file in content/kids-zone/audio/
+    colour: Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+
+
+class KzBranch(Model):
+    name: Short
+    line: str
+    map: str | None = None
+
+
+class KidsZonePage(Model):
+    intro: str
+    day: list[KzMoment] = Field(min_length=1, max_length=8)
+    day_sample: bool = False
+    celebrations: list[KzCelebration] = Field(max_length=8)
+    letters: list[KzLetter] = Field(min_length=3, max_length=9)
+    pack: list[str]
+    pack_sample: bool = False
+    branches: list[KzBranch] = Field(min_length=1)
+
+
+class GymEvent(Model):
+    title: Short
+    club: Slug
+    month: Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}$")]
+    photo: str | None = None
+    summary: str = ""
+    sample: bool = False
+
+    @property
+    def month_label(self) -> str:
+        y, m = self.month.split("-")
+        return dt.date(int(y), int(m), 1).strftime("%B %Y")
+
+
+class GymkhanaPage(Model):
+    intro: str
+    email: str
+    instagram: str | None = None
+    mosaic: list[str] = Field(min_length=1, max_length=5)  # photo IDs, the first one large
+    events: list[GymEvent] = []
+    max_clubs: int = Field(default=2, ge=1, le=4)
+
+
 # ----------------------------------------------------------------------------- loading
 
 @dataclass
@@ -486,6 +546,8 @@ class Content:
     rules: RulesPage | None = None
     admissions: AdmissionsPage | None = None
     disclosure: DisclosurePage | None = None
+    kidszone: KidsZonePage | None = None
+    gymkhana: GymkhanaPage | None = None
     hidden_samples: int = 0
 
     # ---- views the templates use
@@ -565,6 +627,12 @@ class Content:
             if d.strftime("%a") in v.weekdays and not self.closed_on(d):
                 out.append(d)
         return out
+
+    def club(self, slug: str) -> Club:
+        return next(k for k in self.clubs if k.slug == slug)
+
+    def council_of(self, club: Club) -> Council:
+        return next(c for c in self.councils if c.slug == club.council)
 
     def council_clubs(self) -> list[tuple[Council, list[Club]]]:
         return [(c, [k for k in self.clubs if k.council == c.slug]) for c in self.councils]
@@ -829,6 +897,21 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     c.rules = ld.page("rules", RulesPage)
     c.admissions = ld.page("admissions", AdmissionsPage)
     c.disclosure = ld.page("disclosure", DisclosurePage)
+    c.kidszone = ld.page("kids-zone", KidsZonePage)
+    c.gymkhana = ld.page("gymkhana", GymkhanaPage)
+    if c.gymkhana:
+        clubs = {k.slug for k in c.clubs}
+        for e in c.gymkhana.events:
+            if e.club not in clubs:
+                ld.problem("content/pages/gymkhana.yaml", f"{e.title}: club {e.club!r} isn't a file in clubs/")
+        if production:
+            before = len(c.gymkhana.events)
+            c.gymkhana.events = [e for e in c.gymkhana.events if not e.sample]
+            ld.hidden += before - len(c.gymkhana.events)
+    if c.kidszone:
+        for l in c.kidszone.letters:
+            if l.audio and not (root / "kids-zone" / "audio" / l.audio).exists():
+                ld.problem("content/pages/kids-zone.yaml", f"letter {l.char}: there's no file kids-zone/audio/{l.audio}")
     if c.rules:
         for sec in c.rules.sections:
             sec.body_html = markdown(sec.body)
@@ -844,6 +927,12 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     refs += [("wall.yaml", e.name, e.photo) for w in c.wall for e in w.entries]
     refs += [(f"albums/{a.slug}/album.yaml", a.title, a.photo) for a in c.albums]
     refs += [("pages/rules.yaml", sec.title, sec.photo) for sec in (c.rules.sections if c.rules else [])]
+    if c.kidszone:
+        refs += [("pages/kids-zone.yaml", m.title, m.photo) for m in c.kidszone.day]
+        refs += [("pages/kids-zone.yaml", m.name, m.photo) for m in c.kidszone.celebrations]
+    if c.gymkhana:
+        refs += [("pages/gymkhana.yaml", "mosaic", pid) for pid in c.gymkhana.mosaic]
+        refs += [("pages/gymkhana.yaml", e.title, e.photo) for e in c.gymkhana.events]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")
