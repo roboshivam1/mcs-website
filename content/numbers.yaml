@@ -1,0 +1,14 @@
+# The number tiles on Home. feature = the two big ones in the haldi tile; tiles = the rest, in order.
+# style: plain or fun (fun tiles draw an animal: squirrel or peacock). sample: true adds the asterisk.
+feature:
+  - {value: 96.6%, label: "Class XII topper, Commerce, 2025"}
+  - {value: 94.2%, label: "Class X topper, 2025"}
+tiles:
+  - {value: "48", label: students scored above 90% in the 2025 boards, sample: true}
+  - {value: "~170", label: "olympiad medals, presented in July 2025"}
+  - {value: "1,400", label: "students, Toddler to Class XII", sample: true}
+  - {value: "85", label: teachers and mentors, sample: true}
+  - {value: "18", label: "years since we opened, on 1 April 2008"}
+  - {value: 50 kW, label: "of solar on the roof, and 130 CCTV cameras"}
+  - {value: "7", label: squirrels who believe they run the canteen, style: fun, animal: squirrel, sample: true}
+  - {value: "2", label: peacocks who drop in on the back lawn before assembly, style: fun, animal: peacock, sample: true}

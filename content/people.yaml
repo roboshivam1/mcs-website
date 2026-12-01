@@ -1,0 +1,17 @@
+# Leadership, in the order the site shows them. photo is an ID from photos.yaml.
+# message is a file in messages/ (without .md); excerpt is the two lines shown on Home.
+leaders:
+  - {name: Shri Rajiv Arora, role: Chairman, photo: P14, message: chairman}
+  - {name: "Dr. (CA) Sunny Kapoor", role: Director, photo: P15, message: director}
+  - {name: Mrs. Svetika Kapoor, role: Principal, photo: P13, message: principal}
+  - {name: Mrs. Sulekha Malhotra, role: Vice Principal, photo: P16}
+
+# The student council of the Gymkhana for this session. First names and class only on the public site
+# unless the Gymkhana team and the school agree otherwise.
+gymkhana_session: 2026-27
+gymkhana_council:
+  - {name: Aditi, post: President, class: XII, sample: true}
+  - {name: Vihaan, post: Vice President, class: XII, sample: true}
+  - {name: Saanvi, post: "Secretary, Science & Tech", class: XI, sample: true}
+  - {name: Arjun, post: "Secretary, Cultural", class: XI, sample: true}
+  - {name: Ira, post: "Secretary, Social Impact", class: XI, sample: true}

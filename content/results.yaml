@@ -1,0 +1,14 @@
+# Board results, newest year first. Leave out a topper's name until the family agrees to it being shown.
+years:
+  - year: 2025
+    X:
+      toppers: [{percent: 94.2}]
+      above_90: 22
+      students: 120
+      pass_percent: 100
+    XII:
+      toppers: [{percent: 96.6, stream: Commerce}]
+      above_90: 26
+      students: 104
+      pass_percent: 100
+    sample: true

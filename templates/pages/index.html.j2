@@ -2,6 +2,7 @@
 {% from "components/media.html.j2" import photo_slot %}
 {% from "components/ui.html.j2" import button %}
 {% from "components/content.html.j2" import ask_office %}
+{% from "components/notices.html.j2" import today_strip %}
 {% block main %}
 <section class="hero">
 {{ photo_slot("P1", cls="hero-photo", tone="dark", eager=true) }}
@@ -15,6 +16,7 @@
 </div>
 </div>
 </section>
+{{ today_strip(content.today(today, school.timings)) }}
 
 <section class="wrap section">
 <h2 class="t-title">The new mcsjaipur.com is being built</h2>
@@ -22,7 +24,7 @@
 <ol class="steps-list">
 <li class="done"><b>Step 1</b> Set-up: repository, brand pack, build script, preview hosting</li>
 <li class="done"><b>Step 2</b> Foundations: fonts, colours and every component, on a styleguide page</li>
-<li><b>Step 3</b> Content model: notices, events, albums, clubs, people</li>
+<li class="done"><b>Step 3</b> Content model: notices, events, albums, clubs, people</li>
 <li><b>Step 4</b> Pages: Home, Notice board, About, Rules, Admissions, Kids Zone, Gymkhana and the rest</li>
 <li><b>Step 5</b> Class finder, notice search, Hindi, add-to-calendar, Kids Zone games</li>
 <li><b>Step 6</b> Forms that reach the office on Telegram</li>

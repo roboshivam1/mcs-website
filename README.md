@@ -41,3 +41,7 @@ with the question already typed. Change the number or the quick questions there.
 
 Pushing to `main` builds and deploys to Cloudflare Pages (`.github/workflows/deploy.yml`).
 Other branches and pull requests get their own preview address.
+
+## Content
+
+What each content file holds, and how to edit it: [CONTENT.md](CONTENT.md). `content_model.py` defines and checks every field; `python build.py check` runs the checks alone.

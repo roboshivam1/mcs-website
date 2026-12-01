@@ -1,0 +1,5 @@
+# The Gymkhana's councils, in the order the site shows them. slug is what clubs use in their council field.
+councils:
+  - {slug: sci-tech, name: Science & Tech, short: Sci & Tech, colour: "#233066"}
+  - {slug: cultural, name: Cultural, short: Cultural, colour: "#8E3822"}
+  - {slug: social, name: Social Impact, short: Social, colour: "#245C3A"}

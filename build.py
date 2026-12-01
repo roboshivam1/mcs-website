@@ -4,7 +4,10 @@
     python build.py --production    build for mcsjaipur.com (indexable)
     python build.py serve           build, serve on http://localhost:8000, rebuild on every change
 
-Content (content/*.yaml) + templates (templates/) + assets (assets/, brand/) -> dist/
+    python build.py check           check the content only, and list any problems
+
+Content (content/, checked by content_model.py) + templates (templates/) + assets (assets/, brand/) -> dist/
+Set SITE_TODAY=2026-12-24 to build the site as it will look on another day.
 """
 from __future__ import annotations
 
@@ -21,12 +24,15 @@ import time
 from fractions import Fraction
 from pathlib import Path
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import calendar
 import datetime as dt
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+
+from content_model import Content, ContentError, describe_classes, load_content
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
@@ -94,7 +100,14 @@ def fingerprint(rel: str) -> str:
     return f"/assets/{rel}?v={h}"
 
 
-def make_env(site: dict, school: dict, photos: Photos, production: bool) -> Environment:
+def site_today() -> dt.date:
+    """The day the site is built for. The live site rebuilds every night, so the Today strip stays true."""
+    if os.environ.get("SITE_TODAY"):
+        return dt.date.fromisoformat(os.environ["SITE_TODAY"])
+    return dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+
+
+def make_env(site: dict, school: dict, photos: Photos, content: Content, production: bool) -> Environment:
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]),
                       undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     number = site["whatsapp"]["number"]
@@ -115,8 +128,8 @@ def make_env(site: dict, school: dict, photos: Photos, production: bool) -> Envi
 
     env.globals.update(site=site, school=school, photo=photos, wa=wa, asset=fingerprint,
                        production=production, year=time.strftime("%Y"), month_grid=month_grid,
-                       month_name=lambda m: calendar.month_name[m], today=dt.date.today())
-    env.filters.update(datefmt=datefmt, as_date=as_date)
+                       month_name=lambda m: calendar.month_name[m], today=site_today(), content=content)
+    env.filters.update(datefmt=datefmt, as_date=as_date, classes_label=describe_classes)
     env.tests["devanagari"] = lambda s: any("\u0900" <= c <= "\u097f" for c in str(s))
     return env
 
@@ -161,8 +174,10 @@ def build(production: bool = False, quiet: bool = False) -> None:
     OUT.mkdir()
     copy_assets()
     site, school = load_yaml("site.yaml"), load_yaml("school.yaml")
-    photos = Photos(load_yaml("photos.yaml"))
-    env = make_env(site, school, photos, production)
+    registry = load_yaml("photos.yaml")
+    content = load_content(CONTENT, OUT, production, set(registry))
+    photos = Photos(registry)
+    env = make_env(site, school, photos, content, production)
     pages = sorted((TEMPLATES / "pages").glob("*.html.j2"))
     for tpl in pages:
         route = route_for(tpl)
@@ -175,6 +190,8 @@ def build(production: bool = False, quiet: bool = False) -> None:
     if not quiet:
         print(f"built {len(pages)} page(s) in {time.time() - t0:.2f}s -> {OUT.relative_to(ROOT)}/"
               f"  ({'production' if production else 'preview, not indexed'})")
+        if content.hidden_samples:
+            print(f"{content.hidden_samples} sample item(s) left out of this production build")
         if photos.missing:
             print(f"photo slots still placeholders: {', '.join(sorted(photos.missing))}")
 
@@ -214,6 +231,8 @@ def serve(port: int) -> None:
                 try:
                     build(quiet=True)
                     print(time.strftime("%H:%M:%S"), "rebuilt")
+                except ContentError as e:
+                    print(e)
                 except Exception as e:
                     print("build failed:", e)
     except KeyboardInterrupt:
@@ -222,14 +241,24 @@ def serve(port: int) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", default="build", choices=["build", "serve"])
+    ap.add_argument("command", nargs="?", default="build", choices=["build", "serve", "check"])
     ap.add_argument("--production", action="store_true", help="indexable build for the live domain")
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
     a = ap.parse_args()
-    if a.command == "serve":
-        serve(a.port)
-    else:
-        build(production=a.production or os.environ.get("SITE_ENV") == "production")
+    production = a.production or os.environ.get("SITE_ENV") == "production"
+    try:
+        if a.command == "serve":
+            serve(a.port)
+        elif a.command == "check":
+            import tempfile
+            with tempfile.TemporaryDirectory() as tmp:
+                c = load_content(CONTENT, Path(tmp), production, set(load_yaml("photos.yaml")))
+            print(f"content is fine: {len(c.notices)} notices, {len(c.events)} events, {len(c.clubs)} clubs, "
+                  f"{len(c.albums)} albums, {len(c.wall)} Wall of Prayaas week(s)")
+        else:
+            build(production=production)
+    except ContentError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

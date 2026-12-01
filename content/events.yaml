@@ -1,0 +1,12 @@
+# The school calendar. One entry per event, oldest first is easiest to read (the site sorts them anyway).
+#   kind: event, holiday, break (several days off), ptm, exam
+#   end: last day, for anything that runs more than one day
+#   classes: who it's for (default all), as in notices
+#   notice: the file name of a notice with the details, without .md
+events:
+  - {title: Sports Day rehearsal, date: 2026-12-11, kind: event, sample: true}
+  - {title: Sports Day, date: 2026-12-12, kind: event, time: "8:30 am", where: School ground, notice: 2026-11-12-sports-day-houses, sample: true}
+  - {title: Parent-teacher meeting, date: 2026-12-18, kind: ptm, classes: [primary, middle], notice: 2026-11-21-ptm-18-december, sample: true}
+  - {title: Winter break, date: 2026-12-24, end: 2027-01-01, kind: break, notice: 2026-11-28-winter-break, sample: true}
+  - {title: Pre-board examinations, date: 2027-01-05, end: 2027-01-16, kind: exam, classes: [X, XII], notice: 2026-11-25-pre-board-date-sheet, sample: true}
+  - {title: Republic Day, date: 2027-01-26, kind: holiday, sample: true}

@@ -11,11 +11,13 @@
 </figure>
 {%- endmacro %}
 
-{% macro leader(person, pid, href=none) -%}
+{# person: a Leader from people.yaml; links to their message when they have one #}
+{% macro leader(person, href=none) -%}
+{% set href = href or ('/about/leadership/#' ~ person.message if person.message else none) %}
 {% if href %}<a class="leader" href="{{ href }}">{% else %}<div class="leader">{% endif %}
-{{ photo_slot(pid) }}
+{{ photo_slot(person.photo) }}
 <b>{{ person.name }}</b><span>{{ person.role }}</span>
-{% if href %}<em>Read {{ 'her' if person.name.startswith('Mrs') or person.name.startswith('Ms') else 'his' }} message →</em></a>{% else %}</div>{% endif %}
+{% if href %}<em>Read {{ person.pronoun }} message →</em></a>{% else %}</div>{% endif %}
 {%- endmacro %}
 
 {% macro wall_card(pid, name, cls_name, story) -%}

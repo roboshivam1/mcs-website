@@ -1,0 +1,45 @@
+# Editing the site's content
+
+Everything the site says lives in `content/`. Change a file, push, and the site rebuilds in about a minute.
+From step 10 the office does this through a web editor (Decap CMS) that writes these same files, so nobody
+needs Git; until then this is the map.
+
+Before pushing, run `python build.py check`. It reads every file and lists anything wrong, in plain words,
+file by file. If anything is wrong, nothing is built, so a typo never breaks the live site.
+
+## The rule for samples
+
+Anything with `sample: true` shows on preview builds (mcsjaipur.pages.dev) and is left out of the live site.
+Replace a sample with the real thing and delete the `sample: true` line.
+
+## What goes where
+
+| To change | Edit | Notes |
+|---|---|---|
+| A notice or circular | `notices/YYYY-MM-DD-short-name.md` | Copy `notices/_TEMPLATE.md.txt`. The date in the file name must match `date:` |
+| Holidays, exams, PTMs, events | `events.yaml` | `kind`: event, holiday, break, ptm, exam. Holidays and breaks mark the school closed in the Today strip |
+| School timings | `school.yaml` → `timings` | Shown as "School is open · 8:00 am to 2:00 pm" |
+| A Gymkhana club | `clubs/<club>.md` | `council` is one of the slugs in `councils.yaml` |
+| The Gymkhana council | `people.yaml` → `gymkhana_council` | First names and class only |
+| Leadership and messages | `people.yaml`, `messages/<name>.md` | |
+| A photo album | `albums/<event-year>/` | `album.yaml` plus the photos in the same folder |
+| Board results | `results.yaml` | Leave out a topper's name until the family agrees |
+| Home's number tiles | `numbers.yaml` | |
+| Wall of Prayaas | `wall.yaml` | Newest week first, first names and class only |
+| A fixed photo on a page | `photos/<ID>.jpg` | IDs are in `photos.yaml` and the inputs list |
+
+## Who a notice is for
+
+`classes:` takes `[all]`, or any mix of `kids-zone`, `primary` (I–V), `middle` (VI–VIII), `senior` (IX–XII)
+and single classes (`X`, `XII`, or `10`). The site writes it out ("Classes X, XII") and files the notice
+under the right chips on the notice board.
+
+## Pinning
+
+`pinned_until: 2026-12-24` keeps a notice at the top of the notice board and in Home's Today strip until
+that date. Pin one or two at a time.
+
+## Seeing another day
+
+`SITE_TODAY=2026-12-25 python build.py serve` builds the site as it will look on that day: which notices
+are new, whether school is open, what's coming up. The live site rebuilds itself every night at 00:05.

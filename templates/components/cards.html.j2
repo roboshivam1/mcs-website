@@ -30,3 +30,13 @@
 <div><b>{{ value }}</b><div>{{ label }}</div></div>
 </div>
 {%- endmacro %}
+
+{# The Home number tiles, straight from numbers.yaml #}
+{% macro numbers_block(n) -%}
+<div class="numbers">
+{% if n.feature %}<div class="stat stat-feature span-2">{% for f in n.feature %}<div{% if f.sample %} class="stat-sample"{% endif %}><b>{{ f.value }}</b>{{ f.label }}</div>{% endfor %}</div>{% endif %}
+{% for t in n.tiles %}{% if t.style == "fun" %}{{ stat_fun(t.value, t.label, t.animal, alt=t.animal == "peacock", sample=t.sample) }}{% else %}{{ stat(t.value, t.label, sample=t.sample) }}{% endif %}{% endfor %}
+</div>
+{% if (n.feature + n.tiles)|selectattr("sample")|list %}<p class="numbers-note">* Sample figures until the school office sends real counts.</p>{% endif %}
+{%- endmacro %}
+

@@ -1,0 +1,9 @@
+# Wall of Prayaas: efforts noticed this week. Newest week first. First names and class only.
+# week is the Monday of that week. photo is an ID from photos.yaml (optional).
+weeks:
+  - week: 2026-11-30
+    sample: true
+    entries:
+      - {name: Ananya, class: VII B, story: "Rehearsed her Hindi speech for three weeks, and took the stage at assembly.", photo: P6}
+      - {name: Kabir, class: X A, story: "Rebuilt the Kinetic club's line-follower after it failed on demo day.", photo: P7}
+      - {name: Meher, class: III C, story: "Ran every practice lap before school in the week before Sports Day.", photo: P8}

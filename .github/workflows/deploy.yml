@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # every night at 00:05 India time, so the Today strip and "coming up" stay current
+    - cron: "35 18 * * *"
 
 concurrency:
   group: deploy-${{ github.ref }}

@@ -21,8 +21,8 @@ phone_office: 0141-2522447
 email: malviya.mcs2019@gmail.com
 office_hours: Monday to Saturday, 9:00 am to 6:00 pm
 
-leaders:
-  - {name: Shri Rajiv Arora, role: Chairman}
-  - {name: "Dr. (CA) Sunny Kapoor", role: Director}
-  - {name: Mrs. Svetika Kapoor, role: Principal}
-  - {name: Mrs. Sulekha Malhotra, role: Vice Principal}
+# School timings, shown in the Today strip ("School is open · 8:00 am to 2:00 pm"). Leave empty until the
+# office confirms them; switch to winter_timings when the season changes.
+timings:
+
+# Leadership and their messages are in people.yaml.

@@ -1,0 +1,682 @@
+"""Content model: what every content file may contain, checked before anything is built.
+
+The school edits files in content/ (by hand now, through the CMS from step 10). Each kind of content has
+a model below. Load errors are collected across all files and reported together in plain words, file by
+file, so a typo in one notice never produces a half-built site.
+
+    notices/   one Markdown file per notice: YYYY-MM-DD-short-name.md, details on top, text below
+    events.yaml       the school calendar: events, holidays, breaks, PTMs, exams
+    clubs/     one Markdown file per Gymkhana club
+    councils.yaml     the three Gymkhana councils, in display order
+    people.yaml       leadership (with their messages in messages/) and the Gymkhana council
+    albums/    one folder per album: album.yaml plus the photos
+    results.yaml      board results per year
+    numbers.yaml      the number tiles on Home
+    wall.yaml         Wall of Prayaas, newest week first
+
+Anything marked `sample: true` appears on preview builds only, never on mcsjaipur.com.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Annotated, Literal
+
+import yaml
+from markdown_it import MarkdownIt
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator, model_validator
+
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif")
+_md = MarkdownIt("commonmark", {"typographer": True}).enable(["table", "replacements", "smartquotes"])
+
+
+def markdown(text: str) -> str:
+    return _md.render(text or "").strip()
+
+
+Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+
+
+class Model(BaseModel):
+    """Unknown fields are errors: a misspelt field name should not vanish silently."""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+# ----------------------------------------------------------------------------- classes
+
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+GROUPS = {  # filter chips on the notice board, in order
+    "kids-zone": ("Kids Zone", []),
+    "primary": ("I–V", ROMAN[0:5]),
+    "middle": ("VI–VIII", ROMAN[5:8]),
+    "senior": ("IX–XII", ROMAN[8:12]),
+}
+CLASS_HINT = "use all, kids-zone, primary, middle, senior, or classes like X or XI"
+
+
+def parse_classes(values: list[str]) -> list[str]:
+    """Normalise a classes list to: ['all'] or a mix of 'kids-zone' and Roman numerals in order."""
+    out: set[str] = set()
+    for raw in values:
+        v = str(raw).strip()
+        key = v.lower().replace(" ", "-")
+        if key in ("all", "all-classes"):
+            return ["all"]
+        if key in GROUPS:
+            out.update(GROUPS[key][1] or ["kids-zone"])
+            continue
+        v = v.upper().removeprefix("CLASS").strip()
+        if v.isdigit() and 1 <= int(v) <= 12:
+            v = ROMAN[int(v) - 1]
+        if v not in ROMAN:
+            raise ValueError(f"{raw!r} is not a class: {CLASS_HINT}")
+        out.add(v)
+    order = ["kids-zone"] + ROMAN
+    return sorted(out, key=order.index)
+
+
+def describe_classes(classes: list[str]) -> str:
+    """['IX','X','XI','XII'] -> 'IX–XII'; ['X'] -> 'Class X'; ['kids-zone','I'] -> 'Kids Zone, Class I'."""
+    if classes == ["all"]:
+        return "All classes"
+    parts, run = [], []
+    kz = "kids-zone" in classes
+    nums = [ROMAN.index(c) for c in classes if c != "kids-zone"]
+    for n in nums + [None]:
+        if run and (n is None or n != run[-1] + 1):
+            parts.append(ROMAN[run[0]] if len(run) == 1 else f"{ROMAN[run[0]]}–{ROMAN[run[-1]]}")
+            run = []
+        if n is not None:
+            run.append(n)
+    label = ", ".join(parts)
+    if len(nums) == 1:
+        label = "Class " + label
+    elif nums:
+        label = "Classes " + label
+    return ", ".join(x for x in ["Kids Zone" if kz else "", label] if x)
+
+
+def groups_for(classes: list[str]) -> list[str]:
+    """Which notice-board chips a notice shows under."""
+    if classes == ["all"]:
+        return list(GROUPS)
+    return [g for g, (_, members) in GROUPS.items()
+            if (g == "kids-zone" and "kids-zone" in classes) or set(members) & set(classes)]
+
+
+# ----------------------------------------------------------------------------- notices
+
+class Notice(Model):
+    title: Short
+    date: dt.date
+    type: Literal["circular", "notice", "letter"]
+    classes: list[str] = Field(min_length=1)
+    summary: Annotated[str, StringConstraints(max_length=200)] = ""
+    ref: str | None = None
+    pinned_until: dt.date | None = None
+    sample: bool = False
+    # filled by the loader
+    slug: str = ""
+    body: str = ""
+
+    @field_validator("classes")
+    @classmethod
+    def _classes(cls, v):
+        return parse_classes(v)
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.pinned_until and self.pinned_until < self.date:
+            raise ValueError("pinned_until is before the notice's own date")
+        return self
+
+    @property
+    def url(self) -> str:
+        return f"/notices/{self.slug}/"
+
+    @property
+    def type_label(self) -> str:
+        return self.type.capitalize()
+
+    @property
+    def classes_label(self) -> str:
+        return describe_classes(self.classes)
+
+    @property
+    def groups(self) -> list[str]:
+        return groups_for(self.classes)
+
+    def pinned_on(self, day: dt.date) -> bool:
+        return bool(self.pinned_until) and self.date <= day <= self.pinned_until
+
+    def is_new(self, day: dt.date) -> bool:
+        return 0 <= (day - self.date).days <= 7
+
+    def row(self, day: dt.date) -> dict:
+        """The shape the notice_row / notice_pinned macros take."""
+        return {"date": self.date, "type": self.type_label, "classes": self.classes_label, "title": self.title,
+                "summary": self.summary, "ref": self.ref, "new": self.is_new(day), "href": self.url}
+
+
+# ----------------------------------------------------------------------------- calendar
+
+class Event(Model):
+    title: Short
+    date: dt.date
+    end: dt.date | None = None
+    kind: Literal["event", "holiday", "break", "ptm", "exam"] = "event"
+    time: str | None = None
+    where: str | None = None
+    classes: list[str] = ["all"]
+    notice: str | None = None  # slug of the notice with the details
+    sample: bool = False
+
+    @field_validator("classes")
+    @classmethod
+    def _classes(cls, v):
+        return parse_classes(v)
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.end and self.end < self.date:
+            raise ValueError("end is before date")
+        return self
+
+    @property
+    def last(self) -> dt.date:
+        return self.end or self.date
+
+    @property
+    def closes_school(self) -> bool:
+        return self.kind in ("holiday", "break")
+
+    def days(self):
+        d = self.date
+        while d <= self.last:
+            yield d
+            d += dt.timedelta(days=1)
+
+    @property
+    def when(self) -> str:
+        if not self.end:
+            return self.date.strftime("%-d %b")
+        if self.end.month == self.date.month:
+            return f"{self.date.day}–{self.end.strftime('%-d %b')}"
+        return f"{self.date.strftime('%-d %b')} – {self.end.strftime('%-d %b')}"
+
+
+# ----------------------------------------------------------------------------- gymkhana
+
+class Council(Model):
+    slug: Slug
+    name: Short
+    short: Short
+    colour: Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+
+
+class Club(Model):
+    name: Short
+    council: Slug
+    tagline: Annotated[str, StringConstraints(max_length=140)]
+    photo: str | None = None          # a photo ID from photos.yaml
+    instagram: str | None = None
+    meets: str | None = None
+    captains: list[str] = []
+    order: int = 100
+    sample: bool = False
+    slug: str = ""
+    body: str = ""
+
+    @property
+    def url(self) -> str:
+        return f"/gymkhana/clubs/{self.slug}/"
+
+
+# ----------------------------------------------------------------------------- people
+
+class Leader(Model):
+    name: Short
+    role: Short
+    photo: str                         # a photo ID, jharokha frame
+    message: str | None = None         # file in content/messages/, without .md
+    excerpt: str | None = None
+    message_html: str = ""
+
+    @property
+    def pronoun(self) -> str:
+        return "her" if self.name.startswith(("Mrs", "Ms", "Smt")) else "his"
+
+
+class CouncilMember(Model):
+    name: Short
+    post: Short
+    klass: str = Field(alias="class")
+    photo: str | None = None
+    sample: bool = False
+
+
+class People(Model):
+    leaders: list[Leader]
+    gymkhana_session: str
+    gymkhana_council: list[CouncilMember] = []
+
+
+# ----------------------------------------------------------------------------- albums
+
+class AlbumPhoto(Model):
+    src: str
+    caption: str = ""
+
+
+class Album(Model):
+    title: Short
+    date: dt.date
+    summary: str = ""
+    cover: str | None = None           # file name in the album folder; default: the first photo
+    captions: dict[str, str] = {}      # file name -> caption
+    placeholders: int = 0              # empty slots to show until photos arrive
+    tags: list[str] = []
+    sample: bool = False
+    slug: str = ""
+    photos: list[AlbumPhoto] = []
+
+    @property
+    def url(self) -> str:
+        return f"/life/albums/{self.slug}/"
+
+    @property
+    def cover_src(self) -> str | None:
+        return next((p.src for p in self.photos if self.cover and p.src.endswith("/" + self.cover)),
+                    self.photos[0].src if self.photos else None)
+
+
+# ----------------------------------------------------------------------------- results and numbers
+
+class Topper(Model):
+    name: str | None = None            # leave out until the family agrees to the name being shown
+    percent: float = Field(ge=0, le=100)
+    stream: Literal["Science", "Commerce", "Humanities"] | None = None
+
+
+class BoardResult(Model):
+    toppers: list[Topper] = []
+    students: int | None = Field(default=None, ge=0)
+    above_90: int | None = Field(default=None, ge=0)
+    pass_percent: float | None = Field(default=None, ge=0, le=100)
+
+
+class YearResult(Model):
+    year: int = Field(ge=2008, le=2100)
+    X: BoardResult | None = None
+    XII: BoardResult | None = None
+    sample: bool = False
+
+
+class Number(Model):
+    value: Annotated[str, StringConstraints(min_length=1, max_length=12)]
+    label: Annotated[str, StringConstraints(min_length=1, max_length=90)]
+    style: Literal["plain", "fun"] = "plain"
+    animal: Literal["squirrel", "peacock"] = "squirrel"
+    sample: bool = False
+
+
+class Feature(Model):
+    value: str
+    label: str
+    sample: bool = False
+
+
+class Numbers(Model):
+    feature: list[Feature] = Field(max_length=2)
+    tiles: list[Number]
+
+
+class WallEntry(Model):
+    name: Annotated[str, StringConstraints(pattern=r"^\S+$")] = Field(description="first name only")
+    klass: str = Field(alias="class")
+    story: Annotated[str, StringConstraints(min_length=10, max_length=180)]
+    photo: str | None = None
+
+    @field_validator("klass")
+    @classmethod
+    def _klass(cls, v):
+        if not re.fullmatch(r"(Toddler|Nursery|KG|Prep|(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)( [A-H])?)", v):
+            raise ValueError("write the class like VII B, X or Prep")
+        return v
+
+
+class WallWeek(Model):
+    week: dt.date
+    entries: list[WallEntry] = Field(min_length=1, max_length=8)
+    sample: bool = False
+
+
+# ----------------------------------------------------------------------------- loading
+
+@dataclass
+class Content:
+    notices: list[Notice] = field(default_factory=list)
+    events: list[Event] = field(default_factory=list)
+    councils: list[Council] = field(default_factory=list)
+    clubs: list[Club] = field(default_factory=list)
+    people: People | None = None
+    albums: list[Album] = field(default_factory=list)
+    results: list[YearResult] = field(default_factory=list)
+    numbers: Numbers | None = None
+    wall: list[WallWeek] = field(default_factory=list)
+    hidden_samples: int = 0
+
+    # ---- views the templates use
+    def notice(self, slug: str) -> Notice:
+        return next(n for n in self.notices if n.slug == slug)
+
+    def pinned(self, day: dt.date) -> list[Notice]:
+        return [n for n in self.notices if n.pinned_on(day)]
+
+    def latest(self, day: dt.date, count: int = 5, skip_pinned: bool = True) -> list[Notice]:
+        return [n for n in self.notices if n.date <= day and not (skip_pinned and n.pinned_on(day))][:count]
+
+    def notices_by_month(self, day: dt.date):
+        """[(month label, [notices])], newest first; future-dated notices wait for their date."""
+        months: dict[str, list[Notice]] = {}
+        for n in self.notices:
+            if n.date <= day:
+                months.setdefault(n.date.strftime("%B %Y"), []).append(n)
+        return list(months.items())
+
+    def events_in(self, year: int, month: int) -> list[Event]:
+        first = dt.date(year, month, 1)
+        nxt = dt.date(year + month // 12, month % 12 + 1, 1)
+        return [e for e in self.events if e.date < nxt and e.last >= first]
+
+    def month_marks(self, year: int, month: int, day: dt.date | None = None) -> dict[int, str]:
+        """{day of month: kind} for the month_calendar macro."""
+        marks: dict[int, str] = {}
+        rank = {"break": 1, "holiday": 1, "ptm": 2, "exam": 2, "event": 3}
+        for e in self.events_in(year, month):
+            for d in e.days():
+                if d.month == month and rank[e.kind] >= rank.get(marks.get(d.day, ""), 0):
+                    marks[d.day] = {"event": "event", "ptm": "ptm", "exam": "soft"}.get(e.kind, "break")
+        if day and day.year == year and day.month == month:
+            marks[day.day] = "today"
+        return marks
+
+    def upcoming(self, day: dt.date, count: int = 5, kinds=("event", "ptm", "exam", "break", "holiday")) -> list[Event]:
+        return [e for e in self.events if e.last >= day and e.kind in kinds][:count]
+
+    def closed_on(self, day: dt.date) -> Event | None:
+        return next((e for e in self.events if e.closes_school and e.date <= day <= e.last), None)
+
+    def today(self, day: dt.date, hours: str | None) -> dict:
+        closure = self.closed_on(day)
+        open_ = day.weekday() != 6 and closure is None
+        latest = (self.pinned(day) + self.latest(day, 1))[:1]
+        nxt = [e for e in self.events if e.date > day and e.kind in ("event", "ptm", "exam", "break")][:1]
+        return {
+            "date": day, "open": open_, "hours": hours,
+            "status": ("School is open" + (f" · {hours}" if hours else "")) if open_
+            else (f"Closed today · {closure.title}" if closure else "Closed today · Sunday"),
+            "notice": {"title": latest[0].title, "href": latest[0].url} if latest else None,
+            "next": {"label": nxt[0].title, "date": nxt[0].date} if nxt else None,
+        }
+
+    def council_clubs(self) -> list[tuple[Council, list[Club]]]:
+        return [(c, [k for k in self.clubs if k.council == c.slug]) for c in self.councils]
+
+    @property
+    def latest_results(self) -> YearResult | None:
+        return self.results[0] if self.results else None
+
+
+class ContentError(Exception):
+    def __init__(self, problems: dict[str, list[str]]):
+        self.problems = problems
+        lines = [f"{len(sum(problems.values(), []))} problem(s) in the content. Nothing was built.", ""]
+        for where, msgs in problems.items():
+            lines.append(where)
+            lines += [f"  • {m}" for m in msgs]
+            lines.append("")
+        super().__init__("\n".join(lines).rstrip())
+
+
+def _explain(err: ValidationError, prefix: str = "") -> list[str]:
+    out = []
+    for e in err.errors():
+        loc = ".".join(str(p + 1) if isinstance(p, int) else str(p) for p in e["loc"] if p != "__root__")
+        msg = e["msg"].removeprefix("Value error, ")
+        if e["type"] == "extra_forbidden":
+            msg = "this field isn't known: check the spelling, or remove it"
+        elif e["type"] == "missing":
+            msg = "this field is required"
+        elif e["type"] == "literal_error":
+            msg = msg.replace("Input should be", "must be")
+        elif e["type"].startswith("date"):
+            msg = "write the date as YYYY-MM-DD, like 2026-12-18"
+        label = f"{prefix}{loc}" if (prefix or loc) else "file"
+        got = e.get("input")
+        tail = f" (got {got!r})" if e["type"] in ("literal_error", "string_pattern_mismatch") and not isinstance(got, dict) else ""
+        out.append(f"{label}: {msg}{tail}")
+    return out
+
+
+FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?(.*)\Z", re.S)
+
+
+class Loader:
+    def __init__(self, root: Path, production: bool):
+        self.root = root
+        self.production = production
+        self.problems: dict[str, list[str]] = {}
+        self.hidden = 0
+
+    def problem(self, path: Path | str, msg: str) -> None:
+        key = str(Path(path).relative_to(self.root.parent)) if isinstance(path, Path) else path
+        self.problems.setdefault(key, []).append(msg)
+
+    def keep(self, item) -> bool:
+        if self.production and getattr(item, "sample", False):
+            self.hidden += 1
+            return False
+        return True
+
+    def yaml_file(self, name: str, default=None):
+        f = self.root / name
+        if not f.exists():
+            return default
+        try:
+            return yaml.safe_load(f.read_text(encoding="utf-8"))
+        except yaml.YAMLError as e:
+            mark = getattr(e, "problem_mark", None)
+            self.problem(f, f"the file can't be read as YAML{f' near line {mark.line + 1}' if mark else ''}: "
+                            f"check indentation and that text with a colon is in quotes")
+            return default
+
+    def build(self, model, data, where: Path, prefix: str = ""):
+        try:
+            return model.model_validate(data)
+        except ValidationError as e:
+            for m in _explain(e, prefix):
+                self.problem(where, m)
+            return None
+
+    def markdown_files(self, folder: str):
+        """(path, front matter, body) for every .md in a folder."""
+        for f in sorted((self.root / folder).glob("*.md")):
+            text = f.read_text(encoding="utf-8").replace("\r\n", "\n")
+            m = FRONT.match(text)
+            if not m:
+                self.problem(f, "the details at the top must sit between two lines of three dashes (---)")
+                continue
+            try:
+                meta = yaml.safe_load(m.group(1)) or {}
+            except yaml.YAMLError:
+                self.problem(f, "the details at the top can't be read: check indentation and quotes")
+                continue
+            if not isinstance(meta, dict):
+                self.problem(f, "the details at the top must be lines of `name: value`")
+                continue
+            yield f, meta, m.group(2).strip()
+
+    # ---- each collection
+
+    def notices(self) -> list[Notice]:
+        out = []
+        for f, meta, body in self.markdown_files("notices"):
+            m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)", f.stem)
+            if not m:
+                self.problem(f, "name the file YYYY-MM-DD-short-name.md, lower case, hyphens, like "
+                                "2026-11-28-winter-break.md")
+                continue
+            n = self.build(Notice, meta, f)
+            if n is None:
+                continue
+            if str(n.date) != m.group(1):
+                self.problem(f, f"the date in the file name ({m.group(1)}) and the date field ({n.date}) differ")
+                continue
+            if not body:
+                self.problem(f, "the notice has no text below the details")
+                continue
+            n.slug, n.body = f.stem, markdown(body)
+            if self.keep(n):
+                out.append(n)
+        return sorted(out, key=lambda n: (n.date, n.slug), reverse=True)
+
+    def events(self, notice_slugs: set[str]) -> list[Event]:
+        f = self.root / "events.yaml"
+        data = self.yaml_file("events.yaml", {"events": []}) or {}
+        out = []
+        for i, item in enumerate(data.get("events") or []):
+            e = self.build(Event, item, f, prefix=f"event {i + 1} ({(item or {}).get('title', 'untitled')}): ")
+            if e is None:
+                continue
+            if e.notice and e.notice not in notice_slugs:
+                self.problem(f, f"event {i + 1} ({e.title}): notice {e.notice!r} doesn't match any file in "
+                                f"notices/ (use the file name without .md)")
+                continue
+            if self.keep(e):
+                out.append(e)
+        return sorted(out, key=lambda e: (e.date, e.title))
+
+    def councils(self) -> list[Council]:
+        f = self.root / "councils.yaml"
+        data = self.yaml_file("councils.yaml", {"councils": []}) or {}
+        return [c for i, item in enumerate(data.get("councils") or [])
+                if (c := self.build(Council, item, f, prefix=f"council {i + 1}: "))]
+
+    def clubs(self, councils: set[str]) -> list[Club]:
+        out = []
+        for f, meta, body in self.markdown_files("clubs"):
+            c = self.build(Club, meta, f)
+            if c is None:
+                continue
+            if c.council not in councils:
+                self.problem(f, f"council must be one of {', '.join(sorted(councils))} (got {c.council!r})")
+                continue
+            c.slug, c.body = f.stem, markdown(body)
+            if self.keep(c):
+                out.append(c)
+        return sorted(out, key=lambda c: (c.order, c.name))
+
+    def people(self) -> People | None:
+        f = self.root / "people.yaml"
+        p = self.build(People, self.yaml_file("people.yaml", {}), f)
+        if p is None:
+            return None
+        for leader in p.leaders:
+            if leader.message:
+                mf = self.root / "messages" / f"{leader.message}.md"
+                if mf.exists():
+                    leader.message_html = markdown(mf.read_text(encoding="utf-8"))
+                else:
+                    self.problem(f, f"{leader.name}: message file messages/{leader.message}.md doesn't exist")
+        if self.production:
+            before = len(p.gymkhana_council)
+            p.gymkhana_council = [m for m in p.gymkhana_council if not m.sample]
+            self.hidden += before - len(p.gymkhana_council)
+        return p
+
+    def albums(self, out_dir: Path) -> list[Album]:
+        out = []
+        for folder in sorted(d for d in (self.root / "albums").glob("*") if d.is_dir()):
+            f = folder / "album.yaml"
+            if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", folder.name):
+                self.problem(folder, "name album folders in lower case with hyphens, like sports-day-2026")
+                continue
+            if not f.exists():
+                self.problem(folder, "the folder needs an album.yaml with at least a title and a date")
+                continue
+            a = self.build(Album, self.yaml_file(str(f.relative_to(self.root)), {}), f)
+            if a is None:
+                continue
+            a.slug = folder.name
+            files = sorted(p for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXT)
+            for name in a.captions:
+                if not (folder / name).exists():
+                    self.problem(f, f"captions: there's no photo called {name!r} in the folder")
+            if a.cover and not (folder / a.cover).exists():
+                self.problem(f, f"cover: there's no photo called {a.cover!r} in the folder")
+            if not self.keep(a):
+                continue
+            for p in files:
+                dest = out_dir / "albums" / a.slug / p.name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(p.read_bytes())
+                a.photos.append(AlbumPhoto(src=f"/albums/{a.slug}/{p.name}", caption=a.captions.get(p.name, "")))
+            out.append(a)
+        return sorted(out, key=lambda a: a.date, reverse=True)
+
+    def results(self) -> list[YearResult]:
+        f = self.root / "results.yaml"
+        data = self.yaml_file("results.yaml", {"years": []}) or {}
+        out = [r for i, item in enumerate(data.get("years") or [])
+               if (r := self.build(YearResult, item, f, prefix=f"year {(item or {}).get('year', i + 1)}: "))
+               and self.keep(r)]
+        return sorted(out, key=lambda r: r.year, reverse=True)
+
+    def numbers(self) -> Numbers | None:
+        n = self.build(Numbers, self.yaml_file("numbers.yaml", {"feature": [], "tiles": []}), self.root / "numbers.yaml")
+        if n and self.production:
+            before = len(n.feature) + len(n.tiles)
+            n.feature = [x for x in n.feature if not x.sample]
+            n.tiles = [x for x in n.tiles if not x.sample]
+            self.hidden += before - len(n.feature) - len(n.tiles)
+        return n
+
+    def wall(self) -> list[WallWeek]:
+        f = self.root / "wall.yaml"
+        data = self.yaml_file("wall.yaml", {"weeks": []}) or {}
+        out = [w for i, item in enumerate(data.get("weeks") or [])
+               if (w := self.build(WallWeek, item, f, prefix=f"week {(item or {}).get('week', i + 1)}: "))
+               and self.keep(w)]
+        return sorted(out, key=lambda w: w.week, reverse=True)
+
+
+def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str]) -> Content:
+    """Load and check everything; raise ContentError listing every problem at once."""
+    ld = Loader(root, production)
+    c = Content()
+    c.notices = ld.notices()
+    c.events = ld.events({n.slug for n in c.notices} | {p.stem for p in (root / "notices").glob("*.md")})
+    c.councils = ld.councils()
+    c.clubs = ld.clubs({x.slug for x in c.councils})
+    c.people = ld.people()
+    c.albums = ld.albums(out_dir)
+    c.results = ld.results()
+    c.numbers = ld.numbers()
+    c.wall = ld.wall()
+
+    # photo IDs used by content must exist in photos.yaml
+    refs = [("people.yaml", l.name, l.photo) for l in (c.people.leaders if c.people else [])]
+    refs += [(f"clubs/{k.slug}.md", k.name, k.photo) for k in c.clubs]
+    refs += [("wall.yaml", e.name, e.photo) for w in c.wall for e in w.entries]
+    for where, who, pid in refs:
+        if pid and pid not in photo_ids:
+            ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")
+
+    if ld.problems:
+        raise ContentError(ld.problems)
+    c.hidden_samples = ld.hidden
+    return c

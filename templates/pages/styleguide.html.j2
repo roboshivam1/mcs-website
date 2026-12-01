@@ -1,8 +1,8 @@
 {% extends "base.html.j2" %}
 {% from "components/ui.html.j2" import button, chip, segmented, section_head, crumbs, callout %}
 {% from "components/media.html.j2" import photo_slot, leader, wall_card, compare %}
-{% from "components/cards.html.j2" import door, link_card, stat, stat_feature, stat_fun %}
-{% from "components/notices.html.j2" import notice_row, notice_pinned, today_strip, month_calendar, event_list %}
+{% from "components/cards.html.j2" import door, link_card, stat, stat_feature, stat_fun, numbers_block %}
+{% from "components/notices.html.j2" import notice_row, notice_pinned, today_strip, month_calendar, event_list, events_list %}
 {% from "components/content.html.j2" import facts, timeline, stepper, faq, ask_office, houses %}
 {% from "components/forms.html.j2" import field, select, textarea, checkbox, choices, visit_days, finder_result, success %}
 {% block title %}Styleguide · {{ site.name }}{% endblock %}
@@ -114,17 +114,14 @@
 
 <section class="sg-block" id="people">
 {{ section_head("People", lede="Leaders appear in jharokha frames, students on the Wall of Prayaas by first name and class only.") }}
-<p class="sg-label">leader(person, pid, href)</p>
-<div class="leaders">
-{% for person, pid in [(school.leaders[0], "P14"), (school.leaders[1], "P15"), (school.leaders[2], "P13"), (school.leaders[3], "P16")] %}{{ leader(person, pid, "#" if not loop.last else none) }}{% endfor %}
-</div>
-<p class="sg-label">wall_card(pid, name, class, story)</p>
-<div class="grid" style="--min: 200px">
-{{ wall_card("P6", "Ananya", "VII B", "Rehearsed her Hindi speech for three weeks, and took the stage at assembly.") }}
-{{ wall_card("P7", "Kabir", "X A", "Rebuilt the Kinetic club's line-follower after it failed on demo day.") }}
-{{ wall_card("P8", "Meher", "III C", "Ran every practice lap before school in the week before Sports Day.") }}
-</div>
-<p class="t-small" style="margin-top: 10px">Sample names and stories.</p>
+<p class="sg-label">leader(person), from people.yaml</p>
+<div class="leaders">{% for person in content.people.leaders %}{{ leader(person) }}{% endfor %}</div>
+{% set week = content.wall[0] if content.wall else none %}
+{% if week %}
+<p class="sg-label">wall_card(pid, name, class, story), from wall.yaml, week of {{ week.week|datefmt('%-d %B') }}</p>
+<div class="grid" style="--min: 200px">{% for e in week.entries %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
+{% if week.sample %}<p class="t-small" style="margin-top: 10px">Sample names and stories.</p>{% endif %}
+{% endif %}
 </section>
 
 <section class="sg-block" id="cards">
@@ -144,47 +141,31 @@
 </section>
 
 <section class="sg-block" id="numbers">
-{{ section_head("Numbers", lede="Real figures stand as they are; an asterisk marks a sample until the office confirms it.") }}
+{{ section_head("Numbers", lede="From numbers.yaml. Real figures stand as they are; an asterisk marks a sample until the office confirms it.") }}
 <div class="jaal-neel sg-dark on-dark">
-<div class="numbers">
-{{ stat_feature([("96.6%", "Class XII topper, Commerce, 2025"), ("94.2%", "Class X topper, 2025")]) }}
-{{ stat("48", "students scored above 90% in the 2025 boards", sample=true) }}
-{{ stat("~170", "olympiad medals, presented in July 2025") }}
-{{ stat("1,400", "students, Toddler to Class XII", sample=true) }}
-{{ stat("85", "teachers and mentors", sample=true) }}
-{{ stat("18", "years since we opened, on 1 April 2008") }}
-{{ stat("50 kW", "of solar on the roof, and 130 CCTV cameras") }}
-{{ stat_fun("7", "squirrels who believe they run the canteen") }}
-{{ stat_fun("2", "peacocks who drop in on the back lawn before assembly", animal="peacock", alt=true) }}
-</div>
-<p class="numbers-note">* Sample figures until the school office sends real counts.</p>
+{{ numbers_block(content.numbers) }}
 </div>
 </section>
 </div>
 
 <section style="margin-top: 0">
-<div class="wrap"><p class="sg-label" style="padding-top: 40px">today_strip(t)</p></div>
-{{ today_strip({"open": true, "date": "2026-12-01", "hours": "8:00 am to 2:00 pm", "notice": {"title": "Winter break from 24 December", "href": "#"}, "next": {"label": "Sports Day", "date": "2026-12-12"}}) }}
+<div class="wrap"><p class="sg-label" style="padding-top: 40px">today_strip(content.today(today, school.timings)): built for {{ today|datefmt('%A %-d %B') }}</p></div>
+{{ today_strip(content.today(today, school.timings)) }}
 </section>
 
 <div class="wrap">
 <section class="sg-block" id="notices">
-{{ section_head("Notices and the calendar", lede="Sample notices.") }}
+{{ section_head("Notices and the calendar", lede="From notices/ and events.yaml. Sample notices until the office's first real ones.") }}
 <div class="split" style="--basis: 480px">
 <div style="flex-grow: 1.4">
-<p class="sg-label">notice_pinned(n)</p>
-{{ notice_pinned({"date": "2026-11-28", "type": "Circular", "classes": "All classes", "title": "Winter break from 24 December to 1 January", "summary": "School reopens on 2 January.", "href": "#"}) }}
-<p class="sg-label">notice_row(n)</p>
-<div class="notices">
-{{ notice_row({"date": "2026-11-25", "type": "Notice", "classes": "IX–XII", "title": "Pre-board date sheet is out", "summary": "Papers run from 5 to 16 January, one paper a day.", "new": true, "href": "#"}) }}
-{{ notice_row({"date": "2026-11-21", "type": "Circular", "classes": "I–VIII", "ref": "C-040", "title": "Parent-teacher meeting on Friday, 18 December", "summary": "Slots by class from 9:00 am. Bring the school diary.", "href": "#"}) }}
-{{ notice_row({"date": "2026-11-20", "type": "Notice", "classes": "Kids Zone", "title": "Bring a woollen cap from Monday", "href": "#"}) }}
-</div>
+{% for n in content.pinned(today) %}<p class="sg-label">notice_pinned(n.row(today))</p>{{ notice_pinned(n.row(today)) }}{% endfor %}
+<p class="sg-label">notice_row(n.row(today)) for content.latest(today, 4)</p>
+<div class="notices">{% for n in content.latest(today, 4) %}{{ notice_row(n.row(today)) }}{% endfor %}</div>
 </div>
 <div>
-<p class="sg-label">month_calendar(y, m, marks) + event_list(items)</p>
-{% call month_calendar(2026, 12, {1: "today", 11: "soft", 12: "event", 18: "ptm", 24: "break", 25: "break", 26: "break", 27: "break", 28: "break", 29: "break", 30: "break", 31: "break"}, link="#") %}
-{{ event_list([("12 Dec", "Sports Day, rehearsal on the 11th"), ("18 Dec", "Parent-teacher meeting, I–VIII"), ("24 Dec", "Winter break begins")]) }}
+<p class="sg-label">month_calendar(y, m, content.month_marks(y, m, today)) + events_list(content.upcoming(today, 4))</p>
+{% call month_calendar(today.year, today.month, content.month_marks(today.year, today.month, today), title=month_name(today.month), link="#") %}
+{{ events_list(content.upcoming(today, 4)) }}
 {% endcall %}
 </div>
 </div>

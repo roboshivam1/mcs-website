@@ -14,13 +14,13 @@
 <a class="notice-pinned" href="{{ n.href }}"><span class="notice-meta">Pinned · {{ n.type }} · {{ n.classes }} · {{ n.date|datefmt('%-d %b') }}</span><span class="notice-title">{{ n.title }}</span>{% if n.get('summary') %}<span class="notice-sum">{{ n.summary }}</span>{% endif %}</a>
 {%- endmacro %}
 
-{# t: {open: bool, date, hours, notice: {title, href}, next: {label, date}} #}
+{# t: content.today(day, hours) -> {open, date, status, notice: {title, href} | none, next: {label, date} | none} #}
 {% macro today_strip(t) -%}
 <section class="today" aria-label="Today at {{ site.short_name }}">
 <div class="wrap today-in">
-<div class="today-main"><span class="status-dot{% if not t.open %} closed{% endif %}"></span><div><div class="today-k">Today, {{ t.date|datefmt('%A %-d %B') }}</div><div class="today-v">{{ 'School is open · ' ~ t.hours if t.open else 'School is closed today' }}</div></div></div>
-<div><div class="today-k">Latest notice</div><a class="today-v" href="{{ t.notice.href }}">{{ t.notice.title }} →</a></div>
-<div><div class="today-k">Coming up</div><div class="today-v">{{ t.next.label }} · {{ t.next.date|datefmt('%-d %B') }}</div></div>
+<div class="today-main"><span class="status-dot{% if not t.open %} closed{% endif %}"></span><div><div class="today-k">Today, {{ t.date|datefmt('%A %-d %B') }}</div><div class="today-v">{{ t.status }}</div></div></div>
+{% if t.notice %}<div><div class="today-k">Latest notice</div><a class="today-v" href="{{ t.notice.href }}">{{ t.notice.title }}&nbsp;→</a></div>{% endif %}
+{% if t.next %}<div><div class="today-k">Coming up</div><div class="today-v">{{ t.next.label }} · {{ t.next.date|datefmt('%-d %B') }}</div></div>{% endif %}
 </div>
 </section>
 {%- endmacro %}
@@ -37,7 +37,11 @@
 </div>
 {%- endmacro %}
 
-{# items: list of (when, what) #}
+{# items: list of (when, what); or events_list(content.upcoming(today)) #}
 {% macro event_list(items) -%}
 <dl class="events">{% for when, what in items %}<dt>{{ when }}</dt><dd>{{ what }}</dd>{% endfor %}</dl>
+{%- endmacro %}
+
+{% macro events_list(events) -%}
+<dl class="events">{% for e in events %}<dt>{{ e.when }}</dt><dd>{% if e.notice %}<a href="{{ content.notice(e.notice).url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}{% if e.classes != ['all'] %}, {{ e.classes|classes_label }}{% endif %}</dd>{% endfor %}</dl>
 {%- endmacro %}

@@ -1,0 +1,17 @@
+---
+title: Parent-teacher meeting on Friday, 18 December
+date: 2026-12-10
+type: circular
+classes: [primary, middle]
+summary: Slots by class from 9:00 am. Bring the school diary.
+ref: C-041
+pinned_until: 2026-12-18
+---
+Write the notice here, in plain sentences. Leave a blank line between paragraphs.
+
+- Lists start with a dash
+- **Bold** for the one thing nobody should miss
+
+Save the file as YYYY-MM-DD-short-name.md in this folder, with the same date as above.
+type is circular, notice or letter. classes is all, kids-zone, primary (I–V), middle (VI–VIII),
+senior (IX–XII), or single classes like X. summary, ref and pinned_until are optional.
