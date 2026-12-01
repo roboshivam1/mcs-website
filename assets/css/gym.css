@@ -375,3 +375,13 @@ body.gym {
 .year-list b { display: block; font-size: 22px; line-height: 1.15; }
 .year-list li span span { color: var(--soft); font-size: 15px; }
 .yr-tag { position: static; display: inline-block; margin-left: 8px; vertical-align: 3px; }
+
+/* ---------- Home: the quiz teaser ---------- */
+.g-quiz-tease { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.tease { --tilt: 1.5deg; }
+.tease-q { font-size: clamp(32px, 3.4vw, 42px); margin: 10px 0 18px; }
+.tease-as { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tease-a { border: 2.5px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-weight: 700; background: #fff; text-decoration: none; }
+.tease-a:hover { background: var(--sticky); box-shadow: 3px 3px 0 var(--ink); }
+@media (max-width: 860px) { .g-quiz-tease { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) { .tease-as { grid-template-columns: 1fr; } }

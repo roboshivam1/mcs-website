@@ -71,6 +71,21 @@
 </div>
 </section>
 
+{% if "/gymkhana/join/" in routes and content.join %}
+{% set q1 = content.join.questions[0] %}
+<section class="gw gsec g-quiz-tease" id="quiz">
+<div class="g-join-copy">
+<h2 class="g-title">Which club<br>are you?</h2>
+<p class="g-lede">{{ content.join.questions|length }} quick questions. You get your top three clubs, and the application already filled in.</p>
+{{ button("Take the quiz", "/gymkhana/join/#quiz") }}
+</div>
+{% call paper("tease", kind="grid", fix="corner", cls="pad tease", spread=1.5) %}
+<span class="mono muted">Question 1 of {{ content.join.questions|length }}</span>
+<p class="hand tease-q">{{ q1.q }}</p>
+<div class="tease-as">{% for a in q1.answers[:4] %}<a class="tease-a" href="/gymkhana/join/?a={{ loop.index }}#quiz">{{ a.a }}</a>{% endfor %}</div>
+{% endcall %}
+</section>
+{% endif %}
 {% if "/gymkhana/join/" not in routes %}
 <section class="gw gsec g-join" id="join">
 <div class="g-join-copy">

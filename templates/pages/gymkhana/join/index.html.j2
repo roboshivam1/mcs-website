@@ -1,0 +1,114 @@
+{% extends "gym/base.html.j2" %}
+{% from "gym/ui.html.j2" import hand, paper, sticker, torn, button, cover, recruit_status, draft_tag %}
+{% set g = content.gymkhana %}
+{% set j = content.join %}
+{% set wa = g.whatsapp or site.whatsapp.number %}
+{% set closes = g.recruitment.closes if (g.recruitment and content.recruiting_now(today)) else none %}
+{% set romans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"] %}
+{% block title %}Join a club · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}Find your club with a five-question quiz, see who's recruiting, and apply to the {{ site.short_name }} Gymkhana on WhatsApp.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-join.css') }}">{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-join.js') }}" defer></script>{% endblock %}
+{% block main %}
+
+<section class="gw clubs-head">
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">Join</span></nav>
+<h1 class="g-display g-display-s">Find your club.</h1>
+{{ hand("then-join-it", "Then join it.", cls="g-hero-hand") }}
+<ol class="steps">
+{% if j %}<li><a href="#quiz"><b>1</b> Quiz</a></li><li><a href="#matches" data-step-matches><b>2</b> Your matches</a></li>{% endif %}
+<li><a href="#board"><b>{{ 3 if j else 1 }}</b> Who's recruiting</a></li>
+<li><a href="#apply"><b>{{ 4 if j else 2 }}</b> Apply</a></li>
+</ol>
+</section>
+
+{% if j %}
+{% set clubs_data = [] %}
+{% for k in content.clubs %}{% set lo, hi = k.grades %}{% set _ = clubs_data.append({"slug": k.slug, "name": k.name, "room": k.room, "short": k.short or k.tagline, "meets": k.meets or "", "url": k.url, "status": k.recruiting, "who": k.who or ""}) %}{% endfor %}
+<script type="application/json" id="quiz-data">{{ {"questions": j.model_dump()["questions"], "clubs": clubs_data, "url": "https://" ~ site.domain ~ "/gymkhana/join/"}|tojson }}</script>
+
+<section class="gw gsec quiz-wrap" id="quiz">
+<div class="quiz-intro">
+<h2 class="g-title g-title-s">Which club<br>are you?</h2>
+<p class="g-lede">{{ j.questions|length }} quick questions. You get your top three clubs, and the application already filled in.</p>
+<p class="mono" style="color: var(--soft)">Already know? <a href="#apply">Skip to the application →</a></p>
+{% if j.draft and not production %}<span class="draft-tag" style="position: static">Draft questions</span>{% endif %}
+</div>
+{% call paper("quiz", kind="grid", fix="corner", cls="pad quiz", spread=1.2) %}
+<div data-quiz hidden>
+<div class="quiz-top"><span class="mono" data-quiz-n>Question 1 of {{ j.questions|length }}</span><span class="quiz-dots" aria-hidden="true">{% for q in j.questions %}<i></i>{% endfor %}</span></div>
+<h3 class="quiz-q hand" data-quiz-q tabindex="-1">{{ j.questions[0].q }}</h3>
+<div class="quiz-as" data-quiz-as role="group" aria-label="Answers"></div>
+<div class="quiz-nav"><button type="button" class="quiz-link" data-quiz-back hidden>← Back</button><button type="button" class="quiz-link" data-quiz-skip>Skip this one</button></div>
+</div>
+<noscript><p class="hand quiz-q">The quiz needs JavaScript.</p><p>You can still see who's recruiting and apply below.</p></noscript>
+{% endcall %}
+</section>
+
+<section class="gw gsec" id="matches" data-matches hidden>
+{{ torn("Your matches", "matches") }}
+<ol class="match-list" data-match-list></ol>
+<div class="share">
+<canvas class="share-card" width="1080" height="1080" data-share-canvas aria-label="Your result as a picture to share"></canvas>
+<div class="share-copy">
+<p class="hand share-h" data-share-line></p>
+<p>Send it to your friends and find out which club they get.</p>
+<div class="g-actions"><button type="button" class="mk" data-share><span class="wa-icon" aria-hidden="true"></span>Share on WhatsApp</button><a class="mk paper-btn" data-save download="my-mcs-club.png" href="#">Save the picture</a></div>
+<button type="button" class="quiz-link on-board" data-retake>Take the quiz again</button>
+</div>
+</div>
+</section>
+{% endif %}
+
+<section class="gw gsec" id="board">
+<div class="sec-row">{{ torn("Who's recruiting", "board") }}<span class="mono" style="color: var(--soft)">{% if g.recruitment %}Session {{ g.recruitment.session }} · {% endif %}updated {{ today.strftime("%-d %B") }}</span></div>
+{% call paper("board", fix="pin", cls="board-paper", spread=0.5) %}
+<table class="board">
+<thead><tr><th scope="col">Club</th><th scope="col">Status</th><th scope="col">Open to</th><th scope="col">Closes</th><th scope="col"><span class="vh">Action</span></th></tr></thead>
+<tbody>
+{% for c, clubs in content.council_clubs() %}
+<tr class="board-council"><th colspan="5" scope="rowgroup" style="--c: var(--{{ c.slug }})">{{ c.name }}</th></tr>
+{% for k in clubs %}{% set lo, hi = k.grades %}{% set taking = k.recruiting in ("open", "auditions") %}
+<tr>
+<th scope="row"><a class="board-club" href="{{ k.url }}"><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span>{{ k.name }}</a></th>
+<td>{{ recruit_status(k) }}</td>
+<td class="board-who">{{ romans[lo - 1] }}{% if hi != lo %} to {{ romans[hi - 1] }}{% endif %}</td>
+<td class="board-close">{{ closes.strftime("%-d %b") if (taking and closes) else "" }}</td>
+<td class="board-act">{% if taking %}<button type="button" class="mk board-btn" data-apply="{{ k.slug }}">Apply</button>{% else %}<a class="mk paper-btn board-btn" href="{{ k.url }}#join">Notify me</a>{% endif %}</td>
+</tr>
+{% endfor %}
+{% endfor %}
+</tbody>
+</table>
+{% endcall %}
+</section>
+
+<section class="gw gsec g-join" id="apply">
+<div class="g-join-copy">
+<h2 class="g-title">Apply.</h2>
+<p class="g-lede">Up to {{ g.max_clubs }} clubs. It opens WhatsApp with your application written out; press Send and it reaches the Gymkhana. The captains get back to you, and a teacher mentor confirms.</p>
+{% if closes %}{{ sticker("OPEN", "till " ~ closes.strftime("%-d %b"), "social", 110, seed="open") }}{% endif %}
+</div>
+{% call paper("join-form", kind="grid", fix="corner", cls="pad g-join-form", tag="form", spread=1.2, attrs='data-join data-wa="' ~ wa ~ '" data-max="' ~ g.max_clubs ~ '" novalidate') %}
+<div class="g-2">
+<label class="gline">Your name<input name="name" required autocomplete="name"></label>
+<label class="gline">Class and section<input name="klass" required placeholder="IX B"></label>
+</div>
+<fieldset class="pick"><legend class="gline-l">Pick up to {{ g.max_clubs }} clubs</legend>
+<div class="pick-grid">{% for k in content.clubs %}<label class="pick-c{% if k.recruiting in ('full', 'closed') %} shut{% endif %}"><input type="checkbox" name="club" value="{{ k.name }}" data-slug="{{ k.slug }}"{% if k.recruiting in ('full', 'closed') %} disabled{% endif %}><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span><span><b>{{ k.name }}</b>{{ recruit_status(k) }}</span></label>{% endfor %}</div>
+<span class="pick-note" data-pick-note aria-live="polite"></span>
+</fieldset>
+<label class="gline"><span>Why do you want to join? <span class="opt">(optional)</span></span><textarea name="why" rows="2"></textarea></label>
+<input type="hidden" name="quiz">
+<div class="g-send"><button class="mk ink" type="submit"><span class="wa-icon" aria-hidden="true"></span>Send my application</button><span class="muted">Opens WhatsApp with it written out. Press Send there.</span></div>
+{% endcall %}
+</section>
+
+{% if j and j.faq %}
+<section class="gw gsec faq">
+{{ torn("Questions", "faq") }}
+<div class="faq-list">{% for f in j.faq %}<details class="paper faq-i" style="--tilt: {{ f.q|tilt(0.6) }}"><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -660,6 +660,28 @@ class ClubEvent(Model):
         return d
 
 
+class QuizAnswer(Model):
+    a: Annotated[str, StringConstraints(max_length=60)]
+    clubs: dict[Slug, int]             # each club this answer nudges up, and by how much (1 to 3)
+
+
+class QuizQuestion(Model):
+    q: Annotated[str, StringConstraints(max_length=80)]
+    answers: list[QuizAnswer] = Field(min_length=2, max_length=6)
+
+
+class FaqItem(Model):
+    q: Short
+    a: str
+
+
+class JoinPage(Model):
+    """content/gymkhana/join.yaml: the club quiz and the questions under the application."""
+    questions: list[QuizQuestion] = Field(min_length=3, max_length=8)
+    faq: list[FaqItem] = []
+    draft: bool = False
+
+
 class Polaroid(Model):
     photo: str
     caption: Annotated[str, StringConstraints(max_length=28)] = ""
@@ -759,6 +781,7 @@ class Content:
     councils: list[Council] = field(default_factory=list)
     clubs: list[Club] = field(default_factory=list)
     gym_events: list[ClubEvent] = field(default_factory=list)
+    join: JoinPage | None = None
     people: People | None = None
     albums: list[Album] = field(default_factory=list)
     results: list[YearResult] = field(default_factory=list)
@@ -1150,6 +1173,18 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     c.councils = ld.councils()
     c.clubs = ld.clubs({x.slug for x in c.councils})
     c.gym_events = ld.gym_events({k.slug for k in c.clubs})
+    jf = root / "gymkhana" / "join.yaml"
+    if jf.exists():
+        c.join = ld.build(JoinPage, ld.yaml_file("gymkhana/join.yaml", {}) or {}, jf)
+        if c.join:
+            slugs = {k.slug for k in c.clubs}
+            for i, qn in enumerate(c.join.questions, 1):
+                for ans in qn.answers:
+                    for slug, w in ans.clubs.items():
+                        if slug not in slugs:
+                            ld.problem(jf, f"question {i}, \"{ans.a}\": {slug!r} isn't a club file in clubs/")
+                        elif not 1 <= w <= 3:
+                            ld.problem(jf, f"question {i}, \"{ans.a}\": give {slug} 1, 2 or 3 points (got {w})")
     c.people = ld.people()
     c.albums = ld.albums(out_dir)
     c.results = ld.results()
@@ -1206,5 +1241,5 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if ld.problems:
         raise ContentError(ld.problems)
     c.hidden_samples = ld.hidden
-    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft] + [f"gymkhana/events/{e.slug}.md" for e in c.gym_events if e.draft]
+    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft] + [f"gymkhana/events/{e.slug}.md" for e in c.gym_events if e.draft] + (["gymkhana/join.yaml"] if c.join and c.join.draft else [])
     return c

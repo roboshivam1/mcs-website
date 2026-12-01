@@ -1,0 +1,54 @@
+# The "Which club are you?" quiz on the Join page, and the questions under the application.
+# Draft written for the Gymkhana team to check. Change anything, then set draft: false.
+# Each answer gives points to a few clubs (1 to 3). After five questions, the top three clubs are the matches.
+draft: true
+questions:
+  - q: A free Saturday. You'd rather…
+    answers:
+      - {a: build something that moves, clubs: {kinetic: 3, loopstack: 1}}
+      - {a: be on a stage, clubs: {pulse: 2, persona: 2, resonance: 2}}
+      - {a: win an argument, clubs: {voicefloor: 3, venture: 1}}
+      - {a: fix something around you, clubs: {enviro: 2, beacon: 2}}
+      - {a: make something beautiful, clubs: {canvas: 2, imagilens: 1, lorebound: 1}}
+      - {a: stay up and watch the sky, clubs: {cosmos: 3}}
+  - q: Your friends would say you're the one who…
+    answers:
+      - {a: takes things apart, clubs: {kinetic: 2, loopstack: 1, cosmos: 1}}
+      - {a: is always on stage, clubs: {pulse: 2, persona: 2, resonance: 1}}
+      - {a: wins every argument, clubs: {voicefloor: 3}}
+      - {a: organises everyone, clubs: {venture: 2, beacon: 2}}
+      - {a: has a camera out, clubs: {imagilens: 3}}
+      - {a: is reading under the desk, clubs: {lorebound: 3}}
+  - q: Pick a superpower.
+    answers:
+      - {a: talk to any computer, clubs: {loopstack: 3}}
+      - {a: see every star from your roof, clubs: {cosmos: 3}}
+      - {a: make any song sound good, clubs: {resonance: 3}}
+      - {a: turn pocket money into a business, clubs: {venture: 3}}
+      - {a: make a tree grow overnight, clubs: {enviro: 3}}
+      - {a: draw anything you imagine, clubs: {canvas: 3}}
+  - q: At the school fest, you're…
+    answers:
+      - {a: running the robot stall, clubs: {kinetic: 2, loopstack: 1}}
+      - {a: in the dance crew, clubs: {pulse: 3}}
+      - {a: "backstage, on lights and sets", clubs: {persona: 2, imagilens: 1}}
+      - {a: selling something you made, clubs: {venture: 2, canvas: 1}}
+      - {a: raising money for a cause, clubs: {beacon: 3, enviro: 1}}
+      - {a: "hosting, on the mic", clubs: {voicefloor: 2, resonance: 1}}
+  - q: A year from now, you'd be proudest of…
+    answers:
+      - {a: a robot or an app people use, clubs: {kinetic: 2, loopstack: 2}}
+      - {a: a crowd on its feet, clubs: {pulse: 2, persona: 2, resonance: 2}}
+      - {a: a short film or a photo on the wall, clubs: {imagilens: 3, canvas: 1}}
+      - {a: a story of yours in print, clubs: {lorebound: 3}}
+      - {a: a greener corner of the campus, clubs: {enviro: 3, beacon: 1}}
+      - {a: a trophy from a debate or MUN, clubs: {voicefloor: 3}}
+faq:
+  - q: How many clubs can I join?
+    a: Up to two at a time. Most clubs meet once or twice a week, so two is already plenty.
+  - q: What if a club is full, or I don't get through auditions?
+    a: Ask the captains to keep your name. Clubs take new members again next session, and their events stay open to everyone.
+  - q: Can I switch clubs later?
+    a: Yes, at the start of a new session. Tell the captains of the club you're leaving, then apply to the new one.
+  - q: I've never done this before. Can I still join?
+    a: 'Most clubs take beginners: their pages say so under "Who can join". The ones that hold auditions say that too.'
