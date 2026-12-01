@@ -14,7 +14,7 @@
 {% block footer %}
 <footer class="gym-foot">
 <span>Built by students, for students · <a href="mailto:{{ content.gymkhana.email }}">{{ content.gymkhana.email }}</a></span>
-<span>mcsgymkhana.in brings you here · <a href="/">{{ site.name }} ↗</a></span>
+<span class="foot-end"><button class="lite-toggle" type="button" data-lite aria-pressed="false">Lite mode: off</button><span>mcsgymkhana.in brings you here · <a href="/">{{ site.name }} ↗</a></span></span>
 </footer>
 {% endblock %}
 {% block scripts %}<script src="{{ asset('js/wa.js') }}" defer></script><script src="{{ asset('js/gymkhana.js') }}" defer></script>{% endblock %}

@@ -17,7 +17,7 @@
 {% block footer %}
 <footer class="kz-foot">
 <span>Kids Zone · {{ site.name }}, Malviya Nagar, Jaipur · <a href="{{ wa('Hello, I have a question about Kids Zone.') }}">{{ site.whatsapp.display }}</a></span>
-<a href="/">Back to the big school →</a>
+<span class="foot-end"><button class="lite-toggle" type="button" data-lite aria-pressed="false">Lite mode: off</button><a href="/">Back to the big school →</a></span>
 </footer>
 {% endblock %}
 {% block scripts %}<script src="{{ asset('js/kidszone.js') }}" defer></script>{% endblock %}

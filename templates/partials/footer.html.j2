@@ -6,5 +6,5 @@
 <div><h2>Explore</h2><a href="/kids-zone/">Kids Zone</a><br><a href="/gymkhana/">Gymkhana</a><br><a href="/parents/">Parents' corner</a><br><a href="/about/disclosure/">Mandatory disclosure</a><br><a href="/careers/">Careers</a><br><a href="/contact/">Contact</a></div>
 <div><h2>Follow</h2>{% for name, url in site.social.items() %}<a href="{{ url }}">{{ {'instagram':'Instagram','facebook':'Facebook','youtube':'YouTube','x':'X'}[name] }} ↗</a><br>{% endfor %}</div>
 </div>
-<div class="wrap foot-legal"><span>© {{ year }} {{ site.name }} · {{ school.society }}, since {{ school.society_since }} · CBSE Affiliation No. {{ school.affiliation_no }}</span><span>सत्यमेव जयते</span></div>
+<div class="wrap foot-legal"><span>© {{ year }} {{ site.name }} · {{ school.society }}, since {{ school.society_since }} · CBSE Affiliation No. {{ school.affiliation_no }}</span><span class="foot-end"><button class="lite-toggle" type="button" data-lite aria-pressed="false">Lite mode: off</button><span>सत्यमेव जयते</span></span></div>
 </footer>

@@ -1,0 +1,69 @@
+/* Motion. Everything here is decoration: with JavaScript off, in lite mode, or with "reduce motion"
+   switched on, the site is complete and still. */
+
+/* ---------- The first-visit intro: प्रयास, its shirorekha, the page opening ---------- */
+.intro { display: none; }
+.intro-on .intro {
+  display: block; position: fixed; inset: 0; z-index: 100; pointer-events: auto; cursor: pointer;
+  --w: min(64vw, 520px); --h: calc(var(--w) * 0.25417); --ly: calc(50dvh - var(--h) / 2); --bt: calc(var(--h) * 0.039);
+}
+.intro-top, .intro-bot { position: absolute; left: 0; right: 0; background: var(--neel-900); will-change: transform; }
+.intro-top { top: 0; height: calc(var(--ly) + 1px); }
+.intro-bot { top: var(--ly); bottom: 0; display: flex; justify-content: center; }
+.intro-word { width: var(--w); height: var(--h); fill: var(--chuna); overflow: visible;
+  clip-path: inset(-2% 100% -2% 0); animation: intro-write .56s cubic-bezier(.55, 0, .35, 1) .08s forwards; }
+.intro-line { position: absolute; top: var(--ly); left: 50%; height: var(--bt); width: var(--w); transform: translateX(-50%);
+  background: var(--haldi-500); opacity: 0; animation: intro-line .34s cubic-bezier(.7, 0, .25, 1) .56s forwards, intro-fade .28s ease .9s forwards; }
+.intro-on .intro-top { animation: intro-up .44s cubic-bezier(.7, 0, .2, 1) .84s forwards; }
+.intro-on .intro-bot { animation: intro-down .44s cubic-bezier(.7, 0, .2, 1) .84s forwards; }
+.intro.skip { transition: opacity .2s; opacity: 0; }
+@keyframes intro-write { to { clip-path: inset(-2% -2% -2% 0); } }
+@keyframes intro-line { 0% { opacity: 1; } 100% { opacity: 1; width: 100vw; } }
+@keyframes intro-fade { from { opacity: 1; width: 100vw; } to { opacity: 0; width: 100vw; height: calc(var(--bt) * 4); } }
+@keyframes intro-up { to { transform: translateY(-100%); } }
+@keyframes intro-down { to { transform: translateY(100%); } }
+.intro-on body { overflow: hidden; }
+
+/* ---------- Home hero settles in (after the intro, when it plays) ---------- */
+.js:not(.lite) .hero-photo > :first-child { animation: hero-settle 1.8s cubic-bezier(.2, .6, .2, 1) both; }
+.js:not(.lite) .hero-card { animation: rise .7s cubic-bezier(.2, .7, .2, 1) .15s both; }
+.js:not(.lite) .film-pill { animation: rise .7s cubic-bezier(.2, .7, .2, 1) .35s both; }
+.intro-on .hero-photo > :first-child { animation-delay: .8s; }
+.intro-on .hero-card { animation-delay: 1s; }
+.intro-on .film-pill { animation-delay: 1.2s; }
+@keyframes hero-settle { from { transform: scale(1.07); } to { transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Things rising into view as you scroll (motion.js adds .rv to what starts below the fold) ---------- */
+.rv { opacity: 0; transform: translateY(22px); }
+.rv.in { opacity: 1; transform: none; transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+
+/* ---------- Moving between pages: a quick cross-fade, the header stays put ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.head { view-transition-name: site-head; }
+::view-transition-old(root) { animation: vt-out .16s ease both; }
+::view-transition-new(root) { animation: vt-in .3s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Small touches ---------- */
+.cta, .chip, .chunky { transition: background .2s, color .2s, transform .12s; }
+.js:not(.lite) .cta:active, .js:not(.lite) .chip:active { transform: scale(.97); }
+.js:not(.lite) .door .slot > :first-child, .js:not(.lite) .album-card .slot > :first-child { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.js:not(.lite) .door:hover .slot > :first-child, .js:not(.lite) .album-card:hover .slot > :first-child { transform: scale(1.04); }
+
+/* Kids Zone: Patang keeps you company once the hero has scrolled away */
+.kz-buddy { position: fixed; right: 14px; bottom: 18px; z-index: 30; border: 0; background: none; padding: 0; cursor: pointer;
+  opacity: 0; transform: translateY(40px); transition: opacity .3s, transform .4s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+.kz-buddy.on { opacity: 1; transform: none; pointer-events: auto; }
+.kz-buddy .patang { width: 56px; height: 70px; transform: rotate(var(--tilt, -8deg)); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.kz-buddy::after { content: ""; position: absolute; left: 50%; top: 66px; width: 2px; height: 40px; background: repeating-linear-gradient(var(--neel-900) 0 3px, transparent 3px 7px); transform: rotate(-12deg); transform-origin: top; }
+
+/* ---------- Lite mode: no decorative motion at all ---------- */
+.lite .intro { display: none !important; }
+.lite .rv { opacity: 1 !important; transform: none !important; }
+.lite *, .lite *::before, .lite *::after { animation: none !important; }
+.lite-toggle { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.foot-end { display: inline-flex; gap: 20px; align-items: center; }

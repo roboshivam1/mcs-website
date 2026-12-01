@@ -10,6 +10,7 @@
 {% set week = content.wall[0] if content.wall else none %}
 {% block body_attrs %} class="has-actionbar"{% endblock %}
 {% block main %}
+{% include "partials/intro.html.j2" %}
 <section class="hero">
 {{ photo_slot("P1", cls="hero-photo", tone="dark", eager=true) }}
 <div class="wrap hero-in">
