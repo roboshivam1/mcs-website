@@ -15,7 +15,13 @@
 // Dialogs opened by a button with data-open="<dialog id>"; the campus film on Home.
 document.querySelectorAll("[data-open]").forEach((btn) => {
   const dlg = document.getElementById(btn.dataset.open);
-  if (dlg && dlg.showModal) btn.addEventListener("click", () => dlg.showModal());
+  if (dlg && dlg.showModal) btn.addEventListener("click", () => {
+    dlg.showModal();
+    const v = dlg.querySelector("video");
+    if (v) v.play().catch(() => {});
+  });
+  // closing the film stops it, so the sound doesn't carry on behind the page
+  if (dlg) dlg.addEventListener("close", () => { const v = dlg.querySelector("video"); if (v) v.pause(); });
 });
 
 // Copy link and Print buttons on notices.

@@ -37,3 +37,6 @@ social:
   x: https://x.com/malviya_mcs/
 # The line at the foot of every page: who put this site together.
 credit: {name: Shivam Kapoor, batch: "'25 batch", url: "https://shvmkpr.in", label: shvmkpr.in}
+# The campus film behind the "A minute at MCS" button on Home. The video and its first-frame picture
+# live in content/media/. length is what the button says.
+film: {file: campus-film.mp4, poster: campus-film.jpg, length: 43 seconds}

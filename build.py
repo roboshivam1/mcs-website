@@ -282,6 +282,8 @@ def write_gym_calendar(content: Content, site: dict) -> None:
 
 
 def copy_assets() -> None:
+    if (CONTENT / "media").exists():
+        shutil.copytree(CONTENT / "media", OUT / "media", dirs_exist_ok=True)
     dest = OUT / "assets"
     shutil.copytree(ASSETS, dest, dirs_exist_ok=True)
     shutil.copytree(BRAND / "assets" / "fonts", dest / "fonts", dirs_exist_ok=True,
@@ -390,6 +392,7 @@ def write_meta_files(production: bool, domain: str = "") -> None:
     (OUT / "_headers").write_text(
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/photos/*\n  Cache-Control: public, max-age=604800\n"
+        "/media/*\n  Cache-Control: public, max-age=604800\n"
         "/albums/*\n  Cache-Control: public, max-age=604800\n"
         "/calendar/*\n  Content-Type: text/calendar; charset=utf-8\n  Cache-Control: public, max-age=3600\n"
         "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"

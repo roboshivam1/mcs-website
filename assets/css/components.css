@@ -631,3 +631,7 @@ div.gallery-item { cursor: default; }
 .kz-foot .credit-line, .gf .credit-line { flex-basis: 100%; font-size: 13px; opacity: .75; }
 .admit-head .t-small { color: var(--neel-900); }
 .credit-line a { text-decoration: underline; text-underline-offset: .2em; }
+
+/* The campus film is upright (a phone video): the dialog fits round it */
+.film:has(video) { width: fit-content; max-width: 94vw; }
+.film video { display: block; width: min(94vw, calc(min(78vh, 712px) * 478 / 712)); height: auto; aspect-ratio: 478 / 712; background: #000; }
