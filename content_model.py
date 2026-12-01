@@ -523,6 +523,7 @@ class GymEvent(Model):
 class GymkhanaPage(Model):
     intro: str
     email: str
+    whatsapp: Annotated[str, StringConstraints(pattern=r"^(91[6-9]\d{9})?$")] = ""
     instagram: str | None = None
     mosaic: list[str] = Field(min_length=1, max_length=5)  # photo IDs, the first one large
     events: list[GymEvent] = []

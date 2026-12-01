@@ -618,3 +618,9 @@ div.gallery-item { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .lost-kite { animation: none; } }
 .stage-photo .slot-circle { aspect-ratio: 1; max-width: 380px; margin-inline: auto; box-shadow: 0 0 0 8px #fff; }
 @media (max-width: 600px) { .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .album-card b { font-size: 16px; } .album-card span { font-size: 13px; } }
+.cta-wa { background: #1F8A4C; color: #fff; }
+.cta-wa:hover { background: #18703D; color: #fff; }
+.wa-done .wa-again { margin-top: 6px; }
+.gym .wa-done .success-h { color: var(--chuna); }
+.gym .wa-done p { color: #D8D0C2; }
+.gym .cta-wa, .gym .cta-wa:hover { color: #fff; }

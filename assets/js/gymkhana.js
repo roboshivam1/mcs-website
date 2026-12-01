@@ -1,4 +1,4 @@
-// Gymkhana: council tabs on phones, and the Join a club form (up to N clubs, sent by email for now).
+// Gymkhana: council tabs on phones, and the Join a club form (up to N clubs, sent on WhatsApp).
 (() => {
   document.documentElement.classList.add("js");
   const tabs = [...document.querySelectorAll(".council-tabs [role=tab]")];
@@ -36,7 +36,13 @@
     const picked = boxes.filter((b) => b.checked).map((b) => b.value);
     if (!picked.length) { note.textContent = "Pick at least one club."; ok = false; }
     if (!ok) return;
-    const body = [`Name: ${f.name.value.trim()}`, `Class: ${f.klass.value.trim()}`, `Clubs: ${picked.join(", ")}`, "", f.why.value.trim()].join("\n");
-    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Club application: " + picked.join(", "))}&body=${encodeURIComponent(body)}`;
+    const ref = window.MCSWa.ref("GYM");
+    const text = [`*Club application* · ${ref}`, "", `Name: ${f.name.value.trim()}, ${f.klass.value.trim()}`, `Clubs: ${picked.join(", ")}`,
+      f.why.value.trim() && `Why: ${f.why.value.trim()}`].filter((l, i) => l || i === 1).join("\n");
+    window.MCSWa.send(form, {
+      text, number: form.dataset.wa,
+      title: "Almost done: press Send in WhatsApp",
+      note: `WhatsApp has your application written out, reference ${ref}. Press Send, and the captains of ${picked.join(" and ")} will get back to you.`,
+    });
   });
 })();

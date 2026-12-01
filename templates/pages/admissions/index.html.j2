@@ -33,20 +33,19 @@
 <section class="bg-sand" id="apply">
 <div class="wrap section adm-step split" style="--basis: 380px; align-items: flex-start">
 <div><p class="step-k">Step 2 · {{ ad.steps[1].title }}</p><p class="t-lede">{{ ad.steps[1].text }}</p>
-<p class="t-small" style="margin-top: 14px">Until the online form goes live, sending it opens WhatsApp with everything you filled in, ready to send to the admissions desk.</p></div>
+<p class="t-small" style="margin-top: 14px">Sending opens WhatsApp with your enquiry written out. Press Send in WhatsApp and it reaches the admissions desk.</p></div>
 <div class="form-card" style="flex-grow: 1.5">
 <form class="form" data-enquiry novalidate>
 <div class="form-2">
 {{ field("enq-parent", "Parent's name", autocomplete="name", required=true) }}
-{{ field("enq-mobile", "Mobile, with WhatsApp", type="tel", prefix="+91", required=true, autocomplete="tel-national") }}
+{{ field("enq-mobile", "Phone for a call back", type="tel", prefix="+91", hint="optional, if not this WhatsApp", autocomplete="tel-national") }}
 {{ field("enq-child", "Child's name", required=true) }}
 {{ select("enq-class", "Class applying for", cut.cutoffs|map(attribute="class")|list + ["Class II", "Class III", "Class IV", "Class V", "Class VI", "Class VII", "Class VIII", "Class IX", "Class XI"], "Nursery") }}
 {{ field("enq-email", "Email", type="email", hint="optional", autocomplete="email") }}
 {{ choices("enq-branch", "Branch, for Kids Zone", ["Malviya Nagar", "Siddharth Nagar"], "Malviya Nagar") }}
 </div>
 {{ textarea("enq-note", "Anything you'd like us to know?", hint="optional") }}
-{{ checkbox("enq-wa", "You can message me about admissions on WhatsApp", checked=true) }}
-<div class="cluster"><button class="cta cta-geru cta-lg" type="submit">Send enquiry</button><span class="t-small">We only use these details for admissions.</span></div>
+<div class="cluster"><button class="cta cta-geru cta-lg" type="submit"><span class="wa-icon" aria-hidden="true"></span>Send on WhatsApp</button><span class="t-small">We only use these details for admissions.</span></div>
 </form>
 </div>
 </div>
@@ -56,13 +55,14 @@
 {{ hidden_patang("admissions", "left: 1%; bottom: 10px") }}
 <div class="split" style="--basis: 380px; align-items: flex-start">
 <div><p class="step-k">Step 3 · {{ ad.steps[2].title }}</p><p class="t-lede">{{ ad.steps[2].text }} About {{ ad.visits.minutes }} minutes.</p></div>
-<form class="form-card form" data-visit style="flex-grow: 1.5">
+<form class="form-card form" data-visit novalidate style="flex-grow: 1.5">
 <fieldset class="field" style="border: 0; padding: 0; margin: 0"><legend>Day</legend>
 <div class="days" role="radiogroup">{% for d in days %}<label class="day"><input type="radio" name="visit-day" value="{{ d|datefmt('%A %-d %B') }}"{% if loop.first %} checked{% endif %}><span><small>{{ d|datefmt('%a') }}</small><b>{{ d.day }}</b><small>{{ d|datefmt('%b') }}</small></span></label>{% endfor %}</div>
 </fieldset>
 <fieldset class="field" style="border: 0; padding: 0; margin: 0"><legend>Time</legend>
 <div class="choices times-pick">{% for t in ad.visits.times %}<label><input type="radio" name="visit-time" value="{{ t }}"{% if loop.first %} checked{% endif %}><span>{{ t }}</span></label>{% endfor %}</div>
 </fieldset>
+{{ field("visit-parent", "Your name", autocomplete="name", required=true) }}
 <button class="cta cta-lg" type="submit" data-visit-label>Book this visit</button>
 {% if ad.visits.sample %}<span class="t-small">Sample slots: visit timings to be confirmed.</span>{% endif %}
 </form>
@@ -88,4 +88,4 @@
 
 <nav class="actionbar" aria-label="Quick actions"><a class="cta cta-haldi" href="#apply">Enquire</a><a class="cta" href="#visit">Visit</a>{{ button("WhatsApp", wa_text="Hello, I'd like to know about admissions for " ~ cut.session ~ ".") }}</nav>
 {% endblock %}
-{% block scripts %}<script src="{{ asset('js/admissions.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/wa.js') }}" defer></script><script src="{{ asset('js/admissions.js') }}" defer></script>{% endblock %}

@@ -3,7 +3,7 @@ lede: "Kids Zone to Class XI. Seats are limited. Four steps, and our admissions 
 classes_open: Kids Zone to Class XI
 steps:
   - {title: Find the class, text: "Enter your child's date of birth. We work it out from their age on the session's start date."}
-  - {title: Enquire or apply, text: Takes two minutes. The admissions desk calls you back within a working day.}
+  - {title: Enquire or apply, text: "Takes two minutes, and it arrives on WhatsApp. The admissions desk replies within a working day."}
   - {title: Visit the campus, text: Pick a day and a time. A teacher shows you around.}
   - {title: Documents and seat, text: Bring the documents below when you come to confirm the seat.}
 steps_sample: true

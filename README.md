@@ -45,3 +45,7 @@ Other branches and pull requests get their own preview address.
 ## Content
 
 What each content file holds, and how to edit it: [CONTENT.md](CONTENT.md). `content_model.py` defines and checks every field; `python build.py check` runs the checks alone.
+
+## Forms
+
+Every form on the site (admissions enquiry, campus visit, Join a club) ends in WhatsApp: the browser writes the message, with a reference number, and opens a chat with the school's number for the parent to press Send. There is no server to run. The logic is in `assets/js/wa.js`.

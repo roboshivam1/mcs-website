@@ -64,7 +64,7 @@
 <h2 class="gym-h2">Join a club.</h2>
 <p class="gym-sub">Tell us who you are and which clubs you want. The club captains get back to you, and a faculty mentor confirms.</p>
 </div>
-<form class="gform" data-join data-email="{{ g.email }}" data-max="{{ g.max_clubs }}" novalidate>
+<form class="gform" data-join data-wa="{{ g.whatsapp or site.whatsapp.number }}" data-max="{{ g.max_clubs }}" novalidate>
 <div class="gform-2">
 <label class="gfield">Your name<input class="gfld" name="name" required autocomplete="name"></label>
 <label class="gfield">Class and section<input class="gfld" name="klass" required placeholder="IX B"></label>
@@ -75,7 +75,7 @@
 </fieldset>
 <label class="gfield">Why do you want to join?<textarea class="gfld" name="why" rows="3"></textarea></label>
 <div><button class="gcta gcta-haldi" type="submit">Send my application</button></div>
-<p class="gnote">Sending opens your email app with everything filled in, addressed to the Gymkhana team.</p>
+<p class="gnote">Sending opens WhatsApp with your application written out. Press Send in WhatsApp to reach the Gymkhana team.</p>
 </form>
 </section>
 {% endblock %}
