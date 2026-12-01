@@ -1,0 +1,11 @@
+{# The neel band at the top of inner pages: breadcrumbs, title, lede, and optional in-page links.
+   Set before including: trail, title, lede, and optionally anchors [(id, label)] and kicker. #}
+<section class="page-head jaal-neel on-dark">
+<div class="wrap">
+{{ crumbs(trail) }}
+{% if kicker is defined %}<p class="page-kicker">{{ kicker }}</p>{% endif %}
+<h1 class="t-display">{{ title }}</h1>
+{% if lede %}<p class="t-lede page-lede">{{ lede }}</p>{% endif %}
+{% if anchors is defined and anchors %}<nav class="chip-row scroll page-anchors" aria-label="On this page">{% for id, label in anchors %}<a class="chip" href="#{{ id }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+</div>
+</section>

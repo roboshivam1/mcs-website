@@ -1,0 +1,26 @@
+# Admissions page. Anything marked sample shows a "to be confirmed" note (inputs list, items 2, 14 and 15).
+lede: "Kids Zone to Class XI. Seats are limited. Four steps, and our admissions desk is with you for each one."
+classes_open: Kids Zone to Class XI
+steps:
+  - {title: Find the class, text: "Enter your child's date of birth. We work it out from their age on the session's start date."}
+  - {title: Enquire or apply, text: Takes two minutes. The admissions desk calls you back within a working day.}
+  - {title: Visit the campus, text: Pick a day and a time. A teacher shows you around.}
+  - {title: Documents and seat, text: Bring the documents below when you come to confirm the seat.}
+steps_sample: true
+documents:
+  - {name: Birth certificate}
+  - {name: Four passport-size photos of the child}
+  - {name: "Last report card, Class I onwards"}
+  - {name: "Transfer certificate, Class II onwards"}
+documents_sample: true
+visits:
+  weekdays: [Mon, Tue, Wed, Thu, Fri, Sat]
+  times: ["10:00 am", "11:30 am", "2:30 pm"]
+  days_ahead: 5
+  minutes: 30
+  sample: true
+faq:
+  - {question: "Is there an entrance test?", answer: "Answer to come from the school: what happens at each level, from Kids Zone to Class XI."}
+  - {question: "Which streams can my child take in Class XI?", answer: "Science (PCM, PCB), Commerce and Humanities."}
+  - {question: "Is school transport available in my area?", answer: "Answer to come from the school, with the areas covered."}
+  - {question: "How are fees paid?", answer: Answer to come from the school.}

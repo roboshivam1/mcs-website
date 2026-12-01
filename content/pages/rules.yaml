@@ -1,0 +1,42 @@
+# Rules and policies (Parents' corner). One section per topic, in order; the page builds its own contents list.
+# body is Markdown. facts are label/value rows; cards are coloured boxes (grey, blue, red or plain).
+lede: "What every MCS family agrees to: timings, leave, fees, conduct and meeting teachers. Five minutes to read, and it answers most questions the office gets."
+updated: 2026-12-01
+sections:
+  - id: timings
+    title: Arriving on time
+    body: Plan to reach a little early, especially on rainy and foggy mornings.
+    callout: {title: School timings, text: "Summer and winter timings, for Kids Zone and for Classes I to XII, go here once the office confirms them."}
+  - id: leave
+    title: Leave and absence
+    body: |
+      Write every leave in the school diary, signed by a parent. For leave due to illness, attach a medical certificate when your child returns.
+
+      Students need the attendance CBSE requires to sit the board examinations, so long absences should be discussed with the class teacher first.
+  - id: teachers
+    title: Meeting teachers
+    body: |
+      Teachers are glad to meet you by prior appointment. Request one through the school diary and the class teacher will reply with a time.
+
+      **Parent-teacher meetings are compulsory.** Dates are on the [notice board](/notices/) and the [school calendar](/calendar/mcs.ics).
+  - id: fees
+    title: Fees
+    body: The school does not send fee reminders. Due dates are in the prospectus, the school diary, the fee card and on this website.
+    facts:
+      - {label: Late payment, value: A late fee is charged after the due date.}
+      - {label: Refunds, value: "Fees are not refundable, except the caution money."}
+      - {label: Unpaid for two terms, value: The student's name is struck off the rolls.}
+  - id: conduct
+    title: Conduct
+    body: Students do not bring mobile phones to school, and speak in English on campus. Discipline follows a three-card system, each card more serious than the last.
+    cards:
+      - {title: Grey card, text: "First step. What it means, to be confirmed by the school.", colour: grey}
+      - {title: Blue card, text: Second step. To be confirmed., colour: blue}
+      - {title: Red card, text: Most serious. To be confirmed., colour: red}
+  - id: transport
+    title: Transport
+    body: School conveyance is available. Its fee is paid in two instalments, for five and six months.
+  - id: uniform
+    title: Uniform
+    body: Details of the summer, winter and house uniforms go here once the office sends them.
+    photo: A4

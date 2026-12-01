@@ -26,7 +26,7 @@
 
 {% macro compare(left_pid, right_pid, left_label="Then", right_label="Now") -%}
 <div class="compare" data-compare>
-{{ photo_slot(left_pid) }}{{ photo_slot(right_pid) }}
+{{ photo_slot(left_pid, tone="dark") }}{{ photo_slot(right_pid) }}
 <span class="compare-line" aria-hidden="true"></span>
 <button class="compare-handle" type="button" aria-label="Drag to compare {{ left_label }} and {{ right_label }}">‹ ›</button>
 <span class="chip chip-on compare-tag l">{{ left_label }}</span><span class="chip chip-haldi compare-tag r">{{ right_label }}</span>

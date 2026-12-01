@@ -1,0 +1,33 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head %}
+{% block title %}Board results · {{ site.name }}{% endblock %}
+{% block description %}Class X and Class XII CBSE board results at {{ site.name }}, Jaipur, by year.{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("About", "/about/"), ("Results", "/about/results/")] %}
+{% set title = "Board results" %}
+{% set lede = "Class X and Class XII, year by year. Toppers are named only with their family's agreement." %}
+{% include "partials/page_head.html.j2" %}
+<section class="wrap section">
+{% for r in content.results %}
+<article class="year" id="y{{ r.year }}">
+<h2 class="t-title">{{ r.year }}</h2>
+<div class="grid" style="--min: 320px">
+{% for k in ["X", "XII"] %}{% set b = r[k] %}{% if b %}
+<div class="res-card {{ 'res-xii' if k == 'XII' else '' }}">
+<p class="res-k">Class {{ k }}</p>
+{% for t in b.toppers %}<div class="res-top"><b>{{ t.percent }}%</b><span>Topper{% if t.stream %}, {{ t.stream }}{% endif %}{% if t.name %} · {{ t.name }}{% endif %}</span></div>{% endfor %}
+<dl class="res-facts">
+{% if b.students is not none %}<div><dt>Students</dt><dd>{{ b.students }}</dd></div>{% endif %}
+{% if b.pass_percent is not none %}<div><dt>Passed</dt><dd>{{ b.pass_percent|round|int }}%</dd></div>{% endif %}
+{% if b.above_90 is not none %}<div><dt>Above 90%</dt><dd>{{ b.above_90 }}</dd></div>{% endif %}
+</dl>
+</div>
+{% endif %}{% endfor %}
+</div>
+{% if r.sample %}<p class="t-small" style="margin-top: 10px">Sample figures for {{ r.year }}.</p>{% endif %}
+</article>
+{% else %}
+<p>Results will be added here.</p>
+{% endfor %}
+</section>
+{% endblock %}

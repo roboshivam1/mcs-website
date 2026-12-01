@@ -49,3 +49,28 @@ document.querySelectorAll("[data-finder]").forEach((form) => {
     box.hidden = false;
   });
 });
+
+// Then and now: drag the handle (or use the arrow keys on it) to wipe between the two photos.
+document.querySelectorAll("[data-compare]").forEach((box) => {
+  const handle = box.querySelector(".compare-handle");
+  let pos = 50;
+  const set = (p) => { pos = Math.max(0, Math.min(100, p)); box.style.setProperty("--pos", pos + "%"); handle.setAttribute("aria-valuenow", Math.round(pos)); };
+  const fromEvent = (e) => { const r = box.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+  handle.setAttribute("role", "slider");
+  handle.setAttribute("aria-valuemin", "0");
+  handle.setAttribute("aria-valuemax", "100");
+  set(50);
+  handle.addEventListener("pointerdown", (e) => {
+    handle.setPointerCapture(e.pointerId);
+    const move = (ev) => fromEvent(ev);
+    const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  });
+  box.addEventListener("click", (e) => { if (e.target !== handle) fromEvent(e); });
+  handle.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 10 : 4;
+    if (e.key === "ArrowLeft") { set(pos - step); e.preventDefault(); }
+    if (e.key === "ArrowRight") { set(pos + step); e.preventDefault(); }
+  });
+});

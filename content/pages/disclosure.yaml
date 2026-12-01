@@ -1,0 +1,48 @@
+# Mandatory public disclosure, in the order CBSE lists it. Documents are images (scans) saved in
+# content/disclosure/; leave file empty until the scan arrives (inputs list, item 21).
+updated: 2026-12-01
+sections:
+  - id: general
+    title: General information
+    rows:
+      - {label: Name of the school, value: Malviya Convent School}
+      - {label: Affiliation No., value: "1730506"}
+      - {label: Affiliation valid, value: 1 April 2022 to 31 March 2027}
+      - {label: Level, value: Senior Secondary}
+      - {label: Address, value: "2, Institutional Area, A-Block, Sudha Sagar Colony, Malviya Nagar, Jaipur 302017"}
+      - {label: Principal, value: Mrs. Svetika Kapoor}
+      - {label: Email, value: malviya.mcs2019@gmail.com}
+      - {label: Phone, value: 0141-2522447}
+      - {label: Society, value: "Sanjeeta Shiksha Samiti, registered 1968"}
+  - id: documents
+    title: Documents and information
+    documents:
+      - {title: Affiliation and upgradation letter}
+      - {title: Societies registration certificate}
+      - {title: No objection certificate from the State Government}
+      - {title: Recognition certificate under the RTE Act}
+      - {title: Building safety certificate}
+      - {title: Fire safety certificate}
+      - {title: Self-certification submitted for affiliation}
+      - {title: "Water, health and sanitation certificates"}
+      - {title: Fee structure}
+      - {title: Annual academic calendar}
+      - {title: School Management Committee}
+      - {title: Parent Teacher Association}
+  - id: staff
+    title: Staff (teaching)
+    rows:
+      - {label: Principal, value: Mrs. Svetika Kapoor}
+      - {label: Total teachers, value: To be confirmed}
+      - {label: Teacher-student ratio, value: To be confirmed}
+      - {label: Special educator, value: To be confirmed}
+      - {label: Counsellor and wellness teacher, value: To be confirmed}
+  - id: infrastructure
+    title: School infrastructure
+    rows:
+      - {label: Campus area, value: To be confirmed}
+      - {label: Classrooms, value: To be confirmed}
+      - {label: Laboratories, value: To be confirmed}
+      - {label: Internet facility, value: To be confirmed}
+      - {label: Girls' toilets, value: To be confirmed}
+      - {label: Boys' toilets, value: To be confirmed}

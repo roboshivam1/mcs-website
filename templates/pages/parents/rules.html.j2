@@ -1,0 +1,33 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, callout, button, segmented %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "components/content.html.j2" import facts %}
+{% set r = content.rules %}
+{% block title %}Rules and policies · {{ site.name }}{% endblock %}
+{% block description %}{{ r.lede }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("Parents' corner", "/parents/"), ("Rules and policies", "/parents/rules/")] %}
+{% set title = "Rules and policies" %}
+{% set lede = r.lede %}
+{% include "partials/page_head.html.j2" %}
+<div class="wrap section split rules" style="--basis: 260px; align-items: flex-start">
+<aside class="rules-toc">
+<div class="chip-row"><span class="chip chip-tag">Updated {{ r.updated|datefmt }}</span><span class="chip chip-tag">Applies to all classes</span></div>
+<button class="cta cta-line" type="button" data-print>Print this page</button>
+<nav aria-label="On this page"><b>On this page</b><ol>{% for s in r.sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ol></nav>
+</aside>
+<div class="rules-body" style="flex-grow: 3">
+{% for s in r.sections %}
+<section class="rule" id="{{ s.id }}">
+<h2 class="t-heading">{{ s.title }}</h2>
+{% if s.body_html %}<div class="prose">{{ s.body_html|safe }}</div>{% endif %}
+{% if s.callout %}{{ callout(s.callout.title, s.callout.text) }}{% endif %}
+{% if s.facts %}{{ facts(s.facts|pairs("label", "value")) }}{% endif %}
+{% if s.cards %}<div class="grid rule-cards" style="--min: 180px">{% for c in s.cards %}<div class="rcard rcard-{{ c.colour }}"><b>{{ c.title }}</b><p>{{ c.text }}</p></div>{% endfor %}</div>{% endif %}
+{% if s.photo %}{{ photo_slot(s.photo, round=true) }}{% endif %}
+</section>
+{% endfor %}
+<div class="callout callout-neel rule-ask"><div><b>Still have a question?</b><div>Ask the office on WhatsApp.</div></div>{{ button("Ask on WhatsApp", style="haldi", wa_text="Hello, I have a question about the school rules: ") }}</div>
+</div>
+</div>
+{% endblock %}

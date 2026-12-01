@@ -27,6 +27,10 @@ Replace a sample with the real thing and delete the `sample: true` line.
 | Home's number tiles | `numbers.yaml` | |
 | Wall of Prayaas | `wall.yaml` | Newest week first, first names and class only |
 | A fixed photo on a page | `photos/<ID>.jpg` | IDs are in `photos.yaml` and the inputs list |
+| About: story, milestones, the Prayaas idea | `pages/about.yaml` | Milestones with `tbc: true` show dashed |
+| Rules and policies | `pages/rules.yaml` | One section per topic; the contents list builds itself |
+| Admissions: steps, documents, visit slots, FAQ | `pages/admissions.yaml` | Class cut-offs are in `school.yaml` → `admissions` |
+| Mandatory disclosure | `pages/disclosure.yaml`, scans in `disclosure/` | Scans as images, not PDFs |
 
 ## Who a notice is for
 

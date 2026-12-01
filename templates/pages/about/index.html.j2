@@ -1,0 +1,54 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs, section_head %}
+{% from "components/media.html.j2" import photo_slot, leader, compare %}
+{% from "components/cards.html.j2" import link_card %}
+{% from "components/content.html.j2" import facts, timeline, houses %}
+{% set a = content.about %}
+{% block title %}About · {{ site.name }}{% endblock %}
+{% block description %}{{ a.lede }}{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("About", "/about/")] %}
+{% set title = "About " ~ site.short_name %}
+{% set lede = a.lede %}
+{% set anchors = [("story", "Our story"), ("prayaas", "The Prayaas idea"), ("leadership", "Leadership"), ("glance", "At a glance"), ("more", "Disclosure and staff")] %}
+{% include "partials/page_head.html.j2" %}
+
+<div class="wrap about-photo">{{ photo_slot("A1", round=true, eager=true) }}</div>
+
+<section class="wrap section" id="story">
+{{ section_head("Our story", lede=a.story_lede) }}
+{{ timeline(a.milestones) }}
+<div style="margin-top: clamp(32px, 4vw, 56px)">{{ compare("A2", "A3", "2008", today.year|string) }}</div>
+</section>
+
+<section class="jaal-chuna" id="prayaas">
+<div class="wrap section prayaas">
+<img class="prayaas-mark" src="/assets/img/prayaas.svg" alt="Prayaas" width="320" height="120">
+<p class="t-quote">{{ a.prayaas }}</p>
+<div class="grid prayaas-cards" style="--min: 220px">{% for c in a.prayaas_cards %}<div class="pcard pcard-{{ loop.index }}"><b>{{ c.title }}</b><p>{{ c.text }}</p></div>{% endfor %}</div>
+</div>
+</section>
+
+<section class="wrap section" id="leadership">
+{{ section_head("Leadership", "Read their messages", "/about/leadership/") }}
+<div class="leaders">{% for person in content.people.leaders %}{{ leader(person) }}{% endfor %}</div>
+</section>
+
+<section class="bg-sand" id="glance">
+<div class="wrap section split" style="--basis: 420px; align-items: flex-start">
+<div style="flex-grow: 1.4">
+{{ section_head("At a glance") }}
+{{ facts([("Board", school.board ~ " · " ~ school.level), ("Affiliation No.", school.affiliation_no ~ ", valid " ~ school.affiliation_valid), ("Classes", school.classes), ("Streams in XI and XII", school.streams), ("Medium", school.medium), ("Society", school.society ~ ", since " ~ school.society_since), ("Houses", school.houses|join(", "))]) }}
+</div>
+<div>{{ section_head("Our houses", level=3) }}{{ houses() }}</div>
+</div>
+</section>
+
+<section class="wrap section" id="more">
+<div class="grid" style="--min: 280px">
+{{ link_card("/about/disclosure/", "Mandatory disclosure", "The information CBSE asks every school to publish, with copies of our certificates.", "Open", "neel") }}
+{{ link_card("/about/staff/", "Our staff", "Teachers, the special educator, the career counsellor and the wellness team.", "Meet them") }}
+{{ link_card("/careers/", "Teach at " ~ site.short_name, "Open positions and how to apply.", "See openings", "haldi") }}
+</div>
+</section>
+{% endblock %}

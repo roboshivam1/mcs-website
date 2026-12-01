@@ -1,0 +1,15 @@
+# About MCS. Milestones with tbc: true show dashed until the school confirms them (inputs list, item 22).
+lede: "A Jaipur school since 2008, run by Sanjeeta Shiksha Samiti since 1968, built on one idea: every effort deserves to be seen."
+story_lede: Six decades of the Samiti, eighteen years of the school. Milestones still to be added are shown dashed.
+milestones:
+  - {year: "1968", text: Sanjeeta Shiksha Samiti is registered.}
+  - {year: "2008", text: Malviya Convent School opens on 1 April in Malviya Nagar.}
+  - {year: "Year", text: First Class X board batch. Year to confirm., tbc: true}
+  - {year: "2022", text: "CBSE Senior Secondary affiliation, valid to March 2027."}
+  - {year: "2024", text: Education World award for Technology in Education.}
+  - {year: "2025", text: "ET Inspiring Leaders Award, and the Naari Shakti Award for our Principal."}
+prayaas: "Our magazine and our annual function share one name: Prayaas. Effort. It is what we look for in every child, and the reason results follow."
+prayaas_cards:
+  - {title: Noticed, text: "The rehearsal and the tenth try count, not only the final mark."}
+  - {title: Stretched, text: "Olympiads, MUN, sport and the stage, for every child who wants them."}
+  - {title: Shown, text: "On the Wall of Prayaas, at assembly, and in the magazine."}

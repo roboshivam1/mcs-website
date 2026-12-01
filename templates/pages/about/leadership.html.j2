@@ -1,0 +1,24 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import crumbs %}
+{% from "components/media.html.j2" import photo_slot %}
+{% block title %}Leadership · {{ site.name }}{% endblock %}
+{% block description %}Messages from the Chairman, Director and Principal of {{ site.name }}, Jaipur.{% endblock %}
+{% block main %}
+{% set trail = [("Home", "/"), ("About", "/about/"), ("Leadership", "/about/leadership/")] %}
+{% set title = "Leadership" %}
+{% set lede = "The people who lead " ~ site.name ~ ", in their own words." %}
+{% include "partials/page_head.html.j2" %}
+{% for p in content.people.leaders %}
+<section class="{{ 'bg-sand' if loop.index is even else '' }}"{% if p.message %} id="{{ p.message }}"{% endif %}>
+<div class="wrap section from">
+<div class="from-photo">{{ photo_slot(p.photo) }}</div>
+<div class="from-text">
+<p class="from-k">{{ p.role }}</p>
+<h2 class="t-title">{{ p.name }}</h2>
+{% if p.note %}<p class="chip chip-haldi chip-tag">{{ p.note }}</p>{% endif %}
+{% if p.message_html %}<div class="prose">{{ p.message_html|safe }}</div>{% endif %}
+</div>
+</div>
+</section>
+{% endfor %}
+{% endblock %}

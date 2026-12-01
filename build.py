@@ -129,7 +129,11 @@ def make_env(site: dict, school: dict, photos: Photos, content: Content, product
     env.globals.update(site=site, school=school, photo=photos, wa=wa, asset=fingerprint,
                        production=production, year=time.strftime("%Y"), month_grid=month_grid,
                        month_name=lambda m: calendar.month_name[m], today=site_today(), content=content)
-    env.filters.update(datefmt=datefmt, as_date=as_date, classes_label=describe_classes)
+    def pairs(items, a: str, b: str) -> list[tuple]:
+        """[(item.a, item.b)] for the macros that take label/value pairs."""
+        return [(getattr(i, a), getattr(i, b)) for i in items]
+
+    env.filters.update(datefmt=datefmt, as_date=as_date, classes_label=describe_classes, pairs=pairs)
     env.tests["devanagari"] = lambda s: any("\u0900" <= c <= "\u097f" for c in str(s))
     return env
 

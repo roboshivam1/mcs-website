@@ -369,6 +369,106 @@ class WallWeek(Model):
     sample: bool = False
 
 
+# ----------------------------------------------------------------------------- pages with their own content files
+
+class Milestone(Model):
+    year: str
+    text: str
+    tbc: bool = False                  # shown dashed: still to be confirmed by the school
+
+
+class Card(Model):
+    title: Short
+    text: str
+
+
+class AboutPage(Model):
+    lede: str
+    story_lede: str
+    milestones: list[Milestone]
+    prayaas: str
+    prayaas_cards: list[Card] = Field(max_length=4)
+
+
+class Fact(Model):
+    label: Short
+    value: str
+
+
+class RuleCard(Model):
+    title: Short
+    text: str
+    colour: Literal["grey", "blue", "red", "plain"] = "plain"
+
+
+class RuleSection(Model):
+    id: Slug
+    title: Short
+    body: str = ""                     # Markdown
+    callout: Card | None = None
+    facts: list[Fact] = []
+    cards: list[RuleCard] = []
+    photo: str | None = None           # a photo ID
+    body_html: str = ""
+
+
+class RulesPage(Model):
+    lede: str
+    updated: dt.date
+    sections: list[RuleSection] = Field(min_length=1)
+
+
+class AdmissionStep(Model):
+    title: Short
+    text: str
+
+
+class Document(Model):
+    name: Short
+    note: str | None = None
+
+
+class Question(Model):
+    q: Short = Field(alias="question")
+    a: str = Field(alias="answer")
+
+
+class Visits(Model):
+    weekdays: list[Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]]
+    times: list[str] = Field(min_length=1)
+    days_ahead: int = Field(default=5, ge=1, le=14)
+    minutes: int = 30
+    sample: bool = False
+
+
+class AdmissionsPage(Model):
+    lede: str
+    classes_open: str
+    steps: list[AdmissionStep] = Field(min_length=2, max_length=6)
+    steps_sample: bool = False
+    documents: list[Document]
+    documents_sample: bool = False
+    visits: Visits
+    faq: list[Question] = []
+
+
+class DisclosureDoc(Model):
+    title: Short
+    file: str | None = None            # an image in content/disclosure/, or empty until it arrives
+
+
+class DisclosureSection(Model):
+    id: Slug
+    title: Short
+    rows: list[Fact] = []
+    documents: list[DisclosureDoc] = []
+
+
+class DisclosurePage(Model):
+    updated: dt.date
+    sections: list[DisclosureSection]
+
+
 # ----------------------------------------------------------------------------- loading
 
 @dataclass
@@ -382,6 +482,10 @@ class Content:
     results: list[YearResult] = field(default_factory=list)
     numbers: Numbers | None = None
     wall: list[WallWeek] = field(default_factory=list)
+    about: AboutPage | None = None
+    rules: RulesPage | None = None
+    admissions: AdmissionsPage | None = None
+    disclosure: DisclosurePage | None = None
     hidden_samples: int = 0
 
     # ---- views the templates use
@@ -449,6 +553,18 @@ class Content:
             "notice": {"title": latest[0].title, "href": latest[0].url} if latest else None,
             "next": {"label": nxt[0].title, "date": nxt[0].date} if nxt else None,
         }
+
+    def visit_days(self, day: dt.date) -> list[dt.date]:
+        """The next open days for campus visits, from tomorrow, skipping holidays and breaks."""
+        v = self.admissions.visits if self.admissions else None
+        if not v:
+            return []
+        out, d = [], day
+        while len(out) < v.days_ahead and (d - day).days < 60:
+            d += dt.timedelta(days=1)
+            if d.strftime("%a") in v.weekdays and not self.closed_on(d):
+                out.append(d)
+        return out
 
     def council_clubs(self) -> list[tuple[Council, list[Club]]]:
         return [(c, [k for k in self.clubs if k.council == c.slug]) for c in self.councils]
@@ -673,6 +789,20 @@ class Loader:
             self.hidden += before - len(n.feature) - len(n.tiles)
         return n
 
+    def page(self, name: str, model):
+        """content/pages/<name>.yaml, checked against its model."""
+        f = self.root / "pages" / f"{name}.yaml"
+        if not f.exists():
+            self.problem(f, "this page's content file is missing")
+            return None
+        before = len(self.problems.get(str(f.relative_to(self.root.parent)), []))
+        data = self.yaml_file(f"pages/{name}.yaml", None)
+        if data is None:
+            if len(self.problems.get(str(f.relative_to(self.root.parent)), [])) == before:
+                self.problem(f, "the file is empty")
+            return None
+        return self.build(model, data, f)
+
     def wall(self) -> list[WallWeek]:
         f = self.root / "wall.yaml"
         data = self.yaml_file("wall.yaml", {"weeks": []}) or {}
@@ -695,12 +825,25 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     c.results = ld.results()
     c.numbers = ld.numbers()
     c.wall = ld.wall()
+    c.about = ld.page("about", AboutPage)
+    c.rules = ld.page("rules", RulesPage)
+    c.admissions = ld.page("admissions", AdmissionsPage)
+    c.disclosure = ld.page("disclosure", DisclosurePage)
+    if c.rules:
+        for sec in c.rules.sections:
+            sec.body_html = markdown(sec.body)
+    if c.disclosure:
+        for sec in c.disclosure.sections:
+            for d in sec.documents:
+                if d.file and not (root / "disclosure" / d.file).exists():
+                    ld.problem("content/pages/disclosure.yaml", f"{d.title}: there's no file disclosure/{d.file}")
 
     # photo IDs used by content must exist in photos.yaml
     refs = [("people.yaml", l.name, l.photo) for l in (c.people.leaders if c.people else [])]
     refs += [(f"clubs/{k.slug}.md", k.name, k.photo) for k in c.clubs]
     refs += [("wall.yaml", e.name, e.photo) for w in c.wall for e in w.entries]
     refs += [(f"albums/{a.slug}/album.yaml", a.title, a.photo) for a in c.albums]
+    refs += [("pages/rules.yaml", sec.title, sec.photo) for sec in (c.rules.sections if c.rules else [])]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")

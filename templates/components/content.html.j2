@@ -7,7 +7,7 @@
 
 {# items: list of {year, text, tbc?} #}
 {% macro timeline(items) -%}
-<ol class="tl">{% for i in items %}<li{% if i.get('tbc') %} class="tbc"{% endif %}><b>{{ i.year }}</b><span>{{ i.text }}</span></li>{% endfor %}</ol>
+<ol class="tl">{% for i in items %}<li{% if i.tbc is defined and i.tbc %} class="tbc"{% endif %}><b>{{ i.year }}</b><span>{{ i.text }}</span></li>{% endfor %}</ol>
 {%- endmacro %}
 
 {# items: list of labels; current: index of the current step #}
