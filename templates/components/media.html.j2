@@ -1,0 +1,32 @@
+{# Photo slots and the people who appear in them. #}
+
+{# A photo slot: the real photo when content/photos/<id>.* exists, a captioned placeholder until then.
+   tone: "", "dark", "warm" or "night" (placeholder colour on different grounds). #}
+{% macro photo_slot(pid, cls="", tone="", eager=false, round=false) -%}
+{% set p = photo(pid) %}
+<figure class="slot slot-{{ p.frame }}{% if round %} slot-round{% endif %} {{ cls }}" style="--ratio: {{ p.ratio }}" data-photo="{{ p.id }}">
+{% if p.src %}<img src="{{ p.src }}" alt="{{ p.caption }}"{% if not eager %} loading="lazy"{% endif %} decoding="async">
+{% else %}<div class="ph{% if tone %} ph-{{ tone }}{% endif %}" role="img" aria-label="Photo coming: {{ p.caption }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>{{ p.caption }}</span><small>{{ p.id }}</small></div>{% endif %}
+{% if p.frame == "jharokha" %}<img class="slot-frame" src="/assets/img/jk-arch-chuna.svg" alt="" aria-hidden="true">{% endif %}
+</figure>
+{%- endmacro %}
+
+{% macro leader(person, pid, href=none) -%}
+{% if href %}<a class="leader" href="{{ href }}">{% else %}<div class="leader">{% endif %}
+{{ photo_slot(pid) }}
+<b>{{ person.name }}</b><span>{{ person.role }}</span>
+{% if href %}<em>Read {{ 'her' if person.name.startswith('Mrs') or person.name.startswith('Ms') else 'his' }} message →</em></a>{% else %}</div>{% endif %}
+{%- endmacro %}
+
+{% macro wall_card(pid, name, cls_name, story) -%}
+<article class="wall-card">{{ photo_slot(pid) }}<div><b>{{ name }}, {{ cls_name }}</b><p>{{ story }}</p></div></article>
+{%- endmacro %}
+
+{% macro compare(left_pid, right_pid, left_label="Then", right_label="Now") -%}
+<div class="compare" data-compare>
+{{ photo_slot(left_pid) }}{{ photo_slot(right_pid) }}
+<span class="compare-line" aria-hidden="true"></span>
+<button class="compare-handle" type="button" aria-label="Drag to compare {{ left_label }} and {{ right_label }}">‹ ›</button>
+<span class="chip chip-on compare-tag l">{{ left_label }}</span><span class="chip chip-haldi compare-tag r">{{ right_label }}</span>
+</div>
+{%- endmacro %}

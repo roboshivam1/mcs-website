@@ -7,6 +7,7 @@
 <nav class="nav" id="nav" aria-label="Main">
 {% for item in site.nav %}<a href="{{ item.href }}"{% if item.get('highlight') %} class="hl"{% endif %}{% if path == item.href.rstrip('/') %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
 </nav>
+{% if site.get('hindi') %}<a class="chip" href="/hi{{ path }}/" lang="hi">हिंदी</a>{% endif %}
 <a class="cta cta-geru apply" href="/admissions/">Admissions {{ site.session }}</a>
 <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span></button>
 </div>

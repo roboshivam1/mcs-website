@@ -1,0 +1,32 @@
+{# Cards that lead somewhere, and numbers. #}
+{% from "components/media.html.j2" import photo_slot %}
+
+{# tone: "" (haldi), "neel" or "kajal" #}
+{% macro door(href, pid, kicker, title, text, go, tone="") -%}
+<a class="door{% if tone %} door-{{ tone }}{% endif %}" href="{{ href }}">
+{{ photo_slot(pid, tone={'': 'warm', 'neel': 'dark', 'kajal': 'night'}[tone]) }}
+<div class="door-body"><span class="door-kicker">{{ kicker }}</span><span class="door-title">{{ title }}</span><p>{{ text }}</p><span class="door-go">{{ go }} →</span></div>
+</a>
+{%- endmacro %}
+
+{# tone: "" (white), "neel" or "haldi" #}
+{% macro link_card(href, title, text, go, tone="") -%}
+<a class="lcard{% if tone %} lcard-{{ tone }}{% endif %}" href="{{ href }}"><b>{{ title }}</b><span>{{ text }}</span><em>{{ go }} →</em></a>
+{%- endmacro %}
+
+{# sample=true adds the asterisk that marks a number the school hasn't confirmed yet #}
+{% macro stat(value, label, sample=false, cls="") -%}
+<div class="stat{% if sample %} stat-sample{% endif %} {{ cls }}"><b>{{ value }}</b><span>{{ label }}</span></div>
+{%- endmacro %}
+
+{% macro stat_feature(items, cls="span-2") -%}
+<div class="stat stat-feature {{ cls }}">{% for value, label in items %}<div><b>{{ value }}</b>{{ label }}</div>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro stat_fun(value, label, animal="squirrel", alt=false, sample=true) -%}
+<div class="stat stat-fun span-2{% if alt %} alt{% endif %}{% if sample %} stat-sample{% endif %}">
+{% if animal == "squirrel" %}<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M62,20 C84,18 92,44 78,58 C88,60 90,74 78,78 L70,78 C66,70 70,60 60,52" fill="#C25A3A"/><ellipse cx="44" cy="60" rx="20" ry="18" fill="#A9432A"/><circle cx="34" cy="38" r="12" fill="#A9432A"/><path d="M28,28 l-2,-9 7,6z" fill="#A9432A"/><circle cx="30" cy="36" r="2.4" fill="#1B2852"/><path d="M40,76 l-6,4 M50,76 l2,6" stroke="#A9432A" stroke-width="4" stroke-linecap="round"/><path d="M38,54 C44,50 50,52 52,58" stroke="#F6E3DA" stroke-width="2" fill="none"/></svg>
+{% else %}<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M46,30 C30,40 26,66 40,80 L70,80 C76,64 66,44 46,30Z" fill="#2F55A4"/><path d="M70,80 C86,72 92,52 84,36 C80,52 74,64 70,80Z" fill="#2F7A4B"/><circle cx="84" cy="40" r="3" fill="#E2A62C"/><circle cx="80" cy="58" r="3" fill="#E2A62C"/><path d="M46,30 C46,18 54,12 60,16 C56,20 52,24 50,32Z" fill="#2F55A4"/><circle cx="56" cy="17" r="1.8" fill="#fff"/><path d="M58,10 l2,-6 M54,10 l-1,-6 M62,12 l4,-5" stroke="#1B2852" stroke-width="1.6" stroke-linecap="round"/><path d="M44,80 l-2,10 M54,80 l2,10" stroke="#8A5A08" stroke-width="3" stroke-linecap="round"/></svg>{% endif %}
+<div><b>{{ value }}</b><div>{{ label }}</div></div>
+</div>
+{%- endmacro %}

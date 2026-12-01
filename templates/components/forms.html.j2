@@ -1,0 +1,43 @@
+{# Form fields. Every field gets a stable id, a real <label>, and an inline error when invalid. #}
+
+{% macro field(id, label, value="", type="text", placeholder="", hint=none, error=none, prefix=none, required=false, autocomplete=none) -%}
+<div class="field{% if error %} is-invalid{% endif %}">
+<label for="{{ id }}">{{ label }}{% if hint %} <span class="field-hint">{{ hint }}</span>{% endif %}</label>
+{% set input %}<input class="input" id="{{ id }}" name="{{ id }}" type="{{ type }}" value="{{ value }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if required %} required{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if error %} aria-invalid="true" aria-describedby="{{ id }}-err"{% endif %}>{% endset %}
+{% if prefix %}<div class="prefix"><span>{{ prefix }}</span>{{ input }}</div>{% else %}{{ input }}{% endif %}
+{% if error %}<span class="field-error" id="{{ id }}-err">{{ error }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro select(id, label, options, selected=none) -%}
+<div class="field"><label for="{{ id }}">{{ label }}</label>
+<select class="select" id="{{ id }}" name="{{ id }}">{% for o in options %}<option{% if o == selected %} selected{% endif %}>{{ o }}</option>{% endfor %}</select></div>
+{%- endmacro %}
+
+{% macro textarea(id, label, value="", hint=none) -%}
+<div class="field"><label for="{{ id }}">{{ label }}{% if hint %} <span class="field-hint">{{ hint }}</span>{% endif %}</label><textarea class="textarea" id="{{ id }}" name="{{ id }}">{{ value }}</textarea></div>
+{%- endmacro %}
+
+{% macro checkbox(id, label, checked=false) -%}
+<label class="check" for="{{ id }}"><input type="checkbox" id="{{ id }}" name="{{ id }}"{% if checked %} checked{% endif %}>{{ label }}</label>
+{%- endmacro %}
+
+{# options: list of labels, as radio pills #}
+{% macro choices(name, label, options, selected=none) -%}
+<fieldset class="field" style="border: 0; padding: 0; margin: 0"><legend style="padding: 0; margin-bottom: 6px">{{ label }}</legend>
+<div class="choices">{% for o in options %}<label><input type="radio" name="{{ name }}" value="{{ o }}"{% if o == selected %} checked{% endif %}><span>{{ o }}</span></label>{% endfor %}</div>
+</fieldset>
+{%- endmacro %}
+
+{# days: list of dates (ISO); disabled: list of dates already full #}
+{% macro visit_days(name, days, selected=none, disabled=[]) -%}
+<div class="days" role="radiogroup" aria-label="Day of the visit">{% for d in days %}{% set dd = d|as_date %}<label class="day"><input type="radio" name="{{ name }}" value="{{ d }}"{% if d == selected %} checked{% endif %}{% if d in disabled %} disabled{% endif %}><span><small>{{ dd|datefmt('%a') }}</small><b>{{ dd.day }}</b><small>{{ dd|datefmt('%b') }}</small></span></label>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro finder_result(age, klass, note=none) -%}
+<div class="result" aria-live="polite"><small>Age on 1 April: {{ age }}</small><b>{{ klass }}</b>{% if note %}<span>{{ note }}</span>{% endif %}</div>
+{%- endmacro %}
+
+{% macro success(title, text) -%}
+<div class="success" role="status"><div class="success-h">{{ title }}</div><p>{{ text }}</p></div>
+{%- endmacro %}

@@ -1,0 +1,38 @@
+{# Facts, timelines, steps, FAQs, Ask the office, houses. #}
+
+{# rows: list of (label, value) #}
+{% macro facts(rows) -%}
+<dl class="facts">{% for k, v in rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+{%- endmacro %}
+
+{# items: list of {year, text, tbc?} #}
+{% macro timeline(items) -%}
+<ol class="tl">{% for i in items %}<li{% if i.get('tbc') %} class="tbc"{% endif %}><b>{{ i.year }}</b><span>{{ i.text }}</span></li>{% endfor %}</ol>
+{%- endmacro %}
+
+{# items: list of labels; current: index of the current step #}
+{% macro stepper(items, current=0) -%}
+<ol class="stepper">{% for label in items %}<li{% if loop.index0 == current %} aria-current="step"{% endif %}><small>Step {{ loop.index }}</small><b>{{ label }}</b></li>{% endfor %}</ol>
+{%- endmacro %}
+
+{# items: list of (question, answer); the first starts open #}
+{% macro faq(items) -%}
+<div class="faq">{% for q, a in items %}<details{% if loop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro ask_office(dark=true, title="Ask the office") -%}
+<section class="ask{% if dark %} ask-dark{% endif %}" aria-label="{{ title }}">
+<h2>{{ title }}</h2>
+<p>A quick question? Tap one and WhatsApp opens with it already typed. The office replies {{ site.whatsapp.hours }}.</p>
+<div class="chip-row">{% for q in site.whatsapp.quick_questions %}<a class="chip chip-wa" href="{{ wa(q.text) }}">{{ q.label }}</a>{% endfor %}</div>
+<form class="ask-own" action="https://wa.me/{{ site.whatsapp.number }}" method="get" target="_blank">
+<label for="ask-{{ title|lower|replace(' ', '-') }}" class="sr">Your question</label>
+<input id="ask-{{ title|lower|replace(' ', '-') }}" name="text" type="text" placeholder="Or type your own question" autocomplete="off">
+<button class="cta cta-haldi" type="submit">Send on WhatsApp</button>
+</form>
+</section>
+{%- endmacro %}
+
+{% macro houses() -%}
+<div class="houses">{% for h in school.houses %}<div class="house house-{{ h|lower }}"><b>{{ h }}</b><span>{{ {'Shravan': 'Red', 'Prahlad': 'Yellow', 'Eklavya': 'Blue', 'Bharat': 'Green'}[h] }} house</span></div>{% endfor %}</div>
+{%- endmacro %}

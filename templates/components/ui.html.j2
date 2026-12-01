@@ -1,0 +1,40 @@
+{# Buttons, chips, switches, section heads, breadcrumbs. #}
+
+{% macro button(label, href="#", style="", size="", block=false, wa_text=none, attrs="") -%}
+<a class="cta{% if style %} cta-{{ style }}{% endif %}{% if size %} cta-{{ size }}{% endif %}{% if block %} cta-block{% endif %}" href="{{ wa(wa_text) if wa_text else href }}"{{ attrs|safe }}>{% if wa_text %}<span class="wa-icon" aria-hidden="true"></span>{% endif %}{{ label }}</a>
+{%- endmacro %}
+
+{% macro chip(label, href=none, on=false, kind="", wa_text=none) -%}
+{% set cls = "chip" ~ (" chip-on" if on else "") ~ (" chip-" ~ kind if kind else "") ~ (" chip-wa" if wa_text else "") %}
+{% if wa_text %}<a class="{{ cls }}" href="{{ wa(wa_text) }}">{{ label }}</a>
+{% elif href %}<a class="{{ cls }}" href="{{ href }}"{% if on %} aria-current="true"{% endif %}>{{ label }}</a>
+{% else %}<span class="{{ cls }}">{{ label }}</span>{% endif %}
+{%- endmacro %}
+
+{# options: list of labels; current: the selected one #}
+{% macro segmented(options, current, label, light=false) -%}
+<div class="seg{% if light %} seg-light{% endif %}" role="group" aria-label="{{ label }}">
+{% for o in options %}<button type="button" aria-pressed="{{ 'true' if o == current else 'false' }}"{% if o is devanagari %} lang="hi"{% endif %}>{{ o }}</button>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro section_head(title, link_label=none, href="#", lede=none, level=2) -%}
+<div class="sec-head">
+<h{{ level }} class="t-title">{{ title }}</h{{ level }}>
+{% if link_label %}<a href="{{ href }}">{{ link_label }} →</a>{% endif %}
+{% if lede %}<p>{{ lede }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{# trail: list of (label, href); the last item is the current page #}
+{% macro crumbs(trail) -%}
+<nav class="crumbs" aria-label="Breadcrumb">{% for label, href in trail %}{% if not loop.last %}<a href="{{ href }}">{{ label }}</a> / {% else %}<span aria-current="page">{{ label }}</span>{% endif %}{% endfor %}</nav>
+{%- endmacro %}
+
+{% macro callout(title, text, dark=false, icon="clock") -%}
+<div class="callout{% if dark %} callout-neel{% endif %}">
+{% if icon == "clock" %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+{% else %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>{% endif %}
+<div><b>{{ title }}</b><div>{{ text }}</div></div>
+</div>
+{%- endmacro %}

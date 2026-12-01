@@ -1,0 +1,257 @@
+{% extends "base.html.j2" %}
+{% from "components/ui.html.j2" import button, chip, segmented, section_head, crumbs, callout %}
+{% from "components/media.html.j2" import photo_slot, leader, wall_card, compare %}
+{% from "components/cards.html.j2" import door, link_card, stat, stat_feature, stat_fun %}
+{% from "components/notices.html.j2" import notice_row, notice_pinned, today_strip, month_calendar, event_list %}
+{% from "components/content.html.j2" import facts, timeline, stepper, faq, ask_office, houses %}
+{% from "components/forms.html.j2" import field, select, textarea, checkbox, choices, visit_days, finder_result, success %}
+{% block title %}Styleguide · {{ site.name }}{% endblock %}
+{% block head %}
+<meta name="robots" content="noindex, nofollow">
+<style>
+.sg-nav { position: sticky; top: 76px; z-index: 20; background: var(--chuna); border-bottom: 1px solid var(--stone-300); }
+.sg-nav .chip-row { padding-block: 10px; flex-wrap: nowrap; padding-inline: max(4vw, 16px); overflow-x: auto; scrollbar-width: none; }
+.sg-block { padding-block: 56px; border-bottom: 1px solid var(--stone-300); }
+.sg-label { font: 600 13px/1.3 ui-monospace, Menlo, monospace; color: var(--stone-600); margin: 28px 0 10px; }
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sg-sw { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--stone-300); background: #fff; font-size: 14px; }
+.sg-sw i { display: block; height: 72px; }
+.sg-sw div { padding: 10px 12px; display: grid; }
+.sg-sw code { font-size: 12px; color: var(--stone-600); }
+.sg-dark { border-radius: 24px; padding: 28px; }
+@media (max-width: 960px) { .sg-nav { top: 64px; } }
+</style>
+{% endblock %}
+{% block main %}
+<section class="jaal-neel">
+<div class="wrap section on-dark">
+{{ crumbs([("Home", "/"), ("Styleguide", "/styleguide/")]) }}
+<h1 class="t-display">Styleguide</h1>
+<p class="t-lede" style="margin-top: 16px; color: var(--neel-100)">Every building block of the new site, in one place. Pages in step 4 are put together only from these, so what you approve here is what every page will look like. Each piece is labelled with the template macro that makes it.</p>
+</div>
+</section>
+
+<nav class="sg-nav" aria-label="Styleguide sections"><div class="wrap chip-row">
+{% for id, label in [("colour","Colour"),("type","Type"),("grounds","Grounds"),("buttons","Buttons"),("heads","Heads"),("photos","Photos"),("people","People"),("cards","Cards"),("numbers","Numbers"),("notices","Notices"),("info","Info"),("forms","Forms"),("faq","FAQ"),("ask","Ask"),("more","More")] %}<a class="chip" href="#{{ id }}">{{ label }}</a>{% endfor %}
+</div></nav>
+
+<div class="wrap">
+
+<section class="sg-block" id="colour">
+{{ section_head("Colour", lede="From the brand pack's tokens. Neel leads, haldi lights, geru warms, chuna is the page. House colours appear only for houses.") }}
+<div class="sg-swatches">
+{% for name, hex, use in [
+ ("neel-900", "#1B2852", "Primary ground, headings"), ("neel-700", "#2B3C78", "Cards on neel, links"), ("neel-500", "#4A5EA6", "Borders on neel"), ("neel-100", "#E4E8F4", "Text on neel, soft fills"),
+ ("geru-600", "#A9432A", "Accent text, Apply button"), ("geru-500", "#C25A3A", "Illustration, hover"), ("geru-100", "#F6E3DA", "Soft warm fill"),
+ ("haldi-500", "#E2A62C", "Primary button, highlights"), ("haldi-300", "#F0C76A", "Accent on neel"), ("haldi-100", "#FBF0D6", "Callouts"),
+ ("chuna", "#F6F1E7", "Page"), ("kajal", "#1E1A16", "Body text, Gymkhana"), ("stone-600", "#6A6359", "Secondary text"), ("stone-300", "#D8D0C2", "Rules, borders"), ("stone-100", "#EDE7DB", "Sand sections"), ("neem-600", "#3E6A47", "Success")] %}
+<div class="sg-sw"><i style="background: {{ hex }}"></i><div><b>{{ name }}</b><code>{{ hex }}</code><span class="t-small">{{ use }}</span></div></div>
+{% endfor %}
+</div>
+<p class="sg-label">houses()</p>
+{{ houses() }}
+</section>
+
+<section class="sg-block" id="type">
+{{ section_head("Type", lede="Anek Devanagari for everything, on its width axis: 75 for display, 78 to 85 for titles, 100 for text. Source Serif italic for quotes. Self-hosted, Latin and Devanagari loaded only when a page needs them.") }}
+<p class="sg-label">.t-display</p><p class="t-display" style="color: var(--neel-900)">Where every <span class="wide" style="color: var(--geru-600)">effort</span> is seen.</p>
+<p class="sg-label">.t-title</p><p class="t-title">Notice board</p>
+<p class="sg-label">.t-heading</p><p class="t-heading">Winter break from 24 December to 1 January</p>
+<p class="sg-label">.t-lede</p><p class="t-lede">An English-medium, co-educational CBSE school, from the first day at Kids Zone to the last board exam in Class XII.</p>
+<p class="sg-label">body</p><p style="max-width: 40em">Write every leave in the school diary, signed by a parent. For leave due to illness, attach a medical certificate when your child returns. Parent-teacher meetings are compulsory.</p>
+<p class="sg-label">.t-small</p><p class="t-small">Sample figures until the school office sends real counts.</p>
+<p class="sg-label">.t-hi (Hindi)</p><p class="t-hi" lang="hi" style="color: var(--geru-600)">हर प्रयास की पहचान · शीतकालीन अवकाश 24 दिसंबर से 1 जनवरी तक</p>
+<p class="sg-label">.t-quote</p><p class="t-quote" style="max-width: 24em">A two-line excerpt from the Principal's message goes here, chosen with her.</p>
+</section>
+
+<section class="sg-block" id="grounds">
+{{ section_head("Grounds and bands", lede="Flat fields that run edge to edge. The jaal watermark sits only on neel and chuna grounds; the haldi band marks a change of section.") }}
+<div class="grid" style="--min: 240px">
+<div class="jaal-neel sg-dark"><b>.jaal-neel</b><p>Hero cards, results, footer</p></div>
+<div class="jaal-chuna sg-dark" style="box-shadow: inset 0 0 0 1px var(--stone-300)"><b>.jaal-chuna</b><p>Life at MCS, the Prayaas idea</p></div>
+<div class="bg-sand sg-dark"><b>.bg-sand</b><p>Leadership, At a glance</p></div>
+<div class="bg-haldi sg-dark"><b>.bg-haldi</b><p>Admissions, Today strip</p></div>
+</div>
+<p class="sg-label">.band</p><div class="band" style="border-radius: 8px"></div>
+</section>
+
+<section class="sg-block" id="buttons">
+{{ section_head("Buttons, chips and switches", lede="Every pill centres its text optically: Anek's tall Devanagari metrics are trimmed off so Latin labels sit in the middle.") }}
+<p class="sg-label">button(label, href, style)</p>
+<div class="cluster">{{ button("Apply for 2026-27", "#", "haldi") }}{{ button("Admissions 2026-27", "#", "geru") }}{{ button("Apply online", "#") }}{{ button("Book a campus visit", "#", "line") }}{{ button("WhatsApp us", style="white", wa_text="Hello") }}{{ button("Send enquiry", "#", "geru", "lg") }}</div>
+<div class="jaal-neel sg-dark on-dark" style="margin-top: 14px"><div class="cluster">{{ button("Apply for 2026-27", "#", "haldi") }}{{ button("Take the campus tour", "#", "line") }}{{ button("Plan a visit on WhatsApp", style="white", wa_text="Hello, I would like to visit the school.") }}</div></div>
+<p class="sg-label">chip(label, href, on, kind)</p>
+<div class="chip-row">{{ chip("All classes", "#", on=true) }}{{ chip("Kids Zone", "#") }}{{ chip("I–V", "#") }}{{ chip("VI–VIII", "#") }}{{ chip("IX–XII", "#") }}{{ chip("Everything", kind="haldi") }}{{ chip("New", kind="tag") }}{{ chip("School timings", wa_text="Hello, what are the school timings?") }}</div>
+<p class="sg-label">segmented(options, current, label)</p>
+<div class="cluster" style="--gap: 20px">{{ segmented(["English", "हिंदी में पढ़ें"], "English", "Language") }}{{ segmented(["All", "Circulars", "Notices", "Letters"], "All", "Notice type", light=true) }}</div>
+</section>
+
+<section class="sg-block" id="heads">
+{{ section_head("Section heads and breadcrumbs") }}
+<p class="sg-label">crumbs(trail)</p>
+{{ crumbs([("Home", "/"), ("Parents' corner", "#"), ("Notice board", "#")]) }}
+<p class="sg-label">section_head(title, link_label, href, lede)</p>
+{{ section_head("Notice board", "All notices", "#") }}
+{{ section_head("Wall of Prayaas", "This week's wall", "#", lede="Efforts we noticed this week. Not always the top mark.") }}
+<p class="sg-label">callout(title, text, dark)</p>
+<div class="grid" style="--min: 320px">{{ callout("School timings", "Summer and winter timings go here once the office confirms them.") }}{{ callout("Too close to a cut-off?", "Mention it in the enquiry and the admissions desk will advise.", dark=true, icon="info") }}</div>
+</section>
+
+<section class="sg-block" id="photos">
+{{ section_head("Photo slots", lede="Every slot is named by its ID in the inputs list. Save content/photos/<ID>.jpg and the photo replaces the placeholder on the next build. The caption doubles as the photo's alt text.") }}
+<div class="grid" style="--min: 220px; align-items: start">
+<div><p class="sg-label">photo_slot("A1", round=true)</p>{{ photo_slot("A1", round=true) }}</div>
+<div><p class="sg-label">photo_slot("P10", round=true)</p>{{ photo_slot("P10", round=true) }}</div>
+<div><p class="sg-label">photo_slot("K1"), circle</p>{{ photo_slot("K1", cls="slot-ring", tone="warm") }}</div>
+<div><p class="sg-label">photo_slot("P13"), jharokha</p>{{ photo_slot("P13") }}</div>
+</div>
+<div class="grid" style="--min: 280px; margin-top: 16px">
+<div><p class="sg-label">tone="dark"</p>{{ photo_slot("P3", tone="dark", round=true) }}</div>
+<div><p class="sg-label">tone="warm"</p>{{ photo_slot("A5", tone="warm", round=true) }}</div>
+<div><p class="sg-label">tone="night"</p>{{ photo_slot("G12", tone="night", round=true) }}</div>
+</div>
+</section>
+
+<section class="sg-block" id="people">
+{{ section_head("People", lede="Leaders appear in jharokha frames, students on the Wall of Prayaas by first name and class only.") }}
+<p class="sg-label">leader(person, pid, href)</p>
+<div class="leaders">
+{% for person, pid in [(school.leaders[0], "P14"), (school.leaders[1], "P15"), (school.leaders[2], "P13"), (school.leaders[3], "P16")] %}{{ leader(person, pid, "#" if not loop.last else none) }}{% endfor %}
+</div>
+<p class="sg-label">wall_card(pid, name, class, story)</p>
+<div class="grid" style="--min: 200px">
+{{ wall_card("P6", "Ananya", "VII B", "Rehearsed her Hindi speech for three weeks, and took the stage at assembly.") }}
+{{ wall_card("P7", "Kabir", "X A", "Rebuilt the Kinetic club's line-follower after it failed on demo day.") }}
+{{ wall_card("P8", "Meher", "III C", "Ran every practice lap before school in the week before Sports Day.") }}
+</div>
+<p class="t-small" style="margin-top: 10px">Sample names and stories.</p>
+</section>
+
+<section class="sg-block" id="cards">
+{{ section_head("Cards") }}
+<p class="sg-label">door(href, pid, kicker, title, text, go, tone)</p>
+<div class="grid" style="--min: 300px">
+{{ door("#", "P3", "Toddler to Prep", "Kids Zone", "A natural, stress-free start, with its own little website to play in.", "Say hello") }}
+{{ door("#", "P4", "Classes I to XII", "Learning", "Primary, middle and senior school, with three streams in XI and XII.", "See how we teach", "neel") }}
+{{ door("#", "P5", "Run by students", "Gymkhana", "13 clubs across three councils, from robotics to theatre to debate.", "Enter the Gymkhana", "kajal") }}
+</div>
+<p class="sg-label">link_card(href, title, text, go, tone)</p>
+<div class="grid" style="--min: 280px">
+{{ link_card("#", "Mandatory disclosure", "The information CBSE asks every school to publish.", "Open", "neel") }}
+{{ link_card("#", "Our staff", "Teachers, the special educator, the career counsellor and the wellness team.", "Meet them") }}
+{{ link_card("#", "Teach at MCS", "Open positions and how to apply.", "See openings", "haldi") }}
+</div>
+</section>
+
+<section class="sg-block" id="numbers">
+{{ section_head("Numbers", lede="Real figures stand as they are; an asterisk marks a sample until the office confirms it.") }}
+<div class="jaal-neel sg-dark on-dark">
+<div class="numbers">
+{{ stat_feature([("96.6%", "Class XII topper, Commerce, 2025"), ("94.2%", "Class X topper, 2025")]) }}
+{{ stat("48", "students scored above 90% in the 2025 boards", sample=true) }}
+{{ stat("~170", "olympiad medals, presented in July 2025") }}
+{{ stat("1,400", "students, Toddler to Class XII", sample=true) }}
+{{ stat("85", "teachers and mentors", sample=true) }}
+{{ stat("18", "years since we opened, on 1 April 2008") }}
+{{ stat("50 kW", "of solar on the roof, and 130 CCTV cameras") }}
+{{ stat_fun("7", "squirrels who believe they run the canteen") }}
+{{ stat_fun("2", "peacocks who drop in on the back lawn before assembly", animal="peacock", alt=true) }}
+</div>
+<p class="numbers-note">* Sample figures until the school office sends real counts.</p>
+</div>
+</section>
+</div>
+
+<section style="margin-top: 0">
+<div class="wrap"><p class="sg-label" style="padding-top: 40px">today_strip(t)</p></div>
+{{ today_strip({"open": true, "date": "2026-12-01", "hours": "8:00 am to 2:00 pm", "notice": {"title": "Winter break from 24 December", "href": "#"}, "next": {"label": "Sports Day", "date": "2026-12-12"}}) }}
+</section>
+
+<div class="wrap">
+<section class="sg-block" id="notices">
+{{ section_head("Notices and the calendar", lede="Sample notices.") }}
+<div class="split" style="--basis: 480px">
+<div style="flex-grow: 1.4">
+<p class="sg-label">notice_pinned(n)</p>
+{{ notice_pinned({"date": "2026-11-28", "type": "Circular", "classes": "All classes", "title": "Winter break from 24 December to 1 January", "summary": "School reopens on 2 January.", "href": "#"}) }}
+<p class="sg-label">notice_row(n)</p>
+<div class="notices">
+{{ notice_row({"date": "2026-11-25", "type": "Notice", "classes": "IX–XII", "title": "Pre-board date sheet is out", "summary": "Papers run from 5 to 16 January, one paper a day.", "new": true, "href": "#"}) }}
+{{ notice_row({"date": "2026-11-21", "type": "Circular", "classes": "I–VIII", "ref": "C-040", "title": "Parent-teacher meeting on Friday, 18 December", "summary": "Slots by class from 9:00 am. Bring the school diary.", "href": "#"}) }}
+{{ notice_row({"date": "2026-11-20", "type": "Notice", "classes": "Kids Zone", "title": "Bring a woollen cap from Monday", "href": "#"}) }}
+</div>
+</div>
+<div>
+<p class="sg-label">month_calendar(y, m, marks) + event_list(items)</p>
+{% call month_calendar(2026, 12, {1: "today", 11: "soft", 12: "event", 18: "ptm", 24: "break", 25: "break", 26: "break", 27: "break", 28: "break", 29: "break", 30: "break", 31: "break"}, link="#") %}
+{{ event_list([("12 Dec", "Sports Day, rehearsal on the 11th"), ("18 Dec", "Parent-teacher meeting, I–VIII"), ("24 Dec", "Winter break begins")]) }}
+{% endcall %}
+</div>
+</div>
+</section>
+
+<section class="sg-block" id="info">
+{{ section_head("Facts, timelines and steps") }}
+<div class="split" style="--basis: 420px">
+<div><p class="sg-label">facts(rows)</p>
+{{ facts([("Board", school.board ~ " · " ~ school.level), ("Affiliation No.", school.affiliation_no ~ ", valid " ~ school.affiliation_valid), ("Classes", school.classes), ("Streams in XI and XII", school.streams), ("Medium", school.medium), ("Society", school.society ~ ", since " ~ school.society_since)]) }}</div>
+<div><p class="sg-label">stepper(items, current)</p>
+{{ stepper(["Find the class", "Enquire or apply", "Visit the campus", "Documents and seat"], 0) }}</div>
+</div>
+<p class="sg-label">timeline(items)</p>
+{{ timeline([{"year": "1968", "text": "Sanjeeta Shiksha Samiti is registered."}, {"year": "2008", "text": "Malviya Convent School opens on 1 April in Malviya Nagar."}, {"year": "Year", "text": "First Class X board batch. Year to confirm.", "tbc": true}, {"year": "2022", "text": "CBSE Senior Secondary affiliation, valid to March 2027."}, {"year": "2024", "text": "Education World award for Technology in Education."}, {"year": "2025", "text": "ET Inspiring Leaders Award, and the Naari Shakti Award for our Principal."}]) }}
+</section>
+
+<section class="sg-block" id="forms">
+{{ section_head("Forms", lede="Real labels, 16 px or larger text so phones don't zoom, errors next to the field they belong to.") }}
+<div class="split" style="--basis: 380px">
+<div class="form-card" style="flex-grow: 1.4">
+<form class="form" onsubmit="return false">
+<div class="form-2">
+{{ field("sg-parent", "Parent's name", "Neha Sharma", autocomplete="name") }}
+{{ field("sg-mobile", "Mobile, with WhatsApp", "98290 1234", type="tel", prefix="+91", error="Enter all 10 digits of the mobile number") }}
+{{ field("sg-child", "Child's name", "Aarav") }}
+{{ select("sg-class", "Class applying for", ["Toddler", "Nursery", "KG", "Prep", "Class I", "Class XI"], "Nursery") }}
+{{ field("sg-email", "Email", placeholder="name@example.com", type="email", hint="optional") }}
+{{ choices("sg-branch", "Branch, for Kids Zone", ["Malviya Nagar", "Siddharth Nagar"], "Malviya Nagar") }}
+</div>
+{{ textarea("sg-note", "Anything you'd like us to know?", "Aarav's elder sister is in Class IV B.", hint="optional") }}
+{{ checkbox("sg-wa", "You can message me about admissions on WhatsApp", checked=true) }}
+<div class="cluster"><button class="cta cta-geru cta-lg" type="submit">Send enquiry</button><span class="t-small">We only use these details for admissions.</span></div>
+</form>
+</div>
+<div class="stack">
+<p class="sg-label">finder_result(age, class, note)</p>
+{{ finder_result("3 years 7 months", "Nursery, at Kids Zone", "Too close to a cut-off? Mention it in the enquiry.") }}
+<p class="sg-label">success(title, text)</p>
+{{ success("Enquiry received", "Thank you, Neha. The admissions desk will call +91 98290 12345 by tomorrow evening. Your reference is ADM-0142.") }}
+<p class="sg-label">visit_days(name, days) + time chips</p>
+{{ visit_days("sg-day", ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-07"], "2026-12-03", ["2026-12-05"]) }}
+<div class="chip-row times">{{ chip("10:00 am") }}{{ chip("11:30 am", kind="haldi") }}{{ chip("2:30 pm") }}<span class="chip full">4:00 pm, full</span></div>
+</div>
+</div>
+</section>
+
+<section class="sg-block" id="faq">
+{{ section_head("Questions") }}
+<p class="sg-label">faq(items)</p>
+{{ faq([("Is there an entrance test?", "Answer to come from the school: what happens at each level, from Kids Zone to Class XI."), ("Which streams can my child take in Class XI?", "Science (PCM, PCB), Commerce and Humanities."), ("Is school transport available in my area?", "Answer to come from the school, with the areas covered."), ("How are fees paid?", "Answer to come from the school.")]) }}
+</section>
+
+<section class="sg-block" id="ask">
+<p class="sg-label">ask_office(dark)</p>
+<div class="grid" style="--min: 420px">{{ ask_office() }}{{ ask_office(dark=false, title="Something not clear?") }}</div>
+</section>
+
+<section class="sg-block" id="more">
+{{ section_head("Then and now, and the phone action bar") }}
+<p class="sg-label">compare(left_pid, right_pid, left_label, right_label)</p>
+{{ compare("A2", "A3", "2008", "2026") }}
+<p class="sg-label">.actionbar (phones only)</p>
+<p class="t-small">On a phone, a floating bar with Apply, WhatsApp and Call sits at the bottom of this page. Narrow your browser to see it.</p>
+</section>
+</div>
+
+<nav class="actionbar" aria-label="Quick actions">{{ button("Apply", "/admissions/", "haldi") }}{{ button("WhatsApp", wa_text="Hello") }}<a class="cta" href="tel:+{{ site.whatsapp.number }}">Call</a></nav>
+{% endblock %}
+{% block body_attrs %} class="has-actionbar"{% endblock %}

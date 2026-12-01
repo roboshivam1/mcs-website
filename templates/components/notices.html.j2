@@ -1,0 +1,43 @@
+{# Notices, the Today strip, the month calendar and event lists. #}
+
+{# n: {date, type, classes, title, summary?, ref?, new?, href} #}
+{% macro notice_row(n) -%}
+{% set d = n.date|as_date %}
+<a class="notice" href="{{ n.href }}">
+<span class="notice-date"><b>{{ d.day }}</b><span>{{ d|datefmt('%a') }}</span></span>
+<span class="notice-body"><span class="notice-meta">{{ n.type }} · {{ n.classes }}{% if n.get('ref') %} · {{ n.ref }}{% endif %}</span><span class="notice-title">{{ n.title }}</span>{% if n.get('summary') %}<span class="notice-sum">{{ n.summary }}</span>{% endif %}</span>
+{% if n.get('new') %}<span class="chip chip-tag chip-new">New</span>{% else %}<span></span>{% endif %}
+</a>
+{%- endmacro %}
+
+{% macro notice_pinned(n) -%}
+<a class="notice-pinned" href="{{ n.href }}"><span class="notice-meta">Pinned · {{ n.type }} · {{ n.classes }} · {{ n.date|datefmt('%-d %b') }}</span><span class="notice-title">{{ n.title }}</span>{% if n.get('summary') %}<span class="notice-sum">{{ n.summary }}</span>{% endif %}</a>
+{%- endmacro %}
+
+{# t: {open: bool, date, hours, notice: {title, href}, next: {label, date}} #}
+{% macro today_strip(t) -%}
+<section class="today" aria-label="Today at {{ site.short_name }}">
+<div class="wrap today-in">
+<div class="today-main"><span class="status-dot{% if not t.open %} closed{% endif %}"></span><div><div class="today-k">Today, {{ t.date|datefmt('%A %-d %B') }}</div><div class="today-v">{{ 'School is open · ' ~ t.hours if t.open else 'School is closed today' }}</div></div></div>
+<div><div class="today-k">Latest notice</div><a class="today-v" href="{{ t.notice.href }}">{{ t.notice.title }} →</a></div>
+<div><div class="today-k">Coming up</div><div class="today-v">{{ t.next.label }} · {{ t.next.date|datefmt('%-d %B') }}</div></div>
+</div>
+</section>
+{%- endmacro %}
+
+{# marks: {day: kind} with kind in today, event, soft, ptm, break #}
+{% macro month_calendar(y, m, marks, title="This month", link=none) -%}
+<div class="cal-box">
+<div class="sec-head" style="margin: 0"><h3 class="t-heading">{{ title }}</h3>{% if link %}<a href="{{ link }}">Add to my phone</a>{% endif %}</div>
+<div class="cal" role="grid" aria-label="{{ month_name(m) }} {{ y }}">
+{% for d in ['M','T','W','T','F','S','S'] %}<span class="dow{% if loop.last %} sun{% endif %}" aria-hidden="true">{{ d }}</span>{% endfor %}
+{% for week in month_grid(y, m) %}{% for day in week %}{% if day == 0 %}<span></span>{% else %}<span class="{{ 'm-' ~ marks[day] if day in marks else '' }}{{ ' sun' if loop.last else '' }}">{{ day }}</span>{% endif %}{% endfor %}{% endfor %}
+</div>
+{% if caller is defined %}{{ caller() }}{% endif %}
+</div>
+{%- endmacro %}
+
+{# items: list of (when, what) #}
+{% macro event_list(items) -%}
+<dl class="events">{% for when, what in items %}<dt>{{ when }}</dt><dd>{{ what }}</dd>{% endfor %}</dl>
+{%- endmacro %}

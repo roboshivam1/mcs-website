@@ -22,6 +22,9 @@ from fractions import Fraction
 from pathlib import Path
 from urllib.parse import quote
 
+import calendar
+import datetime as dt
+
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
@@ -100,8 +103,21 @@ def make_env(site: dict, school: dict, photos: Photos, production: bool) -> Envi
         """WhatsApp click-to-chat link to the school's number, with the message typed in."""
         return f"https://wa.me/{number}" + (f"?text={quote(text)}" if text else "")
 
+    def month_grid(year: int, month: int) -> list[list[int]]:
+        """Weeks of a month, Monday first; 0 = a day from the next or previous month."""
+        return calendar.Calendar(firstweekday=0).monthdayscalendar(year, month)
+
+    def as_date(value) -> dt.date:
+        return value if isinstance(value, dt.date) else dt.date.fromisoformat(str(value))
+
+    def datefmt(value, fmt: str = "%-d %B %Y") -> str:
+        return as_date(value).strftime(fmt)
+
     env.globals.update(site=site, school=school, photo=photos, wa=wa, asset=fingerprint,
-                       production=production, year=time.strftime("%Y"))
+                       production=production, year=time.strftime("%Y"), month_grid=month_grid,
+                       month_name=lambda m: calendar.month_name[m], today=dt.date.today())
+    env.filters.update(datefmt=datefmt, as_date=as_date)
+    env.tests["devanagari"] = lambda s: any("\u0900" <= c <= "\u097f" for c in str(s))
     return env
 
 
