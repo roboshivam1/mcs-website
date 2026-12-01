@@ -4,7 +4,7 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
 /* Anek's middle dot renders off-centre, so every "·" separator borrows Source Serif's. */
-@font-face { font-family: "MCS Sep"; font-display: block; src: url("../fonts/source-serif-4-latin-standard-normal.woff2") format("woff2-variations"); unicode-range: U+00B7; }
+@font-face { font-family: "MCS Sep"; font-display: block; src: url("../fonts/mcs-sep.woff2") format("woff2"); unicode-range: U+00B7; }
 body { margin: 0; background: var(--chuna); color: var(--kajal); font: 17px/1.55 "MCS Sep", "Anek Devanagari", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img, svg { max-width: 100%; }
 img { display: block; }

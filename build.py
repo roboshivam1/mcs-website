@@ -63,13 +63,41 @@ def load_yaml(name: str) -> dict:
     return yaml.safe_load((CONTENT / name).read_text(encoding="utf-8")) or {}
 
 
+PHOTO_WIDTHS = (480, 800, 1200, 1600, 2400)
+
+
 class Photos:
-    """Photo slots by ID. A slot shows the file content/photos/<ID>.* if present, else a placeholder."""
+    """Photo slots by ID. A slot shows the file content/photos/<ID>.* if present, else a placeholder.
+    Each photo is made into smaller WebP copies (480 to 2400 pixels wide), so a phone downloads a
+    phone-sized picture, plus one JPEG for anything that can't show WebP."""
 
     def __init__(self, registry: dict):
         self.registry = registry
         self.used: set[str] = set()
         self.missing: set[str] = set()
+        self.made: dict[str, dict] = {}
+        self.bytes_in = self.bytes_out = 0
+
+    def _make(self, pid: str, f: Path) -> dict:
+        from PIL import Image, ImageOps
+        dest = OUT / "photos"
+        dest.mkdir(parents=True, exist_ok=True)
+        with Image.open(f) as im:
+            im = ImageOps.exif_transpose(im)
+            im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") and "transparency" in im.info or im.mode == "RGBA" else "RGB")
+            w, h = im.size
+            widths = [x for x in PHOTO_WIDTHS if x < w] + [min(w, PHOTO_WIDTHS[-1])]
+            srcset = []
+            for x in sorted(set(widths)):
+                out = dest / f"{pid}-{x}.webp"
+                im.resize((x, round(h * x / w)), Image.LANCZOS).save(out, "WEBP", quality=74, method=5)
+                srcset.append(f"/photos/{out.name} {x}w")
+                self.bytes_out += out.stat().st_size if x == 960 else 0
+            fx = min(w, 1600)
+            fallback = dest / f"{pid}.jpg"
+            im.convert("RGB").resize((fx, round(h * fx / w)), Image.LANCZOS).save(fallback, "JPEG", quality=82, optimize=True, progressive=True)
+        self.bytes_in += f.stat().st_size
+        return {"src": f"/photos/{fallback.name}", "srcset": ", ".join(srcset), "w": w, "h": h}
 
     def __call__(self, pid: str) -> dict:
         if pid not in self.registry:
@@ -77,19 +105,21 @@ class Photos:
         self.used.add(pid)
         spec = self.registry[pid]
         ratio = float(Fraction(str(spec.get("ratio", "4/3"))))
-        src = None
+        made = None
         for ext in PHOTO_EXT:
             f = PHOTO_DIR / f"{pid}{ext}"
             if f.exists():
-                dest = OUT / "photos" / f.name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(f, dest)
-                src = f"/photos/{f.name}"
+                if pid not in self.made:
+                    self.made[pid] = self._make(pid, f)
+                made = self.made[pid]
                 break
-        if src is None:
+        if made is None:
             self.missing.add(pid)
-        return {"id": pid, "src": src, "caption": spec["caption"], "ratio": ratio,
-                "frame": spec.get("frame", "plain")}
+        return {"id": pid, "src": made["src"] if made else None, "srcset": made["srcset"] if made else "",
+                "w": made["w"] if made else 0, "h": made["h"] if made else 0,
+                "caption": spec["caption"], "alt": (spec.get("alt") or spec["caption"]) if made else spec["caption"],
+                "ratio": ratio, "frame": spec.get("frame", "plain"),
+                "focus": spec.get("focus", "")}
 
 
 # ----------------------------------------------------------------------------- rendering
@@ -263,6 +293,88 @@ def copy_assets() -> None:
         shutil.copy2(BRAND / src, dest / rel)
 
 
+# Characters always kept in every font, whatever the pages say today: so a word typed later still
+# shows in the right font (letters, digits, punctuation, ₹, arrows, ticks).
+ALWAYS = set(range(0x20, 0x7F)) | set(range(0xA0, 0x180)) | set(range(0x2010, 0x2028)) | set(range(0x2030, 0x203B)) | \
+    {0x20B9, 0x2190, 0x2191, 0x2192, 0x2193, 0x2197, 0x2713, 0x2715, 0x25CF, 0x25B2, 0x25BC, 0x202F, 0x200C, 0x200D, 0x25CC, 0x2122, 0x2212}
+
+
+def subset_fonts() -> None:
+    """Trim every font to the characters the site uses. The Devanagari fonts carry thousands of glyphs
+    (700 KB) for the few lines of Hindi on the site; trimmed, they're a small fraction of that. Runs on
+    every build, so new Hindi text brings its letters with it."""
+    try:
+        from fontTools import subset
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        print("fonttools isn't installed: fonts left at full size (pip install -r requirements.txt)")
+        return
+    used = set(ALWAYS)
+    for f in list(OUT.rglob("*.html")) + list((OUT / "assets" / "js").glob("*.js")):
+        text = f.read_text(encoding="utf-8")
+        used |= {ord(ch) for ch in text}
+        used |= {int(h, 16) for h in re.findall(r"\\u([0-9a-fA-F]{4})", text)}
+    before = after = 0
+    for font in (OUT / "assets" / "fonts").rglob("*.woff2"):
+        before += font.stat().st_size
+        tt = TTFont(font)
+        keep = used & set(tt.getBestCmap())
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["*"]
+        opts.name_IDs = ["*"]
+        opts.notdef_outline = True
+        opts.hinting = False
+        opts.desubroutinize = True
+        sub = subset.Subsetter(opts)
+        sub.populate(unicodes=keep)
+        sub.subset(tt)
+        if "fvar" in tt and "devanagari-devanagari" in font.name:
+            # Hindi on the site is set at one width: pin it, and most of the font's size goes with it.
+            from fontTools.varLib import instancer
+            axes = {x.axisTag: x for x in tt["fvar"].axes}
+            limits = {"wdth": 100} if "wdth" in axes else {}
+            if "wght" in axes:
+                limits["wght"] = (max(300, axes["wght"].minValue), min(800, axes["wght"].maxValue))
+            try:
+                tt = instancer.instantiateVariableFont(tt, limits)
+            except Exception as e:  # a font the instancer can't handle stays variable, just trimmed
+                print(f"  {font.name}: kept every width ({e})")
+        tt.flavor = "woff2"
+        tt.save(font)
+        after += font.stat().st_size
+    # The middle dot "·" borrowed from Source Serif (see base.css): a font of one character, not 120 KB.
+    serif = OUT / "assets" / "fonts" / "source-serif-4-latin-standard-normal.woff2"
+    if serif.exists():
+        tt = TTFont(serif)
+        if "fvar" in tt:
+            from fontTools.varLib import instancer
+            tt = instancer.instantiateVariableFont(tt, {a.axisTag: a.defaultValue for a in tt["fvar"].axes})
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        sub = subset.Subsetter(opts)
+        sub.populate(unicodes=[0xB7])
+        sub.subset(tt)
+        tt.flavor = "woff2"
+        tt.save(OUT / "assets" / "fonts" / "mcs-sep.woff2")
+    print(f"fonts trimmed to the characters in use: {before // 1024} KB -> {after // 1024} KB")
+
+
+def shrink_images() -> None:
+    """The crest PNG arrives at print size; the header shows it at 48 pixels."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    f = OUT / "assets" / "img" / "crest.png"
+    if f.exists():
+        with Image.open(f) as im:
+            im.load()
+            if im.width > 200:
+                im.thumbnail((192, 192), Image.LANCZOS)
+                im.save(f, optimize=True)
+
+
 def write_sitemap(routes: set[str], domain: str) -> None:
     """sitemap.xml for search engines: every built page except style guides and the 404."""
     urls = sorted(r for r in routes if "styleguide" not in r and not r.rstrip("/").endswith("404"))
@@ -318,6 +430,8 @@ def build(production: bool = False, quiet: bool = False) -> None:
         if (CONTENT / folder).is_dir():
             shutil.copytree(CONTENT / folder, OUT / dest, dirs_exist_ok=True)
     write_meta_files(production, site["domain"])
+    subset_fonts()
+    shrink_images()
     if production:
         write_sitemap(env.globals["routes"], site["domain"])
     if not quiet:

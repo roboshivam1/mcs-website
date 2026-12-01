@@ -22,6 +22,7 @@
 <span class="mono muted">{{ cr.role }}</span>
 <b class="hand credit-n">{{ cr.names or "To come" }}</b>
 {% if cr.team %}<span>{{ cr.team }}</span>{% endif %}
+{% if cr.url %}<a class="credit-url" href="{{ cr.url }}" rel="noopener">{{ cr.url.replace("https://", "") }} ↗</a>{% endif %}
 {% endcall %}
 {% endfor %}
 </div>

@@ -132,3 +132,5 @@ body.kz { background: var(--haldi-100); color: var(--neel-900); font-size: 18px;
   body.kz .printing { position: fixed; inset: 0; display: grid; place-items: center; background: #fff; }
   body.kz .printing .buta { width: 80vmin; height: 80vmin; }
 }
+[data-petal] { outline: none; }
+[data-petal]:focus-visible { stroke: #E2A62C; stroke-width: 2.4; }

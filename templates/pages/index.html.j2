@@ -12,7 +12,7 @@
 {% block main %}
 {% include "partials/intro.html.j2" %}
 <section class="hero">
-{{ photo_slot("P1", cls="hero-photo", tone="dark", eager=true) }}
+{{ photo_slot("P1", cls="hero-photo", tone="dark", eager=true, sizes="100vw") }}
 <div class="wrap hero-in">
 <div class="hero-card jaal-neel">
 <p class="eyebrow">Malviya Nagar, Jaipur · since 2008</p>
@@ -59,7 +59,7 @@
 {% if week %}
 <section class="wrap section" style="padding-top: 0">
 {{ section_head("Wall of Prayaas", "This week's wall", "/life/wall/", lede="Efforts we noticed this week. Not always the top mark.") }}
-<div class="grid wall-row" style="--min: 240px">{% for e in week.entries[:3] %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
+<div class="grid wall-row" style="--min: 240px" tabindex="0" role="region" aria-label="Wall of Prayaas: this week's stories">{% for e in week.entries[:3] %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
 <p class="t-small" style="margin-top: 12px">{% if week.sample %}Sample names and stories. {% endif %}First name and class only.</p>
 </section>
 {% endif %}

@@ -448,3 +448,9 @@ body.gym {
 .live-more { font-weight: 700; }
 .lite .live { transform: none; }
 .club-live { padding-bottom: 0; }
+
+/* contrast fixes (step 8) */
+.draft-tag, .live-sample { color: #9A2614; }
+.live-write .mono { color: #6E604C; }
+.gym code { overflow-wrap: anywhere; }
+a.pola .pola-cap, .pola a .pola-cap { color: var(--ink); }

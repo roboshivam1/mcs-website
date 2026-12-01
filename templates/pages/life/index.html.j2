@@ -10,7 +10,7 @@
 {% set trail = [("Home", "/"), ("Life at " ~ site.short_name, "/life/")] %}
 {% set title = "Life at " ~ site.short_name %}
 {% set lede = L.intro %}
-{% set anchors = [("albums", "Albums"), ("wall", "Wall of Prayaas"), ("tour", "Campus tour"), ("houses", "Houses")] %}
+{% set anchors = [("albums", "Albums")] + ([("wall", "Wall of Prayaas")] if content.wall else []) + [("tour", "Campus tour"), ("houses", "Houses")] %}
 {% include "partials/page_head.html.j2" %}
 
 <section class="wrap section" id="albums">
@@ -30,7 +30,7 @@
 <section class="jaal-chuna" id="wall">
 <div class="wrap section">
 {{ section_head("Wall of Prayaas", "Every week's wall", "/life/wall/", lede="Efforts we noticed this week. Not always the top mark.") }}
-<div class="grid wall-row" style="--min: 220px">{% for e in week.entries %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
+<div class="grid wall-row" style="--min: 220px" tabindex="0" role="region" aria-label="Wall of Prayaas stories">{% for e in week.entries %}{{ wall_card(e.photo or "P6", e.name, e.klass, e.story) }}{% endfor %}</div>
 </div>
 </section>
 {% endif %}
@@ -38,7 +38,7 @@
 <section class="wrap section" id="tour">
 {{ section_head("Campus tour", lede="A walk through the school, stop by stop. Swipe, or use the arrows.") }}
 <div class="tour" data-tour>
-<div class="tour-track">{% for t in L.tour %}
+<div class="tour-track" tabindex="0" role="region" aria-label="Campus tour stops">{% for t in L.tour %}
 <figure class="tour-stop" id="stop-{{ loop.index }}">{{ photo_slot(t.photo, round=true) }}<figcaption><span class="tour-n">{{ loop.index }} / {{ L.tour|length }}</span><b>{{ t.title }}</b><span>{{ t.text }}</span></figcaption></figure>
 {% endfor %}</div>
 <div class="tour-nav"><button class="tour-btn" type="button" data-prev aria-label="Previous stop">←</button><button class="tour-btn" type="button" data-next aria-label="Next stop">→</button></div>

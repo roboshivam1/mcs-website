@@ -37,6 +37,10 @@ jobs:
         env:
           SITE_ENV: ${{ vars.SITE_ENV || 'preview' }}
 
+      - name: Check the built pages
+        run: python tools/audit.py
+        continue-on-error: true
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:

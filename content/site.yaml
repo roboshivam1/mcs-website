@@ -35,3 +35,5 @@ social:
   facebook: https://www.facebook.com/SSSMCS/
   youtube: https://www.youtube.com/@malviyaconventschool3830
   x: https://x.com/malviya_mcs/
+# The line at the foot of every page: who put this site together.
+credit: {name: Shivam Kapoor, batch: "'25 batch", url: "https://shvmkpr.in", label: shvmkpr.in}

@@ -1,9 +1,11 @@
+# Optional on any photo: alt (what the actual photo shows, read out to blind visitors; without it the
+# caption is used) and focus ("70% 40%": the point to keep in frame when the photo is cropped).
 # Every photo slot on the site, keyed by its ID in the "Inputs and Photo List" doc.
 # Drop the file in content/photos/ named by its ID (P1.jpg, K4.heic, A2.png ...) and rebuild:
 # the slot shows the photo. Without a file it shows a striped placeholder with this caption.
 # ratio = the shape the site crops to (width/height); min = smallest long edge in px.
 
-P1: {caption: "School building, front facade, golden hour", ratio: 16/9, min: 4000, phone_ratio: 4/5}
+P1: {caption: "School building, front facade, golden hour", ratio: 16/9, min: 4000, phone_ratio: 4/5, alt: "Students in navy tracksuits holding up long yellow and pink sheets in a drill on the school ground"}
 P3: {caption: "Nursery children in a story circle", ratio: 4/3, min: 2400}
 P4: {caption: "A teacher with a Class VII student at the smart board", ratio: 4/3, min: 2400}
 P5: {caption: "Kinetic club testing a robot on the floor", ratio: 4/3, min: 2400}

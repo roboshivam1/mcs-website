@@ -98,7 +98,7 @@
 .org-councils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: 100%; border-top: 2.5px solid var(--paper); padding-top: 26px; position: relative; }
 .org-c { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .org-cn { border-color: var(--c); background: var(--c); color: #fff; }
-.org-cn small { color: rgba(255,255,255,.8); }
+.org-cn small { color: #fff; }
 .org-c ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .org-c li a { display: inline-flex; align-items: center; gap: 8px; background: var(--paper); color: var(--ink) !important; text-decoration: none; font-weight: 700; font-size: 15px; padding: 5px 10px 5px 5px; border-radius: 8px; }
 .org-c li .room-swatch { width: 24px; height: 24px; font-size: 9px; border-radius: 4px; }
@@ -145,3 +145,5 @@
 .idea-k input:checked + span { background: var(--ink); color: var(--sticky); }
 .idea-k input:focus-visible + span { outline: 3px solid var(--marker); outline-offset: 2px; }
 .mb-rules ol { margin: 12px 0 10px; padding-left: 1.3em; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+.credit-url { font-weight: 700; font-size: 15px; }
+.focus-ring:focus-visible, [tabindex="0"][role="region"]:focus-visible { outline: 3px solid var(--sticky); outline-offset: 4px; }

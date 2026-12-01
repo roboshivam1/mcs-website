@@ -29,7 +29,7 @@
 {% macro month_calendar(y, m, marks, title="This month", link=none) -%}
 <div class="cal-box">
 <div class="sec-head" style="margin: 0"><h3 class="t-heading">{{ title }}</h3>{% if link %}<a href="{{ link }}">Add to my phone</a>{% endif %}</div>
-<div class="cal" role="grid" aria-label="{{ month_name(m) }} {{ y }}">
+<div class="cal" role="img" aria-label="Calendar for {{ month_name(m) }} {{ y }}. The dates marked on it are listed alongside.">
 {% for d in ['M','T','W','T','F','S','S'] %}<span class="dow{% if loop.last %} sun{% endif %}" aria-hidden="true">{{ d }}</span>{% endfor %}
 {% for week in month_grid(y, m) %}{% for day in week %}{% if day == 0 %}<span></span>{% else %}<span class="{{ 'm-' ~ marks[day] if day in marks else '' }}{{ ' sun' if loop.last else '' }}">{{ day }}</span>{% endif %}{% endfor %}{% endfor %}
 </div>

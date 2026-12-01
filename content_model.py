@@ -807,6 +807,7 @@ class Credit(Model):
     role: Short                        # "Built by"
     names: str = ""                    # empty: "To come"
     team: str = ""                     # "LoopStack web team"
+    url: Annotated[str, StringConstraints(pattern=r"^https://")] | None = None
 
 
 class Change(Model):

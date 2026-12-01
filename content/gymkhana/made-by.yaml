@@ -1,7 +1,7 @@
 # The Made by page: who made this site, what changed lately, and the house rules.
 # Leave names empty until the Gymkhana and the school agree who's credited: the page shows "To come".
 credits:
-  - {role: Built by, names: "", team: LoopStack web team}
+  - {role: Website put together by, names: Shivam Kapoor, team: "MCS batch of '25", url: "https://shvmkpr.in"}
   - {role: Drawn by, names: "", team: "Canvas: doodles and stickers"}
   - {role: Photos by, names: "", team: ImagiLens}
   - {role: Words by, names: "", team: LoreBound and the council}

@@ -2,6 +2,7 @@
 {% from "components/media.html.j2" import photo_slot %}
 {% from "gym/ui.html.j2" import button %}
 {% block theme %}#1A1612{% endblock %}
+{% block share_image %}share-gym.jpg{% endblock %}
 {% block head %}<link rel="preload" href="/assets/fonts/gym/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/gym.css') }}">{% block gym_css %}{% endblock %}{% endblock %}
 {% block body_attrs %} class="gym"{% endblock %}
@@ -31,6 +32,7 @@
 <footer class="gf">
 <span>Run by students, for students · {% if "/gymkhana/made-by/" in routes %}<a class="gf-made" href="/gymkhana/made-by/">Who made this site →</a> · {% endif %}<a href="mailto:{{ content.gymkhana.email }}">{{ content.gymkhana.email }}</a>{% if content.gymkhana.instagram %} · <a href="{{ content.gymkhana.instagram }}">Instagram</a>{% endif %}</span>
 <span class="foot-end"><button class="lite-toggle" type="button" data-lite aria-pressed="false">Lite mode: off</button><span>mcsgymkhana.in brings you here · <a href="/">{{ site.name }} ↗</a></span></span>
+{% include "partials/credit.html.j2" %}
 </footer>
 </div>
 {% endblock %}

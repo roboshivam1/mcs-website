@@ -50,7 +50,7 @@
 
 /* ---------- Photo slots ---------- */
 .slot { position: relative; aspect-ratio: var(--ratio); overflow: hidden; background: var(--stone-100); }
-.slot > img:first-child { width: 100%; height: 100%; object-fit: cover; }
+.slot > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); }
 .slot-round { border-radius: 22px; }
 .slot-circle { border-radius: 50%; }
 .slot-ring { box-shadow: 0 0 0 8px #fff; }
@@ -271,7 +271,7 @@ a.leader:hover em { text-decoration: underline; }
 .day input:checked + span small { color: #C9D0E8; }
 .day input:focus-visible + span { outline: 3px solid var(--haldi-500); outline-offset: 2px; }
 .day input:disabled + span { opacity: .4; cursor: not-allowed; }
-.times .chip.full { color: #B5AC9F; text-decoration: line-through; pointer-events: none; }
+.times .chip.full { color: #75695A; text-decoration: line-through; pointer-events: none; }
 @media (max-width: 600px) { .days { display: flex; overflow-x: auto; margin-inline: calc(-1 * max(4vw, 16px)); padding-inline: max(4vw, 16px); scrollbar-width: none; } .day { flex: 0 0 66px; } .day b { font-size: 22px; } }
 
 /* ---------- FAQ ---------- */
@@ -476,7 +476,7 @@ a.leader:hover em { text-decoration: underline; }
 .page-anchors .chip:hover { background: var(--neel-700); }
 .bg-haldi.page-head .t-display, .bg-haldi .page-lede { color: var(--neel-900); }
 .bg-haldi .crumbs, .bg-haldi .crumbs a { color: var(--neel-900); }
-.admit-head .t-display .wide { color: var(--geru-600); }
+.admit-head .t-display .wide { color: #7E2614; }
 .admit-head .stepper { margin-top: 28px; }
 .admit-head .stepper li { background: var(--haldi-100); }
 .admit-head .stepper [aria-current] { background: var(--neel-900); }
@@ -624,3 +624,10 @@ div.gallery-item { cursor: default; }
 .gym .wa-done .success-h { color: var(--chuna); }
 .gym .wa-done p { color: #D8D0C2; }
 .gym .cta-wa, .gym .cta-wa:hover { color: #fff; }
+
+/* The credit line at the foot of every page */
+.foot-credit { padding-bottom: 22px; font-size: 13px; opacity: .75; }
+.foot-credit a { color: inherit; }
+.kz-foot .credit-line, .gf .credit-line { flex-basis: 100%; font-size: 13px; opacity: .75; }
+.admit-head .t-small { color: var(--neel-900); }
+.credit-line a { text-decoration: underline; text-underline-offset: .2em; }

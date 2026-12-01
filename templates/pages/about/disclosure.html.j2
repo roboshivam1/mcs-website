@@ -27,7 +27,7 @@
 <section class="wrap section" id="results" style="padding-top: 0">
 {{ section_head("Results", "All years", "/about/results/") }}
 {% if content.results %}
-<div class="table-scroll"><table class="data">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Disclosure table, scrolls sideways on small screens"><table class="data">
 <thead><tr><th>Year</th><th>Class</th><th>Students</th><th>Pass %</th><th>Above 90%</th></tr></thead>
 <tbody>{% for r in content.results[:3] %}{% for k in ["X", "XII"] %}{% set b = r[k] %}{% if b %}<tr><td>{{ r.year }}</td><td>{{ k }}</td><td>{{ b.students if b.students is not none else "—" }}</td><td>{{ b.pass_percent if b.pass_percent is not none else "—" }}</td><td>{{ b.above_90 if b.above_90 is not none else "—" }}</td></tr>{% endif %}{% endfor %}{% endfor %}</tbody>
 </table></div>

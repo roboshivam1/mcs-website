@@ -2,10 +2,11 @@
 
 {# A photo slot: the real photo when content/photos/<id>.* exists, a captioned placeholder until then.
    tone: "", "dark", "warm" or "night" (placeholder colour on different grounds). #}
-{% macro photo_slot(pid, cls="", tone="", eager=false, round=false) -%}
+{# sizes: how wide the photo shows, so the browser picks the right copy. Full-width photos pass "100vw". #}
+{% macro photo_slot(pid, cls="", tone="", eager=false, round=false, sizes="(max-width: 700px) 94vw, 640px") -%}
 {% set p = photo(pid) %}
-<figure class="slot slot-{{ p.frame }}{% if round %} slot-round{% endif %} {{ cls }}" style="--ratio: {{ p.ratio }}" data-photo="{{ p.id }}">
-{% if p.src %}<img src="{{ p.src }}" alt="{{ p.caption }}"{% if not eager %} loading="lazy"{% endif %} decoding="async">
+<figure class="slot slot-{{ p.frame }}{% if round %} slot-round{% endif %} {{ cls }}" style="--ratio: {{ p.ratio }}{% if p.focus %}; --focus: {{ p.focus }}{% endif %}" data-photo="{{ p.id }}">
+{% if p.src %}<img src="{{ p.src }}" srcset="{{ p.srcset }}" sizes="{{ sizes }}" width="{{ p.w }}" height="{{ p.h }}" alt="{{ p.alt }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
 {% else %}<div class="ph{% if tone %} ph-{{ tone }}{% endif %}" role="img" aria-label="Photo coming: {{ p.caption }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>{{ p.caption }}</span><small>{{ p.id }}</small></div>{% endif %}
 {% if p.frame == "jharokha" %}<img class="slot-frame" src="/assets/img/jk-arch-chuna.svg" alt="" aria-hidden="true">{% endif %}
 </figure>

@@ -49,3 +49,13 @@ What each content file holds, and how to edit it: [CONTENT.md](CONTENT.md). `con
 ## Forms
 
 Every form on the site (admissions enquiry, campus visit, Join a club) ends in WhatsApp: the browser writes the message, with a reference number, and opens a chat with the school's number for the parent to press Send. There is no server to run. The logic is in `assets/js/wa.js`.
+
+## Checking the site
+
+After `python3 build.py`, run `python3 tools/audit.py`. It reads every built page and lists, in plain
+words, broken links and anchors, missing titles, descriptions and link previews, images without alt
+text, heading jumps, duplicate ids and buttons a screen reader can't name. GitHub runs it on every push
+too (a warning, not a blocker). `python3 build.py gym-check` lists what the Gymkhana still needs.
+
+The build also trims every font to the characters the site uses and makes phone-sized copies of every
+photo, so pages stay light without anyone resizing anything by hand.
