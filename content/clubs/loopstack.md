@@ -1,7 +1,25 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: LoopStack
 council: sci-tech
 tagline: Competitive programming, app development and web design.
+room: terminal
+motto: It works on my machine.
+meets: Wednesday and Friday, after school
+where: Computer lab
+who: Classes VI to XII
+who_note: Bring curiosity, not a laptop
+recruiting: open
+calendar:
+- when: JAN
+  title: Python, week one
+  note: For new members
+- when: NOV
+  title: Annual Hack-a-Thon
+  note: Teams of three
 order: 2
+draft: true
 ---
-About LoopStack, what members do through the year, and how to join. The Gymkhana team writes this.
+Weekly problem sets for competitive coding, a team app project every term, and the annual Hack-a-Thon. Beginners start with Python and a ladder of puzzles; seniors train for olympiads and build things the school actually uses.
+
+Members can help look after the Gymkhana's own website. If you can see a bug, you can probably fix it.

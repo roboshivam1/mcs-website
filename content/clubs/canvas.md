@@ -1,7 +1,17 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: Canvas
 council: cultural
 tagline: Fine arts, sketching, painting and craft exhibitions.
+room: paint
+motto: Make a mess, then make it work.
+meets: Thursday, after school
+where: Art room
+who: Classes III to XII
+recruiting: open
 order: 8
+draft: true
 ---
-About Canvas, what members do through the year, and how to join. The Gymkhana team writes this.
+Drawing, painting, clay and craft, with a show of members' work at the end of the year. Canvas also draws the doodles and stickers you see all over this site.
+
+Bring a sketchbook; the club has the paint.

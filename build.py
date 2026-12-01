@@ -100,6 +100,20 @@ def fingerprint(rel: str) -> str:
     return f"/assets/{rel}?v={h}"
 
 
+def hand_scans() -> dict:
+    """Scans of the council's handwriting, by key: content/gymkhana/hand/<key>.png and so on."""
+    folder = CONTENT / "gymkhana" / "hand"
+    found = {}
+    if folder.is_dir():
+        for f in folder.iterdir():
+            if f.suffix.lower() in (".png", ".webp", ".svg"):
+                dest = OUT / "gymkhana-hand" / f.name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, dest)
+                found[f.stem] = f"/gymkhana-hand/{f.name}"
+    return found
+
+
 def site_today() -> dt.date:
     """The day the site is built for. The live site rebuilds every night, so the Today strip stays true."""
     if os.environ.get("SITE_TODAY"):
@@ -133,7 +147,12 @@ def make_env(site: dict, school: dict, photos: Photos, content: Content, product
         """[(item.a, item.b)] for the macros that take label/value pairs."""
         return [(getattr(i, a), getattr(i, b)) for i in items]
 
-    env.filters.update(datefmt=datefmt, as_date=as_date, classes_label=describe_classes, pairs=pairs)
+    def tilt(seed, spread: float = 2.0) -> str:
+        """A small rotation that is the same on every build: '-1.5deg'. Paper on the Gymkhana board."""
+        n = int(hashlib.sha1(str(seed).encode()).hexdigest()[:4], 16) % 9 - 4
+        return f"{n * spread / 4:.2f}deg"
+
+    env.filters.update(datefmt=datefmt, as_date=as_date, classes_label=describe_classes, pairs=pairs, tilt=tilt)
     env.tests["devanagari"] = lambda s: any("\u0900" <= c <= "\u097f" for c in str(s))
     return env
 
@@ -229,9 +248,11 @@ def build(production: bool = False, quiet: bool = False) -> None:
     content = load_content(CONTENT, OUT, production, set(registry))
     photos = Photos(registry)
     env = make_env(site, school, photos, content, production)
+    env.globals["hand_scans"] = hand_scans()
     jobs = [(f"pages/{t.relative_to(TEMPLATES / 'pages')}", route_for(t), {})
             for t in sorted((TEMPLATES / "pages").rglob("*.html.j2"))]
     jobs += list(collection_pages(content))
+    env.globals["routes"] = {url_for(route) for _, route, _ in jobs}
     for template, route, extra in jobs:
         html = env.get_template(template).render(path=url_for(route), **extra)
         html = re.sub(r"\n\s*\n+", "\n", html)
@@ -247,6 +268,9 @@ def build(production: bool = False, quiet: bool = False) -> None:
     if not quiet:
         print(f"built {len(pages)} page(s) in {time.time() - t0:.2f}s -> {OUT.relative_to(ROOT)}/"
               f"  ({'production' if production else 'preview, not indexed'})")
+        if content.drafts:
+            print(f"{len(content.drafts)} Gymkhana draft(s) still waiting for the team to check: "
+                  + ", ".join(content.drafts[:4]) + (" …" if len(content.drafts) > 4 else ""))
         if content.hidden_samples:
             print(f"{content.hidden_samples} sample item(s) left out of this production build")
         if photos.missing:

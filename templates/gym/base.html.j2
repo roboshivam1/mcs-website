@@ -1,20 +1,36 @@
 {% extends "base.html.j2" %}
 {% from "components/media.html.j2" import photo_slot %}
-{% block theme %}#16130F{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ asset('css/gymkhana.css') }}">{% endblock %}
+{% from "gym/ui.html.j2" import button %}
+{% block theme %}#1A1612{% endblock %}
+{% block head %}<link rel="preload" href="/assets/fonts/gym/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('css/gym.css') }}">{% block gym_css %}{% endblock %}{% endblock %}
 {% block body_attrs %} class="gym"{% endblock %}
 {% block header %}
 {% set g = content.gymkhana %}
-<header class="gym-head">
-<a class="gym-brand" href="/gymkhana/">{{ photo_slot("G1", cls="gym-logo", tone="night") }}<span><b>{{ site.short_name }} Gymkhana</b><small>{{ site.name }}, Jaipur</small></span></a>
-<nav class="gym-nav" aria-label="Gymkhana"><a href="/gymkhana/#councils">Councils</a><a href="/gymkhana/#events">Events</a><a href="/gymkhana/#team">Team</a><a class="dim" href="/">{{ site.short_name }} home ↗</a></nav>
-<a class="gcta gcta-haldi" href="/gymkhana/#join">Join a club</a>
+{% set nav = [("Clubs", "/gymkhana/clubs/"), ("Events", "/gymkhana/events/"), ("Projects", "/gymkhana/projects/"), ("Council", "/gymkhana/council/"), ("About", "/gymkhana/about/")] %}
+{% set join = "/gymkhana/join/" if "/gymkhana/join/" in routes else "/gymkhana/#join" %}
+<div class="gw">
+<header class="gh">
+<a class="gh-brand" href="/gymkhana/"><span class="gh-logo">{{ photo_slot("G1") }}</span><span><b>{{ site.short_name }} Gymkhana</b><small class="mono" style="color: var(--soft)">by students · {{ site.name }}</small></span></a>
+<nav class="gh-nav" id="gh-nav" aria-label="Gymkhana">{% for label, href in nav if href in routes %}<a href="{{ href }}"{% if path.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}<a href="/">{{ site.short_name }} home ↗</a></nav>
+{{ button("Join a club", join) }}
+<button class="gh-menu" type="button" aria-label="Menu" aria-controls="gh-nav" aria-expanded="false" data-gnav><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </header>
+{% if content.recruiting_now(today) %}
+<div class="sticky recruit">
+<span class="tape corner" aria-hidden="true"></span>
+<span><b>Recruitment is open!</b> Session {{ g.recruitment.session }}{% if g.recruitment.note %} · {{ g.recruitment.note }}{% endif %} · {{ content.open_clubs()|length }} club{{ 's' if content.open_clubs()|length != 1 }} taking members</span>
+<a href="{{ join }}">Find your club →</a>
+</div>
+{% endif %}
+</div>
 {% endblock %}
 {% block footer %}
-<footer class="gym-foot">
-<span>Built by students, for students · <a href="mailto:{{ content.gymkhana.email }}">{{ content.gymkhana.email }}</a></span>
+<div class="gw">
+<footer class="gf">
+<span>{% if "/gymkhana/made-by/" in routes %}<a class="gf-made" href="/gymkhana/made-by/">Made by students →</a> · {% else %}Built by students, for students · {% endif %}<a href="mailto:{{ content.gymkhana.email }}">{{ content.gymkhana.email }}</a>{% if content.gymkhana.instagram %} · <a href="{{ content.gymkhana.instagram }}">Instagram</a>{% endif %}</span>
 <span class="foot-end"><button class="lite-toggle" type="button" data-lite aria-pressed="false">Lite mode: off</button><span>mcsgymkhana.in brings you here · <a href="/">{{ site.name }} ↗</a></span></span>
 </footer>
+</div>
 {% endblock %}
-{% block scripts %}<script src="{{ asset('js/wa.js') }}" defer></script><script src="{{ asset('js/gymkhana.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/wa.js') }}" defer></script><script src="{{ asset('js/gym.js') }}" defer></script>{% block gym_js %}{% endblock %}{% endblock %}

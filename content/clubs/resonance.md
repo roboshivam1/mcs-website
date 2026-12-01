@@ -1,7 +1,21 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: Resonance
 council: cultural
 tagline: Bands, choirs and music production.
+room: vinyl
+motto: Louder, but in tune.
+meets: Tuesday and Friday, after school
+where: Music room
+who: Classes V to XII
+recruiting: auditions
+calendar:
+- when: JAN
+  title: Open Mic Night
+  note: Sign up for a five-minute slot
 order: 6
+draft: true
 ---
-About Resonance, what members do through the year, and how to join. The Gymkhana team writes this.
+The school choir, student bands, and a corner for making music on a laptop. Members perform at assemblies, Prayaas and the open mic, and record a few tracks every year.
+
+Singers, players and producers all welcome; auditions are friendly.

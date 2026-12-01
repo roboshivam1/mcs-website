@@ -1,7 +1,17 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: Beacon
 council: social
 tagline: Community service, charity outreach and social welfare.
+room: lighthouse
+motto: Show up.
+meets: Fortnightly, with drives on weekends
+where: Activity room
+who: Classes VIII to XII
+recruiting: open
 order: 12
+draft: true
 ---
-About Beacon, what members do through the year, and how to join. The Gymkhana team writes this.
+Book and clothes collections, visits and fundraisers for local causes the club chooses each year. Every drive is planned by students and approved by the club's mentor.
+
+Service hours count, but most members stay for the people they meet.

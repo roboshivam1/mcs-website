@@ -1,5 +1,18 @@
 # The Gymkhana's councils, in the order the site shows them. slug is what clubs use in their council field.
+# colour tags the council everywhere (tape, stickers, chips). secretary and mentor: "First name, class" / teacher.
 councils:
-  - {slug: sci-tech, name: Science & Tech, short: Sci & Tech, colour: "#233066"}
-  - {slug: cultural, name: Cultural, short: Cultural, colour: "#8E3822"}
-  - {slug: social, name: Social Impact, short: Social, colour: "#245C3A"}
+  - slug: sci-tech
+    name: Science & Tech
+    short: Sci & Tech
+    colour: "#2F4BA8"
+    line: Robots, code, space and startups. If you like taking things apart, start here.
+  - slug: cultural
+    name: Cultural
+    short: Cultural
+    colour: "#B4432A"
+    line: Stage, screen, sound and page. Dance, music, theatre, art, film and writing.
+  - slug: social
+    name: Social Impact
+    short: Social
+    colour: "#2E7347"
+    line: Debate, service and a greener campus. Making a difference, starting at school.

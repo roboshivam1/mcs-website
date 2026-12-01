@@ -2,6 +2,14 @@
 # council in people.yaml. mosaic: photo IDs for the top grid, the first one shown large.
 intro: "The Gymkhana is the student body of Malviya Convent School. {clubs} clubs in {councils} councils, led by a student President and Vice President, under the Principal and faculty mentors who approve every event."
 email: mcsgymkhana@gmail.com
+# Recruitment season: the banner shows across the Gymkhana between these dates.
+recruitment:
+  session: 2026-27
+  opens: 2026-11-25
+  closes: 2026-12-20
+  note: Applications close Sunday 20 December
+# WhatsApp number for the idea drop (council). Empty: the applications number below, or the school's.
+ideas_whatsapp: ""
 # WhatsApp number that club applications go to, with 91 in front. Empty: the school's number.
 whatsapp: ""
 mosaic: [G7, G8, G9, G10, G11]

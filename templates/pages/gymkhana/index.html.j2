@@ -1,4 +1,6 @@
 {% extends "gym/base.html.j2" %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-legacy.css') }}">{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gymkhana.js') }}" defer></script>{% endblock %}
 {% from "components/media.html.j2" import photo_slot %}
 {% set g = content.gymkhana %}
 {% set groups = content.council_clubs() %}

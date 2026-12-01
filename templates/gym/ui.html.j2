@@ -1,0 +1,59 @@
+{# Gymkhana noticeboard pieces. Everything on the board is paper: these macros pin it up. #}
+{% from "components/media.html.j2" import photo_slot %}
+
+{# A handwritten line: the council's scan when content/gymkhana/hand/<key>.png exists, the stand-in font until then. #}
+{% macro hand(key, text, cls="", size="") -%}
+{% if hand_scans.get(key) %}<img class="hand-img {{ cls }}" src="{{ hand_scans[key] }}" alt="{{ text }}"{% if size %} style="height: {{ size }}"{% endif %}>
+{%- else %}<span class="hand {{ cls }}"{% if size %} style="font-size: {{ size }}"{% endif %}>{{ text }}</span>{% endif %}
+{%- endmacro %}
+
+{# A piece of paper. kind: "" (cream), "grid", "kraft". fix: "tape", "pin", "corner" or none. Use with {% call %}. #}
+{% macro paper(seed, kind="", fix="tape", council="", cls="", tag="div", spread=2) -%}
+<{{ tag }} class="paper{% if kind == 'grid' %} grid-paper{% elif kind == 'kraft' %} kraft{% endif %} {{ cls }}" style="--tilt: {{ seed|tilt(spread) }}">
+{% if fix == "tape" %}<span class="tape{% if council %} t-{{ council }}{% endif %}" style="--x: {{ 28 + (seed|length * 7) % 40 }}%; --r: {{ seed|tilt(5) }}" aria-hidden="true"></span>{% elif fix == "pin" %}<span class="pin" aria-hidden="true"></span>{% elif fix == "corner" %}<span class="tape corner" aria-hidden="true"></span>{% endif %}
+{{ caller() }}
+</{{ tag }}>
+{%- endmacro %}
+
+{# A polaroid with a handwritten caption. #}
+{% macro polaroid(pid, caption="", seed="", href=none, cls="") -%}
+{% set s = seed or pid %}
+{% if href %}<a class="pola {{ cls }}" href="{{ href }}" style="--tilt: {{ s|tilt(5) }}">{% else %}<figure class="pola {{ cls }}" style="--tilt: {{ s|tilt(5) }}; margin: 0">{% endif %}
+{{ photo_slot(pid) }}{% if caption %}<span class="pola-cap">{{ caption }}</span>{% endif %}
+{% if href %}</a>{% else %}</figure>{% endif %}
+{%- endmacro %}
+
+{# A round sticker. colour: a council slug, "haldi", "red" or a hex. #}
+{% macro sticker(big, small="", colour="haldi", size=120, seed="", cls="") -%}
+{% set c = {"sci-tech": "var(--sci-tech)", "cultural": "var(--cultural)", "social": "var(--social)", "haldi": "var(--sticky)", "red": "var(--marker)"}.get(colour, colour) %}
+<span class="stk{% if colour == 'haldi' %} dark-text{% endif %} {{ cls }}" style="--c: {{ c }}; --s: {{ size }}px; --tilt: {{ (seed or big)|tilt(14) }}" aria-hidden="true">{{ big }}{% if small %}<small>{{ small }}</small>{% endif %}</span>
+{%- endmacro %}
+
+{# A torn-paper section heading with a marker underline that draws itself. #}
+{% macro torn(title, seed="", level=2) -%}
+<div class="torn" data-draw style="--tilt: {{ (seed or title)|tilt(2) }}">
+<h{{ level }}>{{ title }}</h{{ level }}>
+<svg class="scribble" viewBox="0 0 280 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 60 3, 120 14, 170 7 S 260 5, 277 9"/></svg>
+</div>
+{%- endmacro %}
+
+{% macro button(label, href, kind="", wa=none, number=none) -%}
+<a class="mk{% if kind %} {{ kind }}{% endif %}" href="{{ ('https://wa.me/' ~ (number or site.whatsapp.number) ~ '?text=' ~ (wa|urlencode)) if wa else href }}">{% if wa %}<span class="wa-icon" aria-hidden="true"></span>{% endif %}{{ label }}</a>
+{%- endmacro %}
+
+{% macro council_chip(council) -%}
+<span class="chip-c" style="--c: var(--{{ council.slug }})">{{ council.name }}</span>
+{%- endmacro %}
+
+{% macro recruit_status(club, closes=none) -%}
+<span class="status {{ club.recruiting }}">{{ {"open": "Recruiting" ~ (" till " ~ closes|datefmt('%-d %b') if closes else ""), "auditions": "Auditions", "full": "Full this term", "closed": "Not recruiting"}[club.recruiting] }}</span>
+{%- endmacro %}
+
+{# A club as a row: its room's swatch, name and line. #}
+{% macro club_row(club, line=true, status=false) -%}
+<a class="club-row" href="{{ club.url }}"><span class="room-swatch rs-{{ club.room }}" aria-hidden="true"></span><span style="flex: 1"><b>{{ club.name }}</b>{% if line %}<br><span>{{ club.tagline.rstrip('.') }}</span>{% endif %}</span>{% if status %}{{ recruit_status(club) }}{% endif %}</a>
+{%- endmacro %}
+
+{% macro draft_tag(item) -%}
+{% if item.draft and not production %}<span class="draft-tag" title="Written as a draft; the Gymkhana team is checking it">Draft</span>{% endif %}
+{%- endmacro %}

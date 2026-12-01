@@ -1,0 +1,165 @@
+/* MCS Gymkhana: the noticeboard. A dark pinboard; everything on it is paper someone pinned up.
+   Loaded only on /gymkhana/ pages. House rules: nothing perfectly straight, paper always casts a
+   shadow, one sticker per section. */
+
+@font-face { font-family: "Gym Hand"; src: url("../fonts/gym/caveat-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Gym Hand"; src: url("../fonts/gym/caveat-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Gym Mono"; src: url("../fonts/gym/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Gym Mono"; src: url("../fonts/gym/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+body.gym {
+  --board: #1A1612; --paper: #F4ECDD; --paper-2: #FBF7EE; --kraft: #CDB48F; --ink: #1A1612; --muted: #5E574E;
+  --tape: rgba(232, 180, 58, .72); --marker: #C2361F; --sticky: #F7D774; --line: #4A4038; --soft: #B9AE9C;
+  --sci-tech: #2F4BA8; --cultural: #B4432A; --social: #2E7347;
+  margin: 0; color: var(--paper); font-size: 17px;
+  background-color: var(--board);
+  background-image: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.4px), radial-gradient(rgba(0,0,0,.35) 1px, transparent 1.6px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px;
+}
+.gym a { color: inherit; }
+.gym a:hover { color: var(--sticky); }
+.gym .paper a, .gym .sticky a { color: var(--ink); }
+.gym .paper a:hover, .gym .sticky a:hover { color: var(--marker); }
+.gw { max-width: 1280px; margin: 0 auto; padding-inline: max(4vw, 18px); }
+.gsec { padding-block: clamp(36px, 5vw, 72px); }
+
+/* ---------- Type ---------- */
+.g-display { font-weight: 800; font-variation-settings: "wdth" 125; letter-spacing: -.03em; line-height: .86; font-size: clamp(60px, 9vw, 128px); margin: 0; }
+.g-title { font-weight: 800; font-variation-settings: "wdth" 125; line-height: .9; font-size: clamp(40px, 5.4vw, 72px); margin: 0; }
+.g-head { font-weight: 800; font-variation-settings: "wdth" 115; line-height: 1; font-size: clamp(26px, 2.6vw, 34px); margin: 0; }
+.hand { font-family: "Gym Hand", cursive; font-weight: 700; line-height: .95; }
+.hand-img { display: block; height: 1em; width: auto; }
+.mono { font: 600 12px/1.25 "Gym Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.g-lede { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: #E4DACB; max-width: 32em; }
+
+/* ---------- Paper ---------- */
+.paper { position: relative; background: var(--paper); color: var(--ink); border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 14px 28px -12px rgba(0,0,0,.6); transform: rotate(var(--tilt, 0deg)); }
+.grid-paper { background-color: var(--paper-2); background-image: linear-gradient(#D9E0F0 1px, transparent 1px), linear-gradient(90deg, #D9E0F0 1px, transparent 1px); background-size: 22px 22px; }
+.kraft { background-color: var(--kraft); background-image: radial-gradient(rgba(0,0,0,.08) 1px, transparent 1.5px); background-size: 6px 6px; }
+.sticky { position: relative; background: var(--sticky); color: var(--ink); box-shadow: 0 16px 24px -12px rgba(0,0,0,.7); transform: rotate(var(--tilt, 2deg)); }
+.pad { padding: clamp(18px, 2.2vw, 28px); }
+.pad-s { padding: 14px; }
+.muted { color: var(--muted); }
+
+/* tape and pins sit on the top edge of whatever paper they're inside */
+.tape { position: absolute; z-index: 2; top: -12px; left: var(--x, 40%); width: 96px; height: 26px; background: var(--tape); box-shadow: 0 1px 2px rgba(0,0,0,.2); transform: rotate(var(--r, -3deg)); pointer-events: none; }
+.tape.t-sci-tech { background: rgba(47,75,168,.72); } .tape.t-cultural { background: rgba(180,67,42,.72); } .tape.t-social { background: rgba(46,115,71,.72); }
+.tape.corner { top: -8px; left: -22px; width: 76px; --r: -32deg; }
+.pin { position: absolute; z-index: 2; top: -7px; left: var(--x, 50%); width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF8A73, #C2361F 60%, #7A1E10); box-shadow: 2px 4px 4px rgba(0,0,0,.45); pointer-events: none; }
+
+/* polaroids */
+.pola { position: relative; display: block; background: #fff; padding: 10px 10px 40px; box-shadow: 0 14px 26px -10px rgba(0,0,0,.7); transform: rotate(var(--tilt, 0deg)); color: var(--ink); text-decoration: none; }
+.pola .slot { border-radius: 0; }
+.pola-cap { position: absolute; left: 12px; right: 12px; bottom: 6px; font-family: "Gym Hand", cursive; font-weight: 700; font-size: 23px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gym .ph { color: #5E574E; background: repeating-linear-gradient(135deg, #D9CFBE 0 12px, #CFC4B1 12px 24px); }
+
+/* stickers: round, die-cut white edge */
+.stk { display: inline-grid; place-items: center; width: var(--s, 120px); height: var(--s, 120px); border-radius: 50%; border: 5px solid #fff; box-shadow: 0 6px 12px -4px rgba(0,0,0,.6); background: var(--c, var(--sticky)); color: #fff; font-weight: 800; text-align: center; line-height: .95; transform: rotate(var(--tilt, -10deg)); font-size: calc(var(--s, 120px) * .2); flex: none; }
+.stk small { display: block; font-size: .5em; letter-spacing: .06em; }
+.stk.dark-text { color: var(--ink); }
+
+/* rubber stamp */
+.stamp { display: inline-grid; place-items: center; padding: 10px 18px; border: 4px solid var(--marker); border-radius: 10px; color: var(--marker); font: 700 24px/1 "Gym Mono", monospace; letter-spacing: .08em; text-transform: uppercase; transform: rotate(var(--tilt, -12deg)); opacity: .9; }
+
+/* torn-paper section heading with a marker underline drawn on scroll */
+.torn { position: relative; display: inline-block; background: var(--paper); color: var(--ink); padding: 16px 30px 14px; clip-path: polygon(0 6%, 8% 0, 18% 4%, 30% 0, 44% 3%, 58% 0, 72% 4%, 86% 0, 100% 3%, 100% 100%, 0 100%); transform: rotate(var(--tilt, -1deg)); margin-bottom: clamp(18px, 2.4vw, 30px); }
+.torn h2 { font-weight: 800; font-variation-settings: "wdth" 120; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; margin: 0; }
+.scribble { display: block; width: 100%; max-width: 280px; height: 16px; }
+.scribble path { stroke: var(--marker); stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 0; }
+.js:not(.lite) .scribble path { stroke-dashoffset: 320; transition: stroke-dashoffset .8s cubic-bezier(.6, 0, .3, 1) .2s; }
+.js:not(.lite) .drawn .scribble path { stroke-dashoffset: 0; }
+
+/* ---------- Buttons and chips ---------- */
+.mk { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: .14em 22px 0; border-radius: 999px; font: inherit; font-weight: 800; font-size: 17px; line-height: 1; text-decoration: none; border: 2.5px solid var(--ink); background: var(--sticky); color: var(--ink) !important; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s; white-space: nowrap; }
+@supports (text-box: trim-both cap alphabetic) { .mk { text-box: trim-both cap alphabetic; padding-top: 0; } }
+.mk:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.mk:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.mk.paper-btn { background: var(--paper); }
+.mk.ink { background: var(--ink); color: var(--paper) !important; box-shadow: 3px 3px 0 var(--sticky); border-color: var(--ink); }
+.mk.on-dark { border-color: var(--paper); box-shadow: 3px 3px 0 var(--paper); }
+.mk .wa-icon { width: 18px; height: 18px; }
+.chip-c { display: inline-flex; align-items: center; min-height: 32px; padding: .14em 12px 0; border-radius: 999px; font-weight: 700; font-size: 14px; line-height: 1; color: #fff; background: var(--c, var(--sci-tech)); }
+@supports (text-box: trim-both cap alphabetic) { .chip-c { text-box: trim-both cap alphabetic; padding-top: 0; } }
+.status { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 "Gym Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.status.open { color: #3E9B5E; } .status.auditions { color: #C98A1E; } .status.full, .status.closed { color: var(--soft); }
+.paper .status.open, .sticky .status.open { color: var(--social); } .paper .status.auditions { color: #8A5A08; } .paper .status.full, .paper .status.closed { color: var(--muted); }
+
+/* ---------- A club as a small tile: its room's colours in a square ---------- */
+.room-swatch { width: 52px; height: 52px; border-radius: 6px; flex: none; display: grid; place-items: center; font: 600 16px/1 "Gym Mono", monospace; overflow: hidden; position: relative; }
+.rs-blueprint { background: #1F4FA0; background-image: linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px); background-size: 10px 10px; }
+.rs-terminal { background: #0E110E; color: #7CF08A; }
+.rs-terminal::after { content: ">_"; }
+.rs-night-sky { background: #0A1030 radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 12px 12px; }
+.rs-ledger { background: #F2F5EC linear-gradient(#C9DCC0 1px, transparent 1px) 0 0 / 100% 10px; box-shadow: inset 0 0 0 1px #C9DCC0; }
+.rs-dance-floor { background: #120A1C; box-shadow: inset 0 0 0 4px #FF38AA; }
+.rs-vinyl { background: #F06A2B; }
+.rs-vinyl::after { content: ""; width: 30px; height: 30px; border-radius: 50%; background: repeating-radial-gradient(#1A1612 0 2px, #2A231C 2px 4px); }
+.rs-curtains { background: repeating-linear-gradient(90deg, #7A0F1B 0 6px, #5B0A14 6px 12px); }
+.rs-paint { background: conic-gradient(#2F55A4, #E2A62C, #C2361F, #2F55A4); }
+.rs-film { background: #111; box-shadow: inset 0 0 0 3px #FF4D3D; }
+.rs-book { background: #FBF5E6; box-shadow: inset 0 0 0 1px #CFC4B1; color: #B4432A; font: italic 600 26px/1 "Source Serif 4", Georgia, serif; }
+.rs-book::after { content: "Aa"; font-size: 18px; }
+.rs-kraft-leaves { background: #CDB48F; }
+.rs-kraft-leaves::after { content: ""; width: 22px; height: 36px; border-radius: 100% 0; background: #2E7347; transform: rotate(30deg); }
+.rs-lighthouse { background: linear-gradient(#0D2A36, #134552); box-shadow: inset 0 -16px 0 -10px #FFE28C; }
+.rs-podium { background: #172241; box-shadow: inset 0 -6px 0 #E6C27A; }
+.rs-plain { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+
+.club-row { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); padding: 4px 0; }
+.club-row b { font-size: 20px; line-height: 1.1; }
+.club-row span span { color: var(--muted); font-size: 15px; }
+.club-row:hover b { color: var(--marker); }
+
+/* ---------- Header, menu, recruitment strip ---------- */
+.gh { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-block: 20px; }
+.gh-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; }
+.gh-brand b { display: block; font-weight: 800; font-variation-settings: "wdth" 125; font-size: 23px; line-height: 1; }
+.gh-brand small { display: block; margin-top: 3px; }
+.gh-logo { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; transform: rotate(-8deg); box-shadow: 0 6px 12px -4px rgba(0,0,0,.6); flex: none; }
+.gh-logo .slot { width: 100%; height: 100%; aspect-ratio: 1; }
+.gh-logo .ph { font-size: 0; padding: 0; }
+.gh-logo .ph::after { content: "G"; font: 800 26px/1 "Anek Devanagari", sans-serif; color: var(--ink); }
+.gh-logo .ph svg, .gh-logo .ph span, .gh-logo .ph small { display: none; }
+.gh-nav { display: flex; flex-wrap: wrap; gap: 6px 24px; font-weight: 600; font-size: 17px; }
+.gh-nav a { text-decoration: none; padding: 6px 0; }
+.gh-nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--sticky); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.gh-menu { display: none; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--paper); background: none; color: var(--paper); place-items: center; cursor: pointer; }
+.gh-menu svg { display: block; }
+@media (max-width: 860px) {
+  .gh { gap: 8px; padding-block: 14px; flex-wrap: nowrap; }
+  .gh-brand { gap: 8px; min-width: 0; }
+  .gh-brand b { font-size: 17px; white-space: nowrap; }
+  .gh-brand small { display: none; }
+  .gh-logo { width: 44px; height: 44px; border-width: 3px; }
+  .gh .mk { min-height: 42px; padding-inline: 13px; font-size: 14px; box-shadow: 2px 2px 0 var(--ink); }
+  .gh-menu { display: grid; }
+  .gh-nav { display: none; position: fixed; inset: 72px 12px auto 12px; z-index: 50; flex-direction: column; gap: 0; padding: 18px 22px; background: var(--paper); color: var(--ink); border-radius: 4px; box-shadow: 0 24px 40px -10px rgba(0,0,0,.8); transform: rotate(-.6deg); }
+  .gh-nav a { padding: 12px 0; font-size: 22px; font-weight: 800; border-bottom: 1px dashed #CFC4B1; }
+  .gh-nav a:last-child { border: 0; }
+  body.gnav-open .gh-nav { display: flex; }
+}
+.recruit { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: center; justify-content: space-between; padding: 12px 22px; margin-block: 4px 8px; --tilt: -.5deg; }
+.recruit a { font-weight: 800; }
+
+/* ---------- Footer ---------- */
+.gf { border-top: 2px dashed var(--line); margin-top: clamp(24px, 4vw, 48px); padding-block: 26px 44px; display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; align-items: center; color: var(--soft); font-size: 15px; }
+.gf a { color: var(--paper); }
+.gf .lite-toggle { color: var(--soft); }
+.gf-made { font-weight: 700; }
+
+/* ---------- Draft marker (preview builds only) ---------- */
+.draft-tag { position: absolute; z-index: 3; top: 10px; right: 10px; font: 600 11px/1 "Gym Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--marker); border: 2px solid var(--marker); border-radius: 4px; padding: 4px 6px; transform: rotate(4deg); background: rgba(244,236,221,.9); }
+
+/* ---------- Lite mode keeps the paper but drops the tilt ---------- */
+.lite .paper, .lite .sticky, .lite .pola, .lite .torn, .lite .stk { transform: none; }
+@media (prefers-reduced-motion: reduce) { .mk { transition: none; } }
+
+/* ---------- Forms on paper: a line to write on ---------- */
+.gline { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; font-weight: 700; font-size: 15px; }
+.gline input, .gline textarea, .gline select { min-height: 46px; border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 0; background: transparent; font: 500 24px/1.2 "Gym Hand", cursive; color: var(--ink); padding: 4px 4px 2px; }
+.gline textarea { min-height: 90px; resize: vertical; }
+.gline input:focus, .gline textarea:focus, .gline select:focus { outline: none; border-bottom-color: var(--marker); background: rgba(255,255,255,.4); }
+.gline.bad input, .gline.bad textarea { border-bottom-color: var(--marker); }
+.gline .err { font: 600 13px/1.3 "Anek Devanagari", sans-serif; color: var(--marker); }
+.gym .gh-brand, .gym .gh-brand:hover { color: var(--paper); }

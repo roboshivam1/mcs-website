@@ -223,22 +223,56 @@ class Event(Model):
 
 # ----------------------------------------------------------------------------- gymkhana
 
+HEX = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+
+# The 13 club "rooms": the style of the top of each club's page. A new club picks one, or "plain".
+ROOMS = ("blueprint", "terminal", "night-sky", "ledger", "dance-floor", "vinyl", "curtains", "paint",
+         "film", "book", "kraft-leaves", "lighthouse", "podium", "plain")
+
+
 class Council(Model):
     slug: Slug
     name: Short
     short: Short
-    colour: Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+    colour: HEX
+    line: str = ""                     # one line about the council, for the About page and club lists
+    secretary: str | None = None       # "First name, class"
+    mentor: str | None = None
+
+
+class Trophy(Model):
+    title: Short                       # "Winners", "Best design"
+    event: Short                       # "Inter-school RoboRace"
+    year: int = Field(ge=2000, le=2100)
+    medal: Literal["gold", "silver", "bronze", "award"] = "award"
+
+
+class ClubDate(Model):
+    when: Short                        # "19 DEC", "JAN", "Every term"
+    title: Short
+    note: str = ""
 
 
 class Club(Model):
     name: Short
     council: Slug
     tagline: Annotated[str, StringConstraints(max_length=140)]
+    room: Literal[ROOMS] = "plain"     # the style of the top of the club's page
+    motto: str | None = None
     photo: str | None = None          # a photo ID from photos.yaml
     instagram: str | None = None
-    meets: str | None = None
-    captains: list[str] = []
+    meets: str | None = None           # "Tue and Thu, after school"
+    where: str | None = None           # "Robotics lab"
+    who: str | None = None             # "Classes VI to XII"
+    who_note: str | None = None        # "No experience needed"
+    captains: list[str] = []           # "First name, class"
+    mentor: str | None = None
+    members: int | None = Field(default=None, ge=0)
+    recruiting: Literal["open", "auditions", "full", "closed"] = "closed"
+    trophies: list[Trophy] = []
+    calendar: list[ClubDate] = []
     order: int = 100
+    draft: bool = False                # written by us, waiting for the club to check
     sample: bool = False
     slug: str = ""
     body: str = ""
@@ -520,9 +554,21 @@ class GymEvent(Model):
         return dt.date(int(y), int(m), 1).strftime("%B %Y")
 
 
+class Recruitment(Model):
+    opens: dt.date
+    closes: dt.date
+    session: str
+    note: str = ""
+
+    def open_on(self, day: dt.date) -> bool:
+        return self.opens <= day <= self.closes
+
+
 class GymkhanaPage(Model):
     intro: str
     email: str
+    recruitment: Recruitment | None = None
+    ideas_whatsapp: Annotated[str, StringConstraints(pattern=r"^(91[6-9]\d{9})?$")] = ""  # idea drop; empty: whatsapp below
     whatsapp: Annotated[str, StringConstraints(pattern=r"^(91[6-9]\d{9})?$")] = ""
     instagram: str | None = None
     mosaic: list[str] = Field(min_length=1, max_length=5)  # photo IDs, the first one large
@@ -619,6 +665,7 @@ class Content:
     careers: CareersPage | None = None
     parents: ParentsPage | None = None
     hidden_samples: int = 0
+    drafts: list[str] = field(default_factory=list)
 
     # ---- views the templates use
     def notice(self, slug: str) -> Notice:
@@ -703,6 +750,13 @@ class Content:
 
     def council_of(self, club: Club) -> Council:
         return next(c for c in self.councils if c.slug == club.council)
+
+    def recruiting_now(self, day: dt.date) -> bool:
+        g = self.gymkhana
+        return bool(g and g.recruitment and g.recruitment.open_on(day))
+
+    def open_clubs(self) -> list[Club]:
+        return [k for k in self.clubs if k.recruiting in ("open", "auditions")]
 
     def council_clubs(self) -> list[tuple[Council, list[Club]]]:
         return [(c, [k for k in self.clubs if k.council == c.slug]) for c in self.councils]
@@ -1023,4 +1077,5 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if ld.problems:
         raise ContentError(ld.problems)
     c.hidden_samples = ld.hidden
+    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft]
     return c

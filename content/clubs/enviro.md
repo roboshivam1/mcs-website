@@ -1,7 +1,17 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: Enviro
 council: social
 tagline: Environmental awareness, recycling drives and gardening.
+room: kraft-leaves
+motto: Leave it greener.
+meets: Saturday mornings
+where: School garden
+who: Classes III to XII
+recruiting: open
 order: 11
+draft: true
 ---
-About Enviro, what members do through the year, and how to join. The Gymkhana team writes this.
+Gardening, recycling drives and the Campus Green Drive. Members look after the school garden, run the paper and plastic collection, and keep count of what it all adds up to.
+
+The numbers on the home page come from Enviro's own tally.

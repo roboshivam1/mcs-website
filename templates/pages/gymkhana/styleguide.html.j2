@@ -1,0 +1,78 @@
+{% extends "gym/base.html.j2" %}
+{% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, council_chip, recruit_status, club_row, draft_tag %}
+{% block title %}Gymkhana styleguide · {{ site.name }}{% endblock %}
+{% block head %}{{ super() }}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% set kinetic = content.club("kinetic") %}
+{% block main %}
+<div class="gw">
+
+<section class="gsec" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; align-items: end">
+<div><span class="mono" style="color: var(--sticky)">Gymkhana · the look</span><h1 class="g-title" style="margin-top: 10px; font-size: clamp(52px, 7vw, 96px)">The noticeboard.</h1></div>
+<p class="g-lede">Every piece of the Gymkhana pages, pinned up in one place. Pages from batch 2 onward are built only from these. Labels show the macro in <code>templates/gym/ui.html.j2</code>.</p>
+</section>
+
+<section class="gsec" style="padding-top: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 36px; align-items: start">
+
+{% call paper("colour") %}<div class="pad">
+<span class="mono muted">Colour</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+{% for name, v, hex in [("Board", "--board", "#1A1612"), ("Paper", "--paper", "#F4ECDD"), ("Tape", "--sticky", "#F7D774"), ("Marker", "--marker", "#C2361F"), ("Kraft", "--kraft", "#CDB48F"), ("Sci & Tech", "--sci-tech", "#2F4BA8"), ("Cultural", "--cultural", "#B4432A"), ("Social", "--social", "#2E7347")] %}
+<div><div style="height: 56px; border-radius: 6px; background: var({{ v }}); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12)"></div><b style="display: block; margin-top: 6px; font-size: 15px">{{ name }}</b><span class="mono muted">{{ hex }}</span></div>
+{% endfor %}
+</div>
+</div>{% endcall %}
+
+{% call paper("type", kind="grid", fix="pin") %}<div class="pad">
+<span class="mono muted">Type · hand(key, text)</span>
+<div style="font-weight: 800; font-variation-settings: 'wdth' 125; font-size: 60px; line-height: .9; letter-spacing: -.02em; margin-top: 14px">Run by students.</div>
+<div style="margin-top: 10px; color: var(--sci-tech)">{{ hand("guided", "Guided by teachers.", size="46px") }}</div>
+<p style="margin: 14px 0 0; line-height: 1.55">The handwriting is a stand-in font until the council's own writing is scanned: save <code>content/gymkhana/hand/guided.png</code> and it replaces this line.</p>
+<p class="mono" style="margin-top: 12px">Labels · typewriter caps</p>
+</div>{% endcall %}
+
+<div style="display: flex; flex-direction: column; gap: 30px">
+{% call paper("buttons", fix="corner") %}<div class="pad">
+<span class="mono muted">button(label, href, kind) · council_chip · recruit_status</span>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px">{{ button("Join a club", "#") }}{{ button("What's on", "#", "paper-btn") }}{{ button("Send on WhatsApp", "#", "ink", wa="Hello") }}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; align-items: center">{% for c in content.councils %}{{ council_chip(c) }}{% endfor %}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px">{% for k in content.clubs if k.slug in ["kinetic", "pulse", "voicefloor", "venture"] %}{{ recruit_status(k, content.gymkhana.recruitment.closes if k.recruiting == "open" else none) }}{% endfor %}</div>
+</div>{% endcall %}
+<div class="sticky pad" style="--tilt: 2.5deg; max-width: 340px"><span class="pin" aria-hidden="true"></span><span class="mono">Sticky note · .sticky</span><p class="hand" style="font-size: 32px; margin: 10px 0 0">RoboWars sign-ups close Friday!!</p></div>
+</div>
+</section>
+
+<section class="gsec" style="padding-top: 0">
+{{ torn("torn(title): section headings") }}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; align-items: start">
+{{ polaroid("G7", "VoiceFloor, day 2") }}
+{{ polaroid("G8", "it moved!!", href="#") }}
+<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center; justify-content: center; padding-top: 20px">{{ sticker("13", "CLUBS", "sci-tech", 130) }}{{ sticker("RUN BY", "STUDENTS", "haldi", 110) }}{{ sticker("NEW", "", "red", 80) }}</div>
+<div style="display: grid; place-items: center; padding-top: 30px"><span class="stamp">Approved</span><span class="mono" style="margin-top: 10px; color: var(--soft)">.stamp · faculty mentor</span></div>
+</div>
+</section>
+
+<section class="gsec" style="padding-top: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 36px; align-items: start">
+{% for c, clubs in content.council_clubs() %}
+{% call paper(c.slug, council=c.slug) %}<div class="pad">
+<span class="mono" style="color: var(--{{ c.slug }})">club_row(club, status=true)</span>
+<b class="g-head" style="display: block; margin: 6px 0 12px">{{ c.name }}</b>
+<div style="display: flex; flex-direction: column; gap: 8px">{% for k in clubs %}{{ club_row(k, status=true) }}{% endfor %}</div>
+</div>{% endcall %}
+{% endfor %}
+</section>
+
+<section class="gsec" style="padding-top: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 36px; align-items: start">
+{% call paper("form", kind="grid", fix="pin") %}<div class="pad">
+<span class="mono muted">Form on grid paper · .gfield</span>
+<label class="gline">Your name<input name="sg-name" autocomplete="name" placeholder="Kabir"></label>
+<label class="gline">Class and section<input name="sg-class" placeholder="X A"></label>
+<div style="margin-top: 18px">{{ button("Send on WhatsApp", "#", wa="Hello") }}</div>
+</div>{% endcall %}
+{% call paper("draft") %}<div class="pad" style="position: relative">{{ draft_tag(kinetic) }}
+<span class="mono muted">draft_tag(item) · preview only</span>
+<b class="g-head" style="display: block; margin: 8px 0">{{ kinetic.name }}</b>
+<p style="margin: 0; line-height: 1.55">Content we wrote for the Gymkhana team carries <code>draft: true</code>. On the preview site it wears this tag; the build lists every draft still waiting, so nothing unchecked goes live unnoticed.</p>
+</div>{% endcall %}
+</section>
+</div>
+{% endblock %}

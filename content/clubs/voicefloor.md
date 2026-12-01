@@ -1,8 +1,18 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: VoiceFloor
 council: social
 tagline: Debate, Model United Nations and public policy.
-order: 13
+room: podium
+motto: The floor is yours.
 photo: P10
+meets: Wednesday, after school
+where: Seminar room
+who: Classes VIII to XII
+recruiting: full
+order: 13
+draft: true
 ---
-About VoiceFloor, what members do through the year, and how to join. The Gymkhana team writes this.
+Parliamentary debate, Model United Nations and a motion of the month that anyone at school can weigh in on. VoiceFloor runs the school's MUN and sends delegations to others.
+
+Shy speakers are welcome. Most of our best started that way.

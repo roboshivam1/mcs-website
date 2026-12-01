@@ -1,7 +1,17 @@
 ---
+# Draft written for the Gymkhana team to check. Fix anything wrong, then set draft: false.
 name: Venture
 council: sci-tech
 tagline: Business strategy, startups and financial literacy.
+room: ledger
+motto: Start small. Start anyway.
+meets: Monday, after school
+where: Commerce room
+who: Classes IX to XII
+recruiting: closed
 order: 4
+draft: true
 ---
-About Venture, what members do through the year, and how to join. The Gymkhana team writes this.
+Case studies, pitch practice and money basics: budgets, interest, how a business actually earns. Every year ends with a pitch day where teams present an idea to a panel.
+
+Good for future founders, and for anyone who wants to understand where money goes.

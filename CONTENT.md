@@ -54,3 +54,17 @@ that date. Pin one or two at a time.
 
 `SITE_TODAY=2026-12-25 python build.py serve` builds the site as it will look on that day: which notices
 are new, whether school is open, what's coming up. The live site rebuilds itself every night at 00:05.
+
+## The Gymkhana (for the Gymkhana team)
+
+| To change | Edit | Notes |
+|---|---|---|
+| A club's page | `clubs/<club>.md` | Details on top (meets, who can join, captains, mentor, recruiting, trophies, calendar), the club's own words below |
+| Which style a club's page uses | `room:` in its file | One of blueprint, terminal, night-sky, ledger, dance-floor, vinyl, curtains, paint, film, book, kraft-leaves, lighthouse, podium, plain |
+| Recruiting or not | `recruiting:` in its file | open, auditions, full or closed |
+| The councils | `councils.yaml` | Name, colour, one line, secretary, mentor |
+| Recruitment season | `pages/gymkhana.yaml` → `recruitment` | The banner shows between `opens` and `closes` |
+| The council's handwriting | `gymkhana/hand/<key>.png` | Replaces the stand-in handwriting wherever that key is used |
+
+Club files we wrote ourselves carry `draft: true`. On the preview site they wear a red "Draft" tag, and every build lists
+the drafts still waiting. When a club has checked its page, set `draft: false`.
