@@ -3,6 +3,7 @@
 name: Canvas
 council: cultural
 tagline: Fine arts, sketching, painting and craft exhibitions.
+short: art and craft
 room: paint
 motto: Make a mess, then make it work.
 meets: Thursday, after school

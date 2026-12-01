@@ -3,6 +3,7 @@
 name: Beacon
 council: social
 tagline: Community service, charity outreach and social welfare.
+short: service and outreach
 room: lighthouse
 motto: Show up.
 meets: Fortnightly, with drives on weekends

@@ -3,6 +3,7 @@
 name: Venture
 council: sci-tech
 tagline: Business strategy, startups and financial literacy.
+short: startups and money
 room: ledger
 motto: Start small. Start anyway.
 meets: Monday, after school

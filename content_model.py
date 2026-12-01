@@ -7,6 +7,7 @@ file, so a typo in one notice never produces a half-built site.
     notices/   one Markdown file per notice: YYYY-MM-DD-short-name.md, details on top, text below
     events.yaml       the school calendar: events, holidays, breaks, PTMs, exams
     clubs/     one Markdown file per Gymkhana club
+    gymkhana/events/  one Markdown file per Gymkhana event
     councils.yaml     the three Gymkhana councils, in display order
     people.yaml       leadership (with their messages in messages/) and the Gymkhana council
     albums/    one folder per album: album.yaml plus the photos
@@ -247,6 +248,9 @@ class Trophy(Model):
     medal: Literal["gold", "silver", "bronze", "award"] = "award"
 
 
+ROMAN_N = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12}
+
+
 class ClubDate(Model):
     when: Short                        # "19 DEC", "JAN", "Every term"
     title: Short
@@ -257,6 +261,7 @@ class Club(Model):
     name: Short
     council: Slug
     tagline: Annotated[str, StringConstraints(max_length=140)]
+    short: Annotated[str, StringConstraints(max_length=40)] | None = None  # "robots and engineering", for small lists
     room: Literal[ROOMS] = "plain"     # the style of the top of the club's page
     motto: str | None = None
     photo: str | None = None          # a photo ID from photos.yaml
@@ -280,6 +285,14 @@ class Club(Model):
     @property
     def url(self) -> str:
         return f"/gymkhana/clubs/{self.slug}/"
+
+    @property
+    def grades(self) -> tuple[int, int]:
+        """The classes who can join, read from `who` ("Classes VI to XII"). (1, 12) when it names none."""
+        found = [ROMAN_N[r] for r in re.findall(r"\b(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\b", self.who or "")]
+        if not found:
+            return (1, 12)
+        return (min(found), max(found)) if len(found) > 1 else (found[0], 12)
 
 
 # ----------------------------------------------------------------------------- people
@@ -540,18 +553,52 @@ class KidsZonePage(Model):
     branches: list[KzBranch] = Field(min_length=1)
 
 
-class GymEvent(Model):
+class ClubEvent(Model):
+    """One Gymkhana event: a file in content/gymkhana/events/. Upcoming ones count down on the home page."""
     title: Short
-    club: Slug
-    month: Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}$")]
+    club: Slug | None = None           # the club running it; empty for the whole Gymkhana
+    date: dt.date
+    ends: dt.date | None = None        # last day, for events over several days
+    time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")] | None = None  # "10:00", 24-hour
+    where: str | None = None
+    summary: Annotated[str, StringConstraints(max_length=160)] = ""
     photo: str | None = None
-    summary: str = ""
+    signup: Literal["none", "team", "solo"] = "none"   # team or solo: a sign-up button that writes a WhatsApp message
+    team_size: int | None = Field(default=None, ge=2, le=20)
+    month_only: bool = False           # old events where only the month is known
+    draft: bool = False
     sample: bool = False
+    slug: str = ""
+    body: str = ""
 
     @property
-    def month_label(self) -> str:
-        y, m = self.month.split("-")
-        return dt.date(int(y), int(m), 1).strftime("%B %Y")
+    def last(self) -> dt.date:
+        return self.ends or self.date
+
+    @property
+    def starts_at(self) -> str:
+        """ISO time in India, for the countdown."""
+        return f"{self.date.isoformat()}T{self.time or '09:00'}:00+05:30"
+
+    def countdown(self, day: dt.date) -> tuple[int, int, int]:
+        """Days, hours and minutes from the start of `day` (India) to the start. The page's script keeps it live."""
+        h, m = map(int, (self.time or "09:00").split(":"))
+        mins = max(0, (self.date - day).days * 1440 + h * 60 + m)
+        return mins // 1440, mins % 1440 // 60, mins % 60
+
+    @property
+    def when_label(self) -> str:
+        if self.month_only:
+            return self.date.strftime("%B %Y")
+        d = self.date.strftime("%a %-d %B")
+        if self.ends and self.ends != self.date:
+            d += " to " + self.ends.strftime("%a %-d %B")
+        return d
+
+
+class Polaroid(Model):
+    photo: str
+    caption: Annotated[str, StringConstraints(max_length=28)] = ""
 
 
 class Recruitment(Model):
@@ -571,8 +618,7 @@ class GymkhanaPage(Model):
     ideas_whatsapp: Annotated[str, StringConstraints(pattern=r"^(91[6-9]\d{9})?$")] = ""  # idea drop; empty: whatsapp below
     whatsapp: Annotated[str, StringConstraints(pattern=r"^(91[6-9]\d{9})?$")] = ""
     instagram: str | None = None
-    mosaic: list[str] = Field(min_length=1, max_length=5)  # photo IDs, the first one large
-    events: list[GymEvent] = []
+    mosaic: list[Polaroid] = Field(min_length=1, max_length=4)  # the polaroids pinned beside the home headline
     max_clubs: int = Field(default=2, ge=1, le=4)
 
 
@@ -648,6 +694,7 @@ class Content:
     events: list[Event] = field(default_factory=list)
     councils: list[Council] = field(default_factory=list)
     clubs: list[Club] = field(default_factory=list)
+    gym_events: list[ClubEvent] = field(default_factory=list)
     people: People | None = None
     albums: list[Album] = field(default_factory=list)
     results: list[YearResult] = field(default_factory=list)
@@ -757,6 +804,15 @@ class Content:
 
     def open_clubs(self) -> list[Club]:
         return [k for k in self.clubs if k.recruiting in ("open", "auditions")]
+
+    def gym_upcoming(self, day: dt.date) -> list[ClubEvent]:
+        return [e for e in self.gym_events if e.last >= day and not e.month_only]
+
+    def gym_past(self, day: dt.date) -> list[ClubEvent]:
+        return [e for e in reversed(self.gym_events) if e.last < day or e.month_only]
+
+    def club_or_none(self, slug: str | None) -> Club | None:
+        return next((k for k in self.clubs if k.slug == slug), None)
 
     def council_clubs(self) -> list[tuple[Council, list[Club]]]:
         return [(c, [k for k in self.clubs if k.council == c.slug]) for c in self.councils]
@@ -916,6 +972,23 @@ class Loader:
                 out.append(c)
         return sorted(out, key=lambda c: (c.order, c.name))
 
+    def gym_events(self, clubs: set[str]) -> list[ClubEvent]:
+        out = []
+        for f, meta, body in self.markdown_files("gymkhana/events"):
+            e = self.build(ClubEvent, meta, f)
+            if e is None:
+                continue
+            if e.club and e.club not in clubs:
+                self.problem(f, f"club {e.club!r} isn't a file in clubs/ (use the file name without .md, or leave it out for the whole Gymkhana)")
+                continue
+            if e.ends and e.ends < e.date:
+                self.problem(f, "ends is before date")
+                continue
+            e.slug, e.body = f.stem, markdown(body) if body else ""
+            if self.keep(e):
+                out.append(e)
+        return sorted(out, key=lambda e: (e.date, e.time or "", e.title))
+
     def people(self) -> People | None:
         f = self.root / "people.yaml"
         p = self.build(People, self.yaml_file("people.yaml", {}), f)
@@ -1012,6 +1085,7 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     c.events = ld.events({n.slug for n in c.notices} | {p.stem for p in (root / "notices").glob("*.md")})
     c.councils = ld.councils()
     c.clubs = ld.clubs({x.slug for x in c.councils})
+    c.gym_events = ld.gym_events({k.slug for k in c.clubs})
     c.people = ld.people()
     c.albums = ld.albums(out_dir)
     c.results = ld.results()
@@ -1032,15 +1106,6 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
         before = len(c.careers.openings)
         c.careers.openings = [o for o in c.careers.openings if not o.sample]
         ld.hidden += before - len(c.careers.openings)
-    if c.gymkhana:
-        clubs = {k.slug for k in c.clubs}
-        for e in c.gymkhana.events:
-            if e.club not in clubs:
-                ld.problem("content/pages/gymkhana.yaml", f"{e.title}: club {e.club!r} isn't a file in clubs/")
-        if production:
-            before = len(c.gymkhana.events)
-            c.gymkhana.events = [e for e in c.gymkhana.events if not e.sample]
-            ld.hidden += before - len(c.gymkhana.events)
     if c.kidszone:
         for l in c.kidszone.letters:
             if l.audio and not (root / "kids-zone" / "audio" / l.audio).exists():
@@ -1068,8 +1133,8 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if c.learning:
         refs += [("pages/learning.yaml", st.title, st.photo) for st in c.learning.stages]
     if c.gymkhana:
-        refs += [("pages/gymkhana.yaml", "mosaic", pid) for pid in c.gymkhana.mosaic]
-        refs += [("pages/gymkhana.yaml", e.title, e.photo) for e in c.gymkhana.events]
+        refs += [("pages/gymkhana.yaml", "mosaic", m.photo) for m in c.gymkhana.mosaic]
+    refs += [(f"gymkhana/events/{e.slug}.md", e.title, e.photo) for e in c.gym_events]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")
@@ -1077,5 +1142,5 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     if ld.problems:
         raise ContentError(ld.problems)
     c.hidden_samples = ld.hidden
-    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft]
+    c.drafts = [f"clubs/{k.slug}.md" for k in c.clubs if k.draft] + [f"gymkhana/events/{e.slug}.md" for e in c.gym_events if e.draft]
     return c

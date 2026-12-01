@@ -3,6 +3,7 @@
 name: Kinetic
 council: sci-tech
 tagline: Robotics, automation and mechanical engineering projects.
+short: robots and engineering
 room: blueprint
 motto: Break it, fix it, write down why.
 photo: P5

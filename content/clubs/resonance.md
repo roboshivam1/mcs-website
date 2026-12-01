@@ -3,6 +3,7 @@
 name: Resonance
 council: cultural
 tagline: Bands, choirs and music production.
+short: bands, choirs, production
 room: vinyl
 motto: Louder, but in tune.
 meets: Tuesday and Friday, after school

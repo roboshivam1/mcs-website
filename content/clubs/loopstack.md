@@ -3,6 +3,7 @@
 name: LoopStack
 council: sci-tech
 tagline: Competitive programming, app development and web design.
+short: code, apps, the web
 room: terminal
 motto: It works on my machine.
 meets: Wednesday and Friday, after school

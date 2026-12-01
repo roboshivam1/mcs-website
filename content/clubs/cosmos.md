@@ -3,6 +3,7 @@
 name: Cosmos
 council: sci-tech
 tagline: Astronomy, astrophysics and stargazing sessions.
+short: stars and space
 room: night-sky
 motto: Look up.
 meets: Saturday, once a fortnight

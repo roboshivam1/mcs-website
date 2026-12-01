@@ -1,83 +1,124 @@
 {% extends "gym/base.html.j2" %}
-{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-legacy.css') }}">{% endblock %}
-{% block gym_js %}<script src="{{ asset('js/gymkhana.js') }}" defer></script>{% endblock %}
 {% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, cover, countdown, recruit_status, draft_tag %}
 {% set g = content.gymkhana %}
 {% set groups = content.council_clubs() %}
+{% set upcoming = content.gym_upcoming(today) %}
+{% set wa = g.whatsapp or site.whatsapp.number %}
+{% set count_words = {1: "One council", 2: "Two councils", 3: "Three councils", 4: "Four councils", 5: "Five councils"} %}
 {% block title %}Gymkhana · {{ site.name }}{% endblock %}
 {% block description %}The MCS Gymkhana: the student body of {{ site.name }}, Jaipur. {{ content.clubs|length }} clubs in {{ content.councils|length }} councils, run by students and guided by teachers.{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-home.js') }}" defer></script>{% endblock %}
 {% block main %}
-<section class="gwrap gym-hero">
-<h1 class="gym-h1">Run by students.<br><span>Guided by teachers.</span></h1>
-<div class="gym-hero-row">
-<p class="gym-lede">{{ g.intro.replace("{clubs}", content.clubs|length|string).replace("{councils}", content.councils|length|string) }}</p>
-<div class="gym-stats"><div><b>{{ content.clubs|length }}</b><span>clubs</span></div><div><b>{{ content.councils|length }}</b><span>councils</span></div></div>
+
+<section class="gw g-hero">
+<div class="g-hero-copy">
+<h1 class="g-display">Run by<br>students.</h1>
+{{ hand("guided", "Guided by teachers.", cls="g-hero-hand") }}
+<p class="g-lede">{{ g.intro.replace("{clubs}", content.clubs|length|string).replace("{councils}", content.councils|length|string) }}</p>
+<div class="g-actions">{{ button("Find your club", "/gymkhana/clubs/") }}{% if upcoming %}{{ button("What's on", "#next", "paper-btn") }}{% endif %}</div>
+</div>
+<div class="collage">
+{% for m in g.mosaic %}{{ polaroid(m.photo, m.caption, cls="c" ~ loop.index) }}{% endfor %}
+<span class="tape c-t1" aria-hidden="true"></span><span class="pin c-p1" aria-hidden="true"></span><span class="tape c-t2" aria-hidden="true"></span>
+{{ sticker(content.clubs|length, "CLUBS", "sci-tech", 120, cls="c-s1") }}
+{{ sticker("STUDENT", "RUN", "red", 96, cls="c-s2") }}
 </div>
 </section>
 
-<section class="gwrap gym-mosaic" aria-label="Gymkhana in action">
-{% for pid in g.mosaic %}{{ photo_slot(pid, cls="m" ~ loop.index, tone="night", round=true, eager=loop.first) }}{% endfor %}
-</section>
-
-<section class="gym-band" id="councils">
-<div class="gwrap">
-<h2 class="gym-h2">{{ ["", "One council", "Two councils", "Three councils", "Four councils"][groups|length] if groups|length < 5 else groups|length ~ " councils" }}. Pick your people.</h2>
-<p class="gym-sub">Each council has its own secretary. Each club has its own page, captains and membership rules.</p>
-<div class="council-tabs" role="tablist" aria-label="Councils">{% for c, clubs in groups %}<button type="button" role="tab" id="tab-{{ c.slug }}" aria-controls="council-{{ c.slug }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ c.short }}</button>{% endfor %}</div>
-<div class="councils">
-{% for c, clubs in groups %}
-<div class="council" id="council-{{ c.slug }}" role="tabpanel" aria-labelledby="tab-{{ c.slug }}" style="--c: {{ c.colour }}">
-<div class="council-h"><b>{{ c.name }}</b><span>{{ clubs|length }} club{{ 's' if clubs|length != 1 }}</span></div>
-{% for k in clubs %}<a class="club" href="{{ k.url }}"><b>{{ k.name }}</b><span>{{ k.tagline }}</span></a>{% endfor %}
-</div>
-{% endfor %}
-</div>
-</div>
-</section>
-
-{% if g.events %}
-<section class="gwrap gym-sec" id="events">
-<div class="gym-sec-head"><h2 class="gym-h2">What we've made happen</h2></div>
-<div class="gym-events">
-{% for e in g.events %}{% set k = content.club(e.club) %}{% set c = content.council_of(k) %}
-<article class="gevent" style="--c: {{ c.colour }}">
-{% if e.photo %}{{ photo_slot(e.photo, tone="night") }}{% endif %}
-<div><a class="gevent-k" href="{{ k.url }}">{{ k.name }} · {{ e.month_label }}</a><b>{{ e.title }}</b>{% if e.summary %}<p>{{ e.summary }}</p>{% endif %}</div>
+{% if upcoming %}
+{% set first = upcoming[0] %}{% set fk = content.club_or_none(first.club) %}
+<section class="gw gsec" id="next">
+<div class="sec-row">{{ torn("Happening next", "next") }}{% if "/gymkhana/events/" in routes %}<a class="g-more" href="/gymkhana/events/">All events →</a>{% endif %}</div>
+<div class="next-grid">
+<article class="next-big room-card cv-{{ fk.room if fk else 'plain' }}" style="--tilt: {{ first.slug|tilt(1.2) }}">
+<span class="pin" aria-hidden="true"></span>
+{{ draft_tag(first) }}{% if first.sample and not production %}<span class="draft-tag">Sample</span>{% endif %}
+<span class="mono">{% if fk %}{{ fk.name }} · {% endif %}{{ first.when_label }}{% if first.where %} · {{ first.where }}{% endif %}</span>
+<h3 class="next-title">{{ first.title }}</h3>
+{{ countdown(first, today) }}
+{% if first.summary %}<p>{{ first.summary }}</p>{% endif %}
+{% if first.signup != "none" %}{{ button("Sign up your team" if first.signup == "team" else "Sign up", "", "on-room", wa=("*" ~ ("Team sign-up" if first.signup == "team" else "Sign-up") ~ "* · " ~ first.title ~ ", " ~ first.when_label ~ "\n\n" ~ ("Team name: \nCaptain (name, class): \nMembers" ~ (" (" ~ first.team_size ~ " in all)" if first.team_size else "") ~ ": " if first.signup == "team" else "Name and class: ")), number=wa) }}{% endif %}
 </article>
+{% for e in upcoming[1:3] %}{% set k = content.club_or_none(e.club) %}
+{% call paper(e.slug, fix=("pin" if loop.index is even else "tape"), council=(k.council if k else ""), cls="pad-s next-small", spread=2.5) %}
+{% if e.sample and not production %}<span class="draft-tag">Sample</span>{% endif %}
+{% if e.photo %}{{ photo_slot(e.photo) }}{% elif k %}{{ cover(k, cls="next-cover") }}{% endif %}
+<span class="mono next-k" style="color: var(--{{ k.council if k else 'marker' }})">{% if k %}{{ k.name }} · {% endif %}{{ e.date.strftime("%a %-d %b") }}</span>
+<b class="next-t">{{ e.title }}</b>
+{% if e.summary %}<span class="muted">{{ e.summary }}</span>{% endif %}
+{% endcall %}
 {% endfor %}
 </div>
 </section>
 {% endif %}
 
-<section class="gym-band" id="team">
-<div class="gwrap">
-<h2 class="gym-h2">The council, {{ content.people.gymkhana_session }}</h2>
-<div class="gym-team">
-{% for m in content.people.gymkhana_council %}
-<div class="member">{% if m.photo %}{{ photo_slot(m.photo, tone="night", round=true) }}{% else %}<div class="ph ph-night member-ph" role="img" aria-label="Portrait coming">Portrait</div>{% endif %}<b>{{ m.name }}</b><span>{{ m.post }}</span></div>
-{% endfor %}
+<section class="gw gsec" id="councils">
+<div class="sec-row">
+<h2 class="g-title">{{ count_words.get(groups|length, groups|length ~ " councils") }}.<br>{{ hand("pick-your-people", "Pick your people.", cls="g-title-hand") }}</h2>
+<a class="g-more" href="/gymkhana/clubs/">All {{ content.clubs|length }} clubs →</a>
 </div>
-<p class="gym-sub" style="margin-top: 24px">Faculty mentors and the Principal guide every council.{% if content.people.gymkhana_council|selectattr("sample")|list %} The Gymkhana team fills in this section.{% endif %}</p>
+<div class="council-board">
+{% for c, clubs in groups %}
+{% call paper(c.slug, fix=("pin" if loop.index is even else "tape"), council=c.slug, cls="pad council-card", spread=1.4) %}
+<h3 class="g-head">{{ c.name }}</h3>
+<ul class="{{ 'cc-grid' if clubs|length > 4 else 'cc-list' }}">
+{% for k in clubs %}<li><a class="club-row" href="{{ k.url }}"><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span><span><b>{{ k.name }}</b>{% if clubs|length <= 4 and k.short %}<br><span>{{ k.short }}</span>{% endif %}</span></a></li>{% endfor %}
+</ul>
+<a class="cc-more" href="/gymkhana/clubs/?council={{ c.slug }}">{{ clubs|length }} club{{ 's' if clubs|length != 1 }} in {{ c.short }} →</a>
+{% endcall %}
+{% endfor %}
 </div>
 </section>
 
-<section class="gwrap gym-sec gym-join" id="join">
-<div>
-<h2 class="gym-h2">Join a club.</h2>
-<p class="gym-sub">Tell us who you are and which clubs you want. The club captains get back to you, and a faculty mentor confirms.</p>
+{% if "/gymkhana/join/" not in routes %}
+<section class="gw gsec g-join" id="join">
+<div class="g-join-copy">
+<h2 class="g-title">Join a<br>club.</h2>
+<p class="g-lede">Tell us who you are and which clubs you want, up to {{ g.max_clubs }}. The captains get back to you, and a teacher mentor confirms.</p>
+{% if content.recruiting_now(today) %}{{ sticker("OPEN", "till " ~ g.recruitment.closes.strftime("%-d %b"), "social", 110, seed="open") }}{% endif %}
 </div>
-<form class="gform" data-join data-wa="{{ g.whatsapp or site.whatsapp.number }}" data-max="{{ g.max_clubs }}" novalidate>
-<div class="gform-2">
-<label class="gfield">Your name<input class="gfld" name="name" required autocomplete="name"></label>
-<label class="gfield">Class and section<input class="gfld" name="klass" required placeholder="IX B"></label>
+{% call paper("join-form", kind="grid", fix="corner", cls="pad g-join-form", tag="form", spread=1.2, attrs='data-join data-wa="' ~ wa ~ '" data-max="' ~ g.max_clubs ~ '" novalidate') %}
+<div class="g-2">
+<label class="gline">Your name<input name="name" required autocomplete="name"></label>
+<label class="gline">Class and section<input name="klass" required placeholder="IX B"></label>
 </div>
-<fieldset class="gfield"><legend>Pick up to {{ g.max_clubs }} clubs</legend>
-<div class="gchips">{% for k in content.clubs %}<label class="gchip"><input type="checkbox" name="club" value="{{ k.name }}"><span>{{ k.name }}</span></label>{% endfor %}</div>
-<span class="gnote" data-pick-note></span>
+<fieldset class="pick"><legend class="gline-l">Pick up to {{ g.max_clubs }} clubs</legend>
+<div class="pick-grid">{% for k in content.clubs %}<label class="pick-c{% if k.recruiting in ('full', 'closed') %} shut{% endif %}"><input type="checkbox" name="club" value="{{ k.name }}" data-slug="{{ k.slug }}"{% if k.recruiting in ('full', 'closed') %} disabled{% endif %}><span class="room-swatch rs-{{ k.room }}" aria-hidden="true"></span><span><b>{{ k.name }}</b>{{ recruit_status(k) }}</span></label>{% endfor %}</div>
+<span class="pick-note" data-pick-note aria-live="polite"></span>
 </fieldset>
-<label class="gfield">Why do you want to join?<textarea class="gfld" name="why" rows="3"></textarea></label>
-<div><button class="gcta gcta-haldi" type="submit">Send my application</button></div>
-<p class="gnote">Sending opens WhatsApp with your application written out. Press Send in WhatsApp to reach the Gymkhana team.</p>
+<label class="gline"><span>Why do you want to join? <span class="opt">(optional)</span></span><textarea name="why" rows="2"></textarea></label>
+<div class="g-send"><button class="mk ink" type="submit">Send my application</button><span class="muted">Opens WhatsApp with it written out. Press Send there.</span></div>
+{% endcall %}
+</section>
+{% endif %}
+
+<section class="gw gsec g-team">
+{% set council = content.people.gymkhana_council if content.people else [] %}
+<div>
+{% if council %}
+<h2 class="g-title g-title-s">The council, <span class="nw">{{ content.people.gymkhana_session }}</span></h2>
+<div class="team-grid">
+{% for m in council %}{% set ml = content.councils|selectattr("name", "in", m.post)|list %}{% set mc = ml[0] if ml else none %}
+<figure class="pola team-p" style="--tilt: {{ m.post|tilt(3.5) }}">
+{% if m.photo %}{{ photo_slot(m.photo) }}{% else %}<div class="ph" role="img" aria-label="Portrait coming">portrait</div>{% endif %}
+<figcaption><b>{{ m.name }}</b><span class="mono" style="color: {{ mc.colour if mc else 'var(--marker)' }}">{{ mc.short if mc else m.post }}</span></figcaption>
+</figure>
+{% endfor %}
+</div>
+{% if "/gymkhana/council/" in routes %}<a class="g-more" href="/gymkhana/council/">Council, captains and elections →</a>{% endif %}
+{% else %}
+<h2 class="g-title g-title-s">Got an idea?<br>{{ hand("tell-the-council", "Tell the council.", cls="g-title-hand") }}</h2>
+{% endif %}
+</div>
+<form class="sticky pad idea" style="--tilt: 2deg" data-idea data-wa="{{ g.ideas_whatsapp or wa }}" novalidate>
+<span class="pin" aria-hidden="true"></span>
+<span class="mono">Idea drop</span>
+{{ hand("idea", "Got an idea for an event?", cls="idea-h") }}
+<label class="gline">Tell the council<textarea name="idea" rows="3" required></textarea></label>
+<label class="gline"><span>Your name and class <span class="opt">(optional)</span></span><input name="who" autocomplete="name"></label>
+<div class="g-send"><button class="mk ink" type="submit"><span class="wa-icon" aria-hidden="true"></span>Send on WhatsApp</button></div>
 </form>
 </section>
+
 {% endblock %}

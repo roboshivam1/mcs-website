@@ -3,6 +3,7 @@
 name: Enviro
 council: social
 tagline: Environmental awareness, recycling drives and gardening.
+short: a greener campus
 room: kraft-leaves
 motto: Leave it greener.
 meets: Saturday mornings

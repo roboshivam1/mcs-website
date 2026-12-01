@@ -65,6 +65,10 @@ are new, whether school is open, what's coming up. The live site rebuilds itself
 | The councils | `councils.yaml` | Name, colour, one line, secretary, mentor |
 | Recruitment season | `pages/gymkhana.yaml` → `recruitment` | The banner shows between `opens` and `closes` |
 | The council's handwriting | `gymkhana/hand/<key>.png` | Replaces the stand-in handwriting wherever that key is used |
+| An event | `gymkhana/events/<date>-<name>.md` | Copy `_TEMPLATE.md.txt`. The next one counts down on the Gymkhana home page; `signup: team` adds a sign-up button that writes a WhatsApp message |
+| Who can join a club | `who:` in its file | Write it as "Classes VI to XII": the "Open to" filter on All clubs reads the class numbers from it |
+| A club's few words for small lists | `short:` in its file | "robots and engineering", up to 40 letters |
+| The polaroids on the Gymkhana home page | `pages/gymkhana.yaml` → `mosaic` | Up to four, each a photo ID and a short handwritten caption |
 
 Club files we wrote ourselves carry `draft: true`. On the preview site they wear a red "Draft" tag, and every build lists
 the drafts still waiting. When a club has checked its page, set `draft: false`.

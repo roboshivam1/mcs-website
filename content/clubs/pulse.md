@@ -3,6 +3,7 @@
 name: Pulse
 council: cultural
 tagline: Contemporary, classical and street dance.
+short: dance, every style
 room: dance-floor
 motto: Count it in.
 meets: Monday and Thursday, after school

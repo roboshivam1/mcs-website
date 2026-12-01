@@ -1,0 +1,16 @@
+---
+# Copy this file, name it YYYY-MM-DD-short-name.md (the date the event starts) and fill it in.
+# Upcoming events count down on the Gymkhana home page. Past ones stay as a record.
+title: Inter-House RoboWars
+club: kinetic
+date: 2026-12-19
+# ends: 2026-12-20
+time: "10:00"
+where: Activity hall
+summary: One line about it, under 160 characters.
+# photo: G12
+# signup: team gives a "Sign up your team" button that writes a WhatsApp message. solo for one person. none for no button.
+signup: none
+# team_size: 4
+---
+Anything longer about the event goes here.

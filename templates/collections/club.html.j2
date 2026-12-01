@@ -10,7 +10,7 @@
 {% block main %}
 <section class="club-hero" style="--c: {{ c.colour }}">
 <div class="gwrap">
-<nav class="gcrumbs" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <a href="/gymkhana/#councils">{{ c.name }}</a> / <span aria-current="page">{{ k.name }}</span></nav>
+<nav class="gcrumbs" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <a href="/gymkhana/clubs/?council={{ c.slug }}">{{ c.name }}</a> / <span aria-current="page">{{ k.name }}</span></nav>
 <h1 class="gym-h1">{{ k.name }}</h1>
 <p class="gym-lede">{{ k.tagline }}</p>
 <div class="club-meta">{% if k.meets %}<span>Meets {{ k.meets }}</span>{% endif %}{% if k.captains %}<span>Captains: {{ k.captains|join(", ") }}</span>{% endif %}{% if k.instagram %}<a href="{{ k.instagram }}">Instagram ↗</a>{% endif %}</div>
@@ -20,7 +20,7 @@
 <div class="club-photo">{% if k.photo %}{{ photo_slot(k.photo, tone="night", round=true, eager=true) }}{% else %}<div class="ph ph-night club-ph" role="img" aria-label="Photo coming">A photo of {{ k.name }} in action, from the Gymkhana team</div>{% endif %}</div>
 <div class="club-text">
 <div class="prose gprose">{{ k.body|safe }}</div>
-<a class="gcta gcta-haldi" href="/gymkhana/#join">Join {{ k.name }}</a>
+<a class="gcta gcta-haldi" href="{{ ("/gymkhana/join/?club=" ~ k.slug) if "/gymkhana/join/" in routes else ("/gymkhana/?club=" ~ k.slug ~ "#join") }}">Join {{ k.name }}</a>
 </div>
 </section>
 {% if siblings %}

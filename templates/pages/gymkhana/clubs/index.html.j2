@@ -1,0 +1,73 @@
+{% extends "gym/base.html.j2" %}
+{% from "gym/ui.html.j2" import hand, paper, sticker, button, cover, recruit_status, draft_tag %}
+{% set g = content.gymkhana %}
+{% set groups = content.council_clubs() %}
+{% set join = "/gymkhana/join/" if "/gymkhana/join/" in routes else "/gymkhana/#join" %}
+{% set romans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"] %}
+{% set lowest = content.clubs|map(attribute="grades")|map("first")|min %}
+{% block title %}All clubs · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}All {{ content.clubs|length }} clubs of the {{ site.short_name }} Gymkhana, in {{ content.councils|length }} councils: who can join, when they meet, and who's recruiting.{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-clubs.js') }}" defer></script>{% endblock %}
+{% block main %}
+
+<section class="gw clubs-head">
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">Clubs</span></nav>
+<h1 class="g-display g-display-s">{{ content.clubs|length }} clubs.</h1>
+{{ hand("one-is-yours", "One of them is yours.", cls="g-hero-hand") }}
+</section>
+
+<section class="gw filters" data-filters hidden aria-label="Filter clubs">
+<div class="f-row" role="group" aria-label="Council">
+<button type="button" class="fchip" data-f-council="" aria-pressed="true">All</button>
+{% for c, clubs in groups %}<button type="button" class="fchip" data-f-council="{{ c.slug }}" aria-pressed="false" style="--c: var(--{{ c.slug }})">{{ c.name }}</button>{% endfor %}
+</div>
+<div class="f-row">
+<button type="button" class="fchip f-open" data-f-open aria-pressed="false">Recruiting now</button>
+<label class="fsel">Open to <select data-f-class><option value="">any class</option>{% for r in romans[lowest - 1:] %}<option value="{{ loop.index0 + lowest }}">Class {{ r }}</option>{% endfor %}</select></label>
+{% if "/gymkhana/join/" in routes %}<a class="g-more" href="/gymkhana/join/#quiz">Not sure? Take the quiz →</a>{% endif %}
+</div>
+<p class="f-count mono" data-f-count aria-live="polite"></p>
+</section>
+
+{% for c, clubs in groups %}
+<section class="gw gsec council-sec" id="{{ c.slug }}" data-council="{{ c.slug }}">
+<div class="council-label" style="--c: var(--{{ c.slug }})">
+<h2 class="g-title g-title-s">{{ c.name }}</h2>
+{% if c.line %}<p class="g-lede">{{ c.line }}</p>{% endif %}
+{% if c.secretary or c.mentor %}<p class="mono" style="color: var(--soft)">{% if c.secretary %}Secretary: {{ c.secretary }}{% endif %}{% if c.secretary and c.mentor %} · {% endif %}{% if c.mentor %}Mentor: {{ c.mentor }}{% endif %}</p>{% endif %}
+</div>
+<div class="club-grid">
+{% for k in clubs %}{% set lo, hi = k.grades %}
+<a class="club-card" href="{{ k.url }}" style="--tilt: {{ k.slug|tilt(1.6) }}" data-club data-council="{{ k.council }}" data-open="{{ 1 if k.recruiting in ('open', 'auditions') else 0 }}" data-lo="{{ lo }}" data-hi="{{ hi }}">
+{{ cover(k, cls="card-cover") }}
+<span class="cc-body">
+{{ draft_tag(k) }}
+<span class="cc-top"><b>{{ k.name }}</b>{{ recruit_status(k) }}</span>
+<span class="cc-line">{{ k.tagline }}</span>
+<span class="cc-meta mono">{% if k.meets %}{{ k.meets }}{% endif %}{% if k.meets and k.who %} · {% endif %}{% if k.who %}{{ k.who }}{% endif %}</span>
+</span>
+</a>
+{% endfor %}
+</div>
+</section>
+{% endfor %}
+
+<section class="gw gsec" data-f-empty hidden>
+{% call paper("empty", cls="pad empty-note", spread=1.5) %}
+<b class="g-head">No club fits all of that.</b>
+<p>Try another class, or switch off "Recruiting now": clubs that are full this term open again next session.</p>
+<button type="button" class="mk paper-btn" data-f-reset>Show all clubs</button>
+{% endcall %}
+</section>
+
+<section class="gw gsec start-club">
+<div class="sticky pad" style="--tilt: -1.5deg">
+<span class="tape corner" aria-hidden="true"></span>
+<span class="mono">Start a club</span>
+{{ hand("fourteenth", "Got an idea for club number " ~ (content.clubs|length + 1) ~ "?", cls="idea-h") }}
+<p>Tell the council what it would do and who'd join. They'll tell you what it takes to get it going.</p>
+{{ button("Pitch it on WhatsApp", "", "ink", wa="*New club idea*\n\nName: \nWhat it would do: \nWho'd join: \nMy name and class: ", number=(g.ideas_whatsapp or g.whatsapp or site.whatsapp.number)) }}
+</div>
+</section>
+
+{% endblock %}

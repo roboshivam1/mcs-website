@@ -8,8 +8,8 @@
 {%- endmacro %}
 
 {# A piece of paper. kind: "" (cream), "grid", "kraft". fix: "tape", "pin", "corner" or none. Use with {% call %}. #}
-{% macro paper(seed, kind="", fix="tape", council="", cls="", tag="div", spread=2) -%}
-<{{ tag }} class="paper{% if kind == 'grid' %} grid-paper{% elif kind == 'kraft' %} kraft{% endif %} {{ cls }}" style="--tilt: {{ seed|tilt(spread) }}">
+{% macro paper(seed, kind="", fix="tape", council="", cls="", tag="div", spread=2, attrs="") -%}
+<{{ tag }}{% if attrs %} {{ attrs|safe }}{% endif %} class="paper{% if kind == 'grid' %} grid-paper{% elif kind == 'kraft' %} kraft{% endif %} {{ cls }}" style="--tilt: {{ seed|tilt(spread) }}">
 {% if fix == "tape" %}<span class="tape{% if council %} t-{{ council }}{% endif %}" style="--x: {{ 28 + (seed|length * 7) % 40 }}%; --r: {{ seed|tilt(5) }}" aria-hidden="true"></span>{% elif fix == "pin" %}<span class="pin" aria-hidden="true"></span>{% elif fix == "corner" %}<span class="tape corner" aria-hidden="true"></span>{% endif %}
 {{ caller() }}
 </{{ tag }}>
@@ -56,4 +56,19 @@
 
 {% macro draft_tag(item) -%}
 {% if item.draft and not production %}<span class="draft-tag" title="Written as a draft; the Gymkhana team is checking it">Draft</span>{% endif %}
+{%- endmacro %}
+
+
+{# A slice of a club's room: its colours and pattern, for card covers and the countdown. #}
+{% macro cover(club, cls="", label=true) -%}
+{% set marks = {"terminal": "$ " ~ club.slug ~ " --join", "book": club.name[0], "film": "● REC", "ledger": "IDEA ▲ PITCH ▲ LAUNCH ▲", "blueprint": "← drawing no. " ~ "%02d"|format(club.order) ~ " →"} %}
+<span class="cover cv-{{ club.room }} {{ cls }}" aria-hidden="true">{% if label and marks.get(club.room) %}<span class="cv-mark">{{ marks[club.room] }}</span>{% endif %}</span>
+{%- endmacro %}
+
+{# Days, hours and minutes to an event, kept live by gym-home.js. #}
+{% macro countdown(event, day) -%}
+{% set d, h, m = event.countdown(day) %}
+<div class="cd" data-countdown="{{ event.starts_at }}" data-ends="{{ event.last.isoformat() }}" aria-label="Starts {{ event.when_label }}{% if event.time %}, {{ event.time }}{% endif %}">
+<span><b data-cd="d">{{ "%02d"|format(d) }}</b><i>days</i></span><span><b data-cd="h">{{ "%02d"|format(h) }}</b><i>hours</i></span><span><b data-cd="m">{{ "%02d"|format(m) }}</b><i>mins</i></span>
+</div>
 {%- endmacro %}

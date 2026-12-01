@@ -3,6 +3,7 @@
 name: VoiceFloor
 council: social
 tagline: Debate, Model United Nations and public policy.
+short: debate and MUN
 room: podium
 motto: The floor is yours.
 photo: P10

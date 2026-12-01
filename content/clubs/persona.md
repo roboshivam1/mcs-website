@@ -3,6 +3,7 @@
 name: Persona
 council: cultural
 tagline: Theatre, street plays and scriptwriting.
+short: theatre and street plays
 room: curtains
 motto: From the top.
 meets: Wednesday and Saturday

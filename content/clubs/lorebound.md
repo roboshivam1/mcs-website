@@ -3,6 +3,7 @@
 name: LoreBound
 council: cultural
 tagline: Creative writing, poetry and book discussions.
+short: writing and books
 room: book
 motto: Every member gets a page.
 meets: Tuesday, after school

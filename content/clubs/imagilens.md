@@ -3,6 +3,7 @@
 name: ImagiLens
 council: cultural
 tagline: Photography, filmmaking and digital editing.
+short: photos and film
 room: film
 motto: One more take.
 meets: Friday, after school
