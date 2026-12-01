@@ -57,13 +57,13 @@
 {{ torn("This year", k.slug ~ "y") }}
 <ol class="year-list">
 {% for e in upcoming %}
-<li><span class="yr-when">{{ e.date.strftime("%-d %b")|upper }}</span><span><b>{{ e.title }}{% if e.sample and not production %} <span class="draft-tag yr-tag">Sample</span>{% endif %}</b><span>{{ [e.where, e.summary]|select|join(" · ") }}</span></span></li>
+<li><span class="yr-when">{{ e.date.strftime("%-d %b")|upper }}</span><span><b><a href="{{ e.url }}">{{ e.title }}</a>{% if e.sample and not production %} <span class="draft-tag yr-tag">Sample</span>{% endif %}</b><span>{{ [e.where, e.summary]|select|join(" · ") }}</span></span></li>
 {% endfor %}
 {% for d in k.calendar %}
 <li><span class="yr-when">{{ d.when }}</span><span><b>{{ d.title }}</b>{% if d.note %}<span>{{ d.note }}</span>{% endif %}</span></li>
 {% endfor %}
 </ol>
-{% if past %}<p class="yr-past"><span class="mono">Done before</span>{% for e in past %}<span>{{ e.title }}, {{ e.when_label }}</span>{% endfor %}</p>{% endif %}
+{% if past %}<p class="yr-past"><span class="mono">Done before</span>{% for e in past %}<a href="{{ e.url }}">{{ e.title }}, {{ e.when_label }}</a>{% endfor %}</p>{% endif %}
 </section>
 {% endif %}
 

@@ -1,16 +1,35 @@
 ---
 # Copy this file, name it YYYY-MM-DD-short-name.md (the date the event starts) and fill it in.
-# Upcoming events count down on the Gymkhana home page. Past ones stay as a record.
+# Upcoming events count down on the Gymkhana home page and the Events page. The event's own page
+# changes itself on the day, and again the day after: fill in the "after" part once it's over.
 title: Inter-House RoboWars
 club: kinetic
 date: 2026-12-19
 # ends: 2026-12-20
 time: "10:00"
+end_time: "13:30"
 where: Activity hall
 summary: One line about it, under 160 characters.
+open_to: Classes VI to XII
 # photo: G12
-# signup: team gives a "Sign up your team" button that writes a WhatsApp message. solo for one person. none for no button.
-signup: none
-# team_size: 4
+# Sign-up: team, solo, volunteer or none. It writes a WhatsApp message to the club.
+signup: team
+team_size: 4
+houses: true
+# closes: 2026-12-15    (the last day to sign up; leave it out for the day before)
+how:
+  - How the rounds work
+  - The rules that matter
+schedule:
+  - {time: "9:30", what: Check-in}
+  - {time: "10:00", what: Round one}
+# ---- after the event ----
+# results:
+#   - {place: 1, name: Team name, note: Prahlad house}
+# numbers:
+#   - {n: "34", label: teams}
+# recap: |
+#   A short write-up: what happened, the best moment, thank-yous.
+# photos: [G14, G15]
 ---
-Anything longer about the event goes here.
+What happens, who it's for, and why you'd want to be there.

@@ -184,6 +184,24 @@ def collection_pages(content: Content):
         yield "collections/album.html.j2", Path("life") / "albums" / a.slug / "index.html", {"album": a}
     for k in content.clubs:
         yield "collections/club.html.j2", Path("gymkhana") / "clubs" / k.slug / "index.html", {"club": k}
+    for e in content.gym_events:
+        yield "collections/gym_event.html.j2", Path("gymkhana") / "events" / e.slug / "index.html", {"event": e}
+
+
+def ics_fold(lines: list[str]) -> str:
+    """Join calendar lines, folding any longer than 75 bytes as the calendar format asks."""
+    out = []
+    for line in lines:
+        chunk, size = "", 0
+        for ch in line:
+            n = len(ch.encode("utf-8"))
+            if size + n > (75 if not out or chunk or size else 74) and chunk:
+                out.append(chunk)
+                chunk, size = " ", 1
+            chunk += ch
+            size += n
+        out.append(chunk)
+    return "\r\n".join(out) + "\r\n"
 
 
 def ics_escape(s: str) -> str:
@@ -205,7 +223,30 @@ def write_calendar(content: Content, site: dict) -> None:
     lines.append("END:VCALENDAR")
     out = OUT / "calendar" / "mcs.ics"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    out.write_text(ics_fold(lines), encoding="utf-8")
+
+
+def write_gym_calendar(content: Content, site: dict) -> None:
+    """calendar/gymkhana.ics: every dated Gymkhana event, to subscribe to. calendar/gymkhana/<event>.ics: one each."""
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    head = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Malviya Convent School//Gymkhana//EN", "CALSCALE:GREGORIAN",
+            "METHOD:PUBLISH"]
+    def vevent(e) -> list[str]:
+        club = content.club_or_none(e.club)
+        desc = " · ".join(x for x in [club.name if club else "MCS Gymkhana", e.summary,
+                                       f"https://{site['domain']}{e.url}"] if x)
+        return ["BEGIN:VEVENT", f"UID:{e.slug}@gymkhana.{site['domain']}", f"DTSTAMP:{stamp}",
+                f"DTSTART:{e.utc('start'):%Y%m%dT%H%M%SZ}", f"DTEND:{e.utc('end'):%Y%m%dT%H%M%SZ}",
+                f"SUMMARY:{ics_escape(e.title)}", f"DESCRIPTION:{ics_escape(desc)}",
+                f"URL:https://{site['domain']}{e.url}"] + ([f"LOCATION:{ics_escape(e.where)}"] if e.where else []) + ["END:VEVENT"]
+    dated = [e for e in content.gym_events if not e.month_only]
+    folder = OUT / "calendar" / "gymkhana"
+    folder.mkdir(parents=True, exist_ok=True)
+    feed = head + ["X-WR-CALNAME:MCS Gymkhana", "X-WR-TIMEZONE:Asia/Kolkata", "REFRESH-INTERVAL;VALUE=DURATION:P1D"]
+    for e in dated:
+        feed += vevent(e)
+        (folder / f"{e.slug}.ics").write_text(ics_fold(head + vevent(e) + ["END:VCALENDAR"]), encoding="utf-8")
+    (OUT / "calendar" / "gymkhana.ics").write_text(ics_fold(feed + ["END:VCALENDAR"]), encoding="utf-8")
 
 
 def copy_assets() -> None:
@@ -261,6 +302,7 @@ def build(production: bool = False, quiet: bool = False) -> None:
         out.write_text(html, encoding="utf-8")
     pages = jobs
     write_calendar(content, site)
+    write_gym_calendar(content, site)
     for folder, dest in (("kids-zone/audio", "kids-zone/audio"), ("disclosure", "disclosure")):
         if (CONTENT / folder).is_dir():
             shutil.copytree(CONTENT / folder, OUT / dest, dirs_exist_ok=True)

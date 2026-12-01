@@ -199,8 +199,6 @@
 .facts-n { align-items: flex-start; justify-content: center; }
 .facts-note { grid-column: 1 / -1; margin: 0; font-size: 22px; color: var(--marker); }
 .club-about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-.club-prose { font-size: 18px; line-height: 1.65; color: #E4DACB; max-width: 36em; }
-.club-prose p { margin: 0 0 1em; }
 .club-motto { display: flex; flex-direction: column; gap: 4px; margin: 18px 0 0; }
 .motto-h { font-size: clamp(30px, 3vw, 40px); color: var(--sticky); transform: rotate(-1.5deg); display: block; }
 .club-motto .mono { color: var(--soft); }
@@ -210,12 +208,6 @@
 .club-pola > .tape { top: 18px; }
 @media (max-width: 860px) { .club-about { grid-template-columns: 1fr; gap: 24px; } .club-pola { max-width: 420px; } }
 
-.year-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-width: 820px; }
-.year-list li { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 16px 0; border-bottom: 2px dashed var(--line); align-items: baseline; }
-.yr-when { font: 700 clamp(20px, 2vw, 26px)/1 "Gym Mono", monospace; color: var(--sticky); }
-.year-list b { display: block; font-size: 22px; line-height: 1.15; }
-.year-list li span span { color: var(--soft); font-size: 15px; }
-.yr-tag { position: static; display: inline-block; margin-left: 8px; vertical-align: 3px; }
 .yr-past { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; color: var(--soft); font-size: 15px; }
 .yr-past .mono { color: var(--paper); }
 

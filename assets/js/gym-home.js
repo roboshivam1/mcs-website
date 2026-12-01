@@ -1,26 +1,5 @@
-// Gymkhana home: the live countdown, the Join a club form and the idea drop. Both forms go out on WhatsApp.
+// Gymkhana home: the Join a club form and the idea drop. Both forms go out on WhatsApp.
 (() => {
-  const two = (n) => String(n).padStart(2, "0");
-  document.querySelectorAll("[data-countdown]").forEach((cd) => {
-    const start = new Date(cd.dataset.countdown).getTime();
-    const end = new Date(cd.dataset.ends + "T23:59:59+05:30").getTime();
-    const out = (k) => cd.querySelector(`[data-cd="${k}"]`);
-    const tick = () => {
-      const now = Date.now();
-      if (now >= start) {
-        cd.classList.add("cd-now");
-        cd.innerHTML = now <= end ? "<strong>Happening now</strong>" : "<strong>That's a wrap</strong>";
-        return false;
-      }
-      const mins = Math.floor((start - now) / 60000);
-      out("d").textContent = two(Math.floor(mins / 1440));
-      out("h").textContent = two(Math.floor((mins % 1440) / 60));
-      out("m").textContent = two(mins % 60);
-      return true;
-    };
-    if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 20000); }
-  });
-
   const form = document.querySelector("[data-join]");
   if (form) {
     const max = Number(form.dataset.max);

@@ -1,0 +1,116 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, cover, countdown %}
+{% set g = content.gymkhana %}
+{% set upcoming = content.gym_upcoming(today) %}
+{% set past = content.gym_past(today) %}
+{% set wa = g.ideas_whatsapp or g.whatsapp or site.whatsapp.number %}
+{% set tags = {"team": "Teams", "solo": "", "volunteer": "Volunteers needed"} %}
+{% block title %}Events · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}What's on at the {{ site.short_name }} Gymkhana, and everything the clubs have run before.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-events.css') }}">{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-events.js') }}" defer></script>{% endblock %}
+
+{% macro row(e) -%}
+{% set k = content.club_or_none(e.club) %}
+<li class="ev-row" data-ev data-council="{{ k.council if k else 'all' }}">
+<span class="ev-date"><b>{{ e.date.strftime("%-d") }}</b><span>{{ e.date.strftime("%b")|upper }}</span></span>
+<span class="ev-mid">
+<span class="mono" style="color: var(--{{ k.council if k else 'sticky' }})">{% if k %}{{ content.council_of(k).short }} · {{ k.name }}{% else %}Gymkhana{% endif %}{% if e.sample and not production %} · <span class="ev-sample">sample</span>{% endif %}</span>
+<a class="ev-name" href="{{ e.url }}">{{ e.title }}</a>
+{% if e.summary %}<span class="ev-line">{{ e.summary }}</span>{% endif %}
+</span>
+<span class="ev-act">
+{% if tags.get(e.signup) %}<span class="ev-chip">{{ tags[e.signup] ~ (" of " ~ e.team_size if e.signup == "team" and e.team_size else "") }}</span>{% elif e.open_to %}<span class="ev-chip">Open to {{ e.open_to }}</span>{% endif %}
+{% if e.signup != "none" and today <= e.signup_closes %}<a class="mk" href="{{ e.url }}#signup">{{ "Volunteer" if e.signup == "volunteer" else "Sign up" }}</a>{% else %}<a class="mk paper-btn" href="/calendar/gymkhana/{{ e.slug }}.ics" download>Add to calendar</a>{% endif %}
+</span>
+</li>
+{%- endmacro %}
+
+{% block main %}
+<section class="gw clubs-head">
+<nav class="g-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <span aria-current="page">Events</span></nav>
+<h1 class="g-display g-display-s">What's on,</h1>
+{{ hand("what-we-did", "what we did.", cls="g-hero-hand") }}
+</section>
+
+<section class="gw filters ev-controls" aria-label="Show events">
+<div class="f-row ev-tabs" data-ev-tabs hidden>
+<button type="button" class="fchip" data-tab="next" aria-pressed="true">Coming up · {{ upcoming|length }}</button>
+<button type="button" class="fchip" data-tab="done" aria-pressed="false">Done · {{ past|length }}</button>
+</div>
+<div class="f-row" role="group" aria-label="Council" data-ev-councils hidden>
+<button type="button" class="fchip" data-f-council="" aria-pressed="true">All</button>
+{% for c in content.councils %}<button type="button" class="fchip" data-f-council="{{ c.slug }}" aria-pressed="false" style="--c: var(--{{ c.slug }})">{{ c.short }}</button>{% endfor %}
+</div>
+<a class="g-more ev-feed" href="/calendar/gymkhana.ics">Add every event to my calendar →</a>
+</section>
+
+<div class="gw" data-panel="next" id="next">
+{% if upcoming %}
+{% set first = upcoming[0] %}{% set fk = content.club_or_none(first.club) %}
+<section class="gsec ev-first" data-ev data-council="{{ fk.council if fk else 'all' }}">
+<article class="next-big room-card cv-{{ fk.room if fk else 'plain' }}" style="--tilt: -.8deg">
+<span class="pin" aria-hidden="true"></span>
+{% if first.sample and not production %}<span class="draft-tag">Sample</span>{% endif %}
+<span class="mono">Next up · {% if fk %}{{ fk.name }} · {% endif %}{{ first.when_label }}{% if first.where %} · {{ first.where }}{% endif %}</span>
+<h2 class="next-title"><a href="{{ first.url }}">{{ first.title }}</a></h2>
+{{ countdown(first, today) }}
+{% if first.summary %}<p>{{ first.summary }}</p>{% endif %}
+<div class="g-actions">{% if first.signup != "none" and today <= first.signup_closes %}<a class="mk on-room" href="{{ first.url }}#signup">{{ {"team": "Sign up your team", "solo": "Sign up", "volunteer": "Volunteer"}[first.signup] }}</a>{% endif %}<a class="mk on-room" href="{{ first.url }}">Details</a></div>
+</article>
+</section>
+{% if upcoming|length > 1 %}
+<section class="gsec">
+{{ torn("Coming up", "coming") }}
+<ol class="ev-list">{% for e in upcoming[1:] %}{{ row(e) }}{% endfor %}</ol>
+</section>
+{% endif %}
+{% else %}
+<section class="gsec">
+{% call paper("none-yet", cls="pad empty-note", spread=1.5) %}<b class="g-head">Nothing pinned up yet.</b><p>The council puts events here as soon as their dates are fixed. Until then, see what the clubs have done before.</p><a class="mk paper-btn" href="#done" data-goto="done">What we did</a>{% endcall %}
+</section>
+{% endif %}
+</div>
+
+<div class="gw" data-panel="done" id="done">
+{% set highlights = past|selectattr("photo")|list %}
+{% if highlights %}
+<section class="gsec">
+{{ torn("Done before", "done") }}
+<div class="ev-high">
+{% for e in highlights[:3] %}{% set k = content.club_or_none(e.club) %}
+<a class="ev-hi" href="{{ e.url }}" data-ev data-council="{{ k.council if k else 'all' }}" style="--tilt: {{ e.slug|tilt(3) }}">
+<span class="pola">{{ photo_slot(e.photo) }}<span class="pola-cap">{{ e.title }}</span></span>
+<span class="mono">{% if k %}{{ k.name }} · {% endif %}{{ e.when_label }}</span>
+{% if e.numbers %}<span class="ev-hi-n"><b>{{ e.numbers[0].n }}</b> {{ e.numbers[0].label }}</span>{% endif %}
+</a>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+{% if past %}
+<section class="gsec">
+{{ torn("The archive", "archive") }}
+<div class="ev-archive">
+{% for session, items in past|groupby("session")|reverse %}
+<div class="ev-session" data-session>
+<h3 class="yr-when">{{ session }}</h3>
+<ul>{% for e in items %}{% set k = content.club_or_none(e.club) %}<li data-ev data-council="{{ k.council if k else 'all' }}"><a href="{{ e.url }}">{{ e.title }}</a><span>{% if k %}{{ k.name }} · {% endif %}{{ e.date.strftime("%B") if e.month_only else e.date.strftime("%-d %b") }}{% if e.sample and not production %} · <span class="ev-sample">sample</span>{% endif %}</span></li>{% endfor %}</ul>
+</div>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+</div>
+
+<section class="gw gsec start-club">
+<div class="sticky pad" style="--tilt: 1.2deg">
+<span class="pin" aria-hidden="true"></span>
+<span class="mono">Run an event</span>
+{{ hand("run-an-event", "Want to run one like these?", cls="idea-h") }}
+<p>Pitch it to the council: what it is, when, which club, and what you'd need.</p>
+{{ button("Send a proposal on WhatsApp", "", "ink", wa="*Event proposal*\n\nWhat: \nWhen: \nWhich club: \nWhat we'd need: \nMy name and class: ", number=wa) }}
+</div>
+</section>
+{% endblock %}

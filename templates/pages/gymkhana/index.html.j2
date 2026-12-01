@@ -35,17 +35,17 @@
 <span class="pin" aria-hidden="true"></span>
 {{ draft_tag(first) }}{% if first.sample and not production %}<span class="draft-tag">Sample</span>{% endif %}
 <span class="mono">{% if fk %}{{ fk.name }} · {% endif %}{{ first.when_label }}{% if first.where %} · {{ first.where }}{% endif %}</span>
-<h3 class="next-title">{{ first.title }}</h3>
+<h3 class="next-title"><a href="{{ first.url }}">{{ first.title }}</a></h3>
 {{ countdown(first, today) }}
 {% if first.summary %}<p>{{ first.summary }}</p>{% endif %}
-{% if first.signup != "none" %}{{ button("Sign up your team" if first.signup == "team" else "Sign up", "", "on-room", wa=("*" ~ ("Team sign-up" if first.signup == "team" else "Sign-up") ~ "* · " ~ first.title ~ ", " ~ first.when_label ~ "\n\n" ~ ("Team name: \nCaptain (name, class): \nMembers" ~ (" (" ~ first.team_size ~ " in all)" if first.team_size else "") ~ ": " if first.signup == "team" else "Name and class: ")), number=wa) }}{% endif %}
+<div class="g-actions">{% if first.signup != "none" and today <= first.signup_closes %}<a class="mk on-room" href="{{ first.url }}#signup">{{ {"team": "Sign up your team", "solo": "Sign up", "volunteer": "Volunteer"}[first.signup] }}</a>{% endif %}<a class="mk on-room" href="{{ first.url }}">Details</a></div>
 </article>
 {% for e in upcoming[1:3] %}{% set k = content.club_or_none(e.club) %}
 {% call paper(e.slug, fix=("pin" if loop.index is even else "tape"), council=(k.council if k else ""), cls="pad-s next-small", spread=2.5) %}
 {% if e.sample and not production %}<span class="draft-tag">Sample</span>{% endif %}
 {% if e.photo %}{{ photo_slot(e.photo) }}{% elif k %}{{ cover(k, cls="next-cover") }}{% endif %}
 <span class="mono next-k" style="color: var(--{{ k.council if k else 'marker' }})">{% if k %}{{ k.name }} · {% endif %}{{ e.date.strftime("%a %-d %b") }}</span>
-<b class="next-t">{{ e.title }}</b>
+<a class="next-t" href="{{ e.url }}">{{ e.title }}</a>
 {% if e.summary %}<span class="muted">{{ e.summary }}</span>{% endif %}
 {% endcall %}
 {% endfor %}

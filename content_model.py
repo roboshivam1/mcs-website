@@ -555,6 +555,22 @@ class KidsZonePage(Model):
     branches: list[KzBranch] = Field(min_length=1)
 
 
+class EventStep(Model):
+    time: Short                        # "9:30"
+    what: Short
+
+
+class EventResult(Model):
+    place: int = Field(ge=1, le=10)
+    name: Short                        # the team or person
+    note: str = ""                     # "Prahlad house", "Class IX"
+
+
+class EventNumber(Model):
+    n: str                             # "34", "1,200"
+    label: Short                       # "teams", "saplings planted"
+
+
 class ClubEvent(Model):
     """One Gymkhana event: a file in content/gymkhana/events/. Upcoming ones count down on the home page."""
     title: Short
@@ -565,8 +581,18 @@ class ClubEvent(Model):
     where: str | None = None
     summary: Annotated[str, StringConstraints(max_length=160)] = ""
     photo: str | None = None
-    signup: Literal["none", "team", "solo"] = "none"   # team or solo: a sign-up button that writes a WhatsApp message
+    end_time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")] | None = None
+    signup: Literal["none", "team", "solo", "volunteer"] = "none"   # a sign-up form that writes a WhatsApp message
     team_size: int | None = Field(default=None, ge=2, le=20)
+    houses: bool = False               # team sign-up asks for the house
+    closes: dt.date | None = None      # last day to sign up; empty: the day before the event
+    open_to: str | None = None         # "Classes VI to XII", "Everyone"
+    how: list[str] = []                # how it works: rounds, rules, judging
+    schedule: list[EventStep] = []     # on the day
+    results: list[EventResult] = []    # after: the podium
+    numbers: list[EventNumber] = []    # after: "34 teams"
+    recap: str = ""                    # after: a short write-up (Markdown)
+    photos: list[str] = []             # after: photo IDs
     month_only: bool = False           # old events where only the month is known
     draft: bool = False
     sample: bool = False
@@ -576,6 +602,42 @@ class ClubEvent(Model):
     @property
     def last(self) -> dt.date:
         return self.ends or self.date
+
+    @property
+    def url(self) -> str:
+        return f"/gymkhana/events/{self.slug}/"
+
+    @property
+    def signup_closes(self) -> dt.date:
+        return self.closes or (self.date - dt.timedelta(days=1))
+
+    def stage(self, day: dt.date) -> str:
+        """before, today or after: the event page changes itself as the day comes and goes."""
+        if self.month_only or day > self.last:
+            return "after"
+        return "today" if day >= self.date else "before"
+
+    @property
+    def session(self) -> str:
+        """The school session it fell in, April to March: "2024-25"."""
+        y = self.date.year if self.date.month >= 4 else self.date.year - 1
+        return f"{y}-{str(y + 1)[2:]}"
+
+    def utc(self, which: str = "start") -> dt.datetime:
+        t = self.time or "09:00"
+        if which == "end":
+            if self.end_time:
+                t = self.end_time
+            else:
+                h, m = map(int, t.split(":"))
+                t = f"{min(h + 2, 23):02d}:{m:02d}"
+        d = self.date if which == "start" else self.last
+        h, m = map(int, t.split(":"))
+        return dt.datetime(d.year, d.month, d.day, h, m) - dt.timedelta(hours=5, minutes=30)
+
+    @property
+    def recap_html(self) -> str:
+        return markdown(self.recap) if self.recap else ""
 
     @property
     def starts_at(self) -> str:
@@ -1136,7 +1198,7 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
         refs += [("pages/learning.yaml", st.title, st.photo) for st in c.learning.stages]
     if c.gymkhana:
         refs += [("pages/gymkhana.yaml", "mosaic", m.photo) for m in c.gymkhana.mosaic]
-    refs += [(f"gymkhana/events/{e.slug}.md", e.title, e.photo) for e in c.gym_events]
+    refs += [(f"gymkhana/events/{e.slug}.md", e.title, pid) for e in c.gym_events for pid in [e.photo, *e.photos]]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")

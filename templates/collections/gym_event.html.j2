@@ -1,0 +1,125 @@
+{% extends "gym/base.html.j2" %}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, cover, countdown, draft_tag %}
+{% set e = event %}
+{% set k = content.club_or_none(e.club) %}
+{% set c = content.council_of(k) if k else none %}
+{% set g = content.gymkhana %}
+{% set stage = e.stage(today) %}
+{% set wa = (k.whatsapp if k else "") or g.whatsapp or site.whatsapp.number %}
+{% set open = e.signup != "none" and stage == "before" and today <= e.signup_closes %}
+{% set signup_label = {"team": "Sign up your team", "solo": "Sign up", "volunteer": "Volunteer"} %}
+{% block title %}{{ e.title }} · {{ site.short_name }} Gymkhana{% endblock %}
+{% block description %}{{ e.title }}{% if k %}, by {{ k.name }}{% endif %}, {{ e.when_label }}{% if e.where %} at {{ e.where }}{% endif %}. {{ e.summary }}{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-events.css') }}">{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-events.js') }}" defer></script>{% endblock %}
+{% block main %}
+<div class="gw">
+
+<section class="ev-head room-card cv-{{ k.room if k else 'plain' }}">
+<div class="ev-head-text">
+<nav class="mono ev-crumbs" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <a href="/gymkhana/events/{{ '#done' if stage == 'after' else '' }}">Events</a> / <span aria-current="page">{{ e.title }}</span></nav>
+<span class="ev-pills"><span class="ev-stage s-{{ stage }}">{{ {"before": "Coming up", "today": "Today", "after": "Done"}[stage] }}</span>{% if e.sample and not production %}<span class="draft-tag ev-tag">Sample</span>{% endif %}{{ draft_tag(e) }}</span>
+<h1 class="ev-title">{{ e.title }}</h1>
+<p class="ev-when"><b>{{ e.when_label }}</b>{% if e.time and not e.month_only %} · {{ e.time }}{% if e.end_time %} to {{ e.end_time }}{% endif %}{% endif %}{% if e.where %} · {{ e.where }}{% endif %}</p>
+{% if e.summary %}<p class="ev-sum">{{ e.summary }}</p>{% endif %}
+<p class="ev-by mono">{% if k %}<a href="{{ k.url }}">{{ k.name }}</a> · {{ c.name }}{% else %}The Gymkhana council{% endif %}{% if e.open_to %} · Open to {{ e.open_to }}{% endif %}</p>
+</div>
+<div class="ev-head-pic">{% if e.photo %}{{ polaroid(e.photo, seed=e.slug) }}{% elif k %}{{ cover(k, cls="ev-cover") }}{% endif %}</div>
+</section>
+
+{% if stage == "before" %}
+<section class="gsec ev-before">
+<div class="ev-cd">
+{% call paper(e.slug ~ "cd", fix="pin", cls="pad ev-cd-card", spread=1.2) %}
+<span class="mono">Starts in</span>
+<div class="room-card cv-{{ k.room if k else 'plain' }} ev-cd-tiles">{{ countdown(e, today) }}</div>
+<a class="mk paper-btn" href="/calendar/gymkhana/{{ e.slug }}.ics" download>Add to my calendar</a>
+{% if open %}<a class="mk" href="#signup">{{ signup_label[e.signup] }}</a>{% endif %}
+{% endcall %}
+</div>
+{% if e.body %}<div class="club-prose ev-body">{{ e.body|safe }}</div>{% endif %}
+</section>
+{% elif stage == "today" %}
+<section class="gsec">
+<div class="sticky pad ev-today" style="--tilt: -1deg"><span class="tape corner" aria-hidden="true"></span>{{ hand("today", "It's today!", cls="ev-today-h") }}<p>{% if e.time %}Starts at {{ e.time }}{% endif %}{% if e.where %}{{ ", " if e.time else "" }}{{ e.where }}{% endif %}. See you there.</p></div>
+{% if e.body %}<div class="club-prose ev-body">{{ e.body|safe }}</div>{% endif %}
+</section>
+{% endif %}
+
+{% if stage != "after" and (e.how or e.schedule) %}
+<section class="gsec ev-plan">
+{% if e.how %}
+<div>{{ torn("How it works", e.slug ~ "how") }}
+<ul class="ev-how">{% for h in e.how %}<li>{{ h }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if e.schedule %}
+<div>{{ torn("On the day", e.slug ~ "day") }}
+<ol class="year-list ev-day">{% for s in e.schedule %}<li><span class="yr-when">{{ s.time }}</span><span><b>{{ s.what }}</b></span></li>{% endfor %}</ol></div>
+{% endif %}
+</section>
+{% endif %}
+
+{% if stage == "before" and e.signup != "none" %}
+<section class="gsec" id="signup">
+{% if open %}
+{% call paper(e.slug ~ "form", kind="grid", fix="corner", cls="pad ev-form", tag="form", spread=0.8, attrs='data-ev-signup data-kind="' ~ e.signup ~ '" data-wa="' ~ wa ~ '" data-event="' ~ e.title|replace('"', "'")|replace('<', '')|replace('>', '') ~ '" data-when="' ~ e.when_label ~ '"' ~ (' data-size="' ~ e.team_size ~ '"' if e.team_size else '') ~ ' novalidate') %}
+<h2 class="g-head">{{ signup_label[e.signup] }}</h2>
+<p class="muted">Sign-ups close {{ e.signup_closes.strftime("%A %-d %B") }}. It goes to the {{ k.name ~ " captains" if k else "council" }} on WhatsApp.</p>
+{% if e.signup == "team" %}
+<div class="g-2">
+<label class="gline">Team name<input name="team" required></label>
+{% if e.houses and school.houses %}<label class="gline">House<select name="house" required><option value="">Pick one</option>{% for h in school.houses %}<option>{{ h }}</option>{% endfor %}</select></label>{% endif %}
+</div>
+<label class="gline"><span>Members: first name and class, one per line{% if e.team_size %} <span class="opt">({{ e.team_size }} in a team)</span>{% endif %}</span><textarea name="members" rows="{{ e.team_size or 4 }}" required placeholder="Riya, IX B"></textarea></label>
+{% else %}
+<div class="g-2">
+<label class="gline">Your name<input name="name" required autocomplete="name"></label>
+<label class="gline">Class and section<input name="klass" required placeholder="IX B"></label>
+</div>
+{% if e.signup == "volunteer" %}<label class="gline"><span>How you'd like to help <span class="opt">(optional)</span></span><textarea name="note" rows="2"></textarea></label>{% endif %}
+{% endif %}
+<div class="g-send"><button class="mk ink" type="submit"><span class="wa-icon" aria-hidden="true"></span>Send on WhatsApp</button><span class="muted">Opens WhatsApp with it written out. Press Send there.</span></div>
+{% endcall %}
+{% else %}
+{% call paper(e.slug ~ "closed", cls="pad ev-form", spread=0.8) %}<b class="g-head">Sign-ups closed on {{ e.signup_closes.strftime("%-d %B") }}.</b><p>You can still come and watch.</p>{% endcall %}
+{% endif %}
+</section>
+{% endif %}
+
+{% if stage == "after" %}
+{% if e.results %}
+<section class="gsec">
+{{ torn("Results", e.slug ~ "res") }}
+<div class="podium">
+{% for r in e.results|sort(attribute="place") %}{% if r.place <= 3 %}
+<div class="pod p{{ r.place }}"><b>{{ r.name }}</b>{% if r.note %}<span>{{ r.note }}</span>{% endif %}<div class="pod-step">{{ r.place }}</div></div>
+{% endif %}{% endfor %}
+</div>
+{% set rest = e.results|selectattr("place", "gt", 3)|list %}
+{% if rest %}<ol class="ev-rest">{% for r in rest|sort(attribute="place") %}<li><b>{{ r.place }}.</b> {{ r.name }}{% if r.note %}, {{ r.note }}{% endif %}</li>{% endfor %}</ol>{% endif %}
+</section>
+{% endif %}
+{% if e.numbers %}
+<section class="gsec ev-numbers">{% for n in e.numbers %}{{ sticker(n.n, n.label|upper, (c.slug if c else "haldi") if loop.index is odd else "haldi", 128, seed=n.label) }}{% endfor %}</section>
+{% endif %}
+<section class="gsec ev-recap">
+{{ torn("The recap" if e.recap else "What it was", e.slug ~ "rc") }}
+<div class="club-prose">{% if e.recap %}{{ e.recap_html|safe }}{% elif e.body %}{{ e.body|safe }}{% else %}<p>{{ e.summary or "The club hasn't written this one up yet." }}</p>{% endif %}</div>
+</section>
+{% if e.photos %}
+<section class="gsec">
+{{ torn("Photos", e.slug ~ "ph") }}
+<div class="ev-photos">{% for pid in e.photos %}{{ polaroid(pid, seed=e.slug ~ pid) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="gsec ev-ask">
+{% if stage != "after" %}<p>Questions about {{ e.title }}?</p>
+{{ button("Ask the organisers on WhatsApp", "", "paper-btn", wa="*Question about " ~ e.title ~ "* (" ~ e.when_label ~ ")\n\n", number=wa) }}{% endif %}
+<a class="g-more" href="/gymkhana/events/{{ '#done' if stage == 'after' else '' }}">All events →</a>
+</section>
+
+</div>
+{% endblock %}
