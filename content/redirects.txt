@@ -1,2 +1,7 @@
 # Old mcsjaipur.com addresses -> new pages. Cloudflare Pages reads this as _redirects.
 # Filled in at step 8, once every new page exists. Format: /old-path /new-path 301
+
+# The old mcsgymkhana.in pages. mcsgymkhana.in itself forwards to /gymkhana/ (see GYMKHANA-LAUNCH.md);
+# /team was the old council page.
+/gymkhana/team /gymkhana/council/ 301
+/gymkhana/team/ /gymkhana/council/ 301

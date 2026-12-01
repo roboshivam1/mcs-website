@@ -408,3 +408,43 @@ body.gym {
 .faq-i summary::after { content: "+"; font: 700 24px/1 "Gym Mono", monospace; color: var(--marker); }
 .faq-i[open] summary::after { content: "–"; }
 .faq-i p { margin: 0; padding: 0 20px 18px; font-size: 17px; line-height: 1.5; color: #3D3730; }
+
+/* ---------- Live from the clubs ---------- */
+.live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 26px; align-items: start; }
+.live { position: relative; margin: 0; border-radius: 6px; padding: 22px; box-shadow: 0 18px 30px -14px rgba(0,0,0,.8); display: flex; flex-direction: column; gap: 6px; }
+.live:nth-child(3n+1) { transform: rotate(-1deg); } .live:nth-child(3n+2) { transform: rotate(.8deg); } .live:nth-child(3n) { transform: rotate(-.4deg); }
+.live a { color: inherit !important; }
+.live p { margin: 0; line-height: 1.45; }
+.live-h { font-size: 28px; line-height: 1.05; margin: 4px 0; }
+.live-sample { color: var(--marker); background: rgba(244,236,221,.9); padding: 1px 4px; border-radius: 3px; }
+.live-sky { background: radial-gradient(circle at 80% 20%, #2C3F86, #0A1030 65%); color: #E8ECFA; min-height: 220px; }
+.live-sky .mono { color: #AFC0F5; }
+.live-sun { margin-top: 6px; opacity: .85; text-transform: none; letter-spacing: .02em; }
+.live-moon { position: absolute; right: 22px; top: 22px; width: 56px; height: 56px; border-radius: 50%; background: #2A3350; overflow: hidden; box-shadow: 0 0 30px rgba(247,215,116,.25); }
+.live-moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #F7D774;
+  /* the lit part: a disc slid across, enough to leave the right fraction lit (waxing lights the right side) */
+  transform: translateX(calc((1 - var(--lit, .5)) * 100%)); }
+.live-moon.waning::after { transform: translateX(calc((var(--lit, .5) - 1) * 100%)); }
+.live-count { min-height: 160px; }
+.live-count .mono { opacity: .85; }
+.live-n { font: 800 clamp(48px, 5vw, 64px)/1 "Anek Devanagari", sans-serif; font-variation-settings: "wdth" 115; margin-top: 6px; }
+.live-l { font-weight: 700; font-size: 18px; }
+.live-motion { background: #172241; color: #F4ECDD; }
+.live-motion .mono { color: #E6C27A; }
+.live-q { font: italic 400 21px/1.35 "Source Serif 4", Georgia, serif; margin: 6px 0 10px !important; }
+.live-bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; font: 700 13px/34px "Gym Mono", monospace; }
+.live-bar span { padding-inline: 10px; white-space: nowrap; overflow: hidden; }
+.live-bar span:first-child { background: #E6C27A; color: #172241; }
+.live-bar span:last-child { background: #3A4466; color: #F4ECDD; text-align: right; }
+.live-photo { padding: 10px 10px 64px; background: #fff; color: var(--ink); }
+.live-photo .slot { aspect-ratio: 4 / 3; }
+.live-photo .pola-cap { bottom: 30px; }
+.live-pk { position: absolute; left: 12px; bottom: 10px; color: var(--muted); }
+.live-write { background: #FBF5E6; color: #2A2118; }
+.live-write .mono { color: #8A7A64; }
+.live-wt { font: italic 600 22px/1.2 "Source Serif 4", Georgia, serif; }
+.live-write p { font: 400 18px/1.5 "Source Serif 4", Georgia, serif; }
+.live-by { font-size: 22px; color: #B4432A; }
+.live-more { font-weight: 700; }
+.lite .live { transform: none; }
+.club-live { padding-bottom: 0; }

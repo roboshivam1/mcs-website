@@ -70,6 +70,7 @@ are new, whether school is open, what's coming up. The live site rebuilds itself
 | Elections, mentors, past councils | `gymkhana/council.yaml` | The Council page switches to election mode from the first stage's date until three weeks after the last. The council's names and photos stay in people.yaml |
 | The Gymkhana's About page | `gymkhana/about.yaml` | Intro, who does what, values and the rulebook |
 | Who made the site | `gymkhana/made-by.yaml` | Credits, what changed, house rules. Leave a name empty and the page says "To come" |
+| Live from the clubs | `gymkhana/live.yaml` | Enviro's and Beacon's counters, VoiceFloor's motion of the month, ImagiLens' photo of the week, LoreBound's new writing. The sky over Jaipur works itself out |
 | The club quiz | `gymkhana/join.yaml` | Each question has up to six answers; each answer gives 1 to 3 points to a few clubs. The three clubs with the most points are your matches. The questions under the application are here too |
 | An event's results | the same file | After it's over, add `results`, `numbers`, `recap` and `photos`. The page switches to them by itself the day after |
 | Who can join a club | `who:` in its file | Write it as "Classes VI to XII": the "Open to" filter on All clubs reads the class numbers from it |
@@ -82,3 +83,5 @@ are new, whether school is open, what's coming up. The live site rebuilds itself
 
 Club files we wrote ourselves carry `draft: true`. On the preview site they wear a red "Draft" tag, and every build lists
 the drafts still waiting. When a club has checked its page, set `draft: false`.
+
+Before launch, `python3 build.py gym-check` lists what the Gymkhana pages still need. GYMKHANA-LAUNCH.md has the steps, including pointing mcsgymkhana.in here.

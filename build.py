@@ -263,8 +263,17 @@ def copy_assets() -> None:
         shutil.copy2(BRAND / src, dest / rel)
 
 
-def write_meta_files(production: bool) -> None:
-    robots = "User-agent: *\nAllow: /\n" if production else "User-agent: *\nDisallow: /\n"
+def write_sitemap(routes: set[str], domain: str) -> None:
+    """sitemap.xml for search engines: every built page except style guides and the 404."""
+    urls = sorted(r for r in routes if "styleguide" not in r and not r.rstrip("/").endswith("404"))
+    body = "".join(f"  <url><loc>https://{domain}{u}</loc></url>\n" for u in urls)
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
+
+
+def write_meta_files(production: bool, domain: str = "") -> None:
+    robots = (f"User-agent: *\nAllow: /\nSitemap: https://{domain}/sitemap.xml\n" if production
+              else "User-agent: *\nDisallow: /\n")
     (OUT / "robots.txt").write_text(robots)
     (OUT / "_headers").write_text(
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
@@ -308,7 +317,9 @@ def build(production: bool = False, quiet: bool = False) -> None:
     for folder, dest in (("kids-zone/audio", "kids-zone/audio"), ("disclosure", "disclosure")):
         if (CONTENT / folder).is_dir():
             shutil.copytree(CONTENT / folder, OUT / dest, dirs_exist_ok=True)
-    write_meta_files(production)
+    write_meta_files(production, site["domain"])
+    if production:
+        write_sitemap(env.globals["routes"], site["domain"])
     if not quiet:
         print(f"built {len(pages)} page(s) in {time.time() - t0:.2f}s -> {OUT.relative_to(ROOT)}/"
               f"  ({'production' if production else 'preview, not indexed'})")
@@ -364,9 +375,43 @@ def serve(port: int) -> None:
         httpd.shutdown()
 
 
+def gym_report() -> None:
+    """`python3 build.py gym-check`: what the Gymkhana pages still need before launch, in plain words."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        c = load_content(CONTENT, Path(tmp), True, set(load_yaml("photos.yaml")))
+    registry = load_yaml("photos.yaml")
+    have = {f.stem for f in PHOTO_DIR.glob("*") if f.suffix.lower() in PHOTO_EXT} if PHOTO_DIR.exists() else set()
+    todo: list[tuple[str, list[str]]] = []
+    todo.append(("Drafts still to check (set draft: false when done)", c.drafts))
+    gym_photos = sorted((pid for pid in registry if pid[0] in "GC" and pid not in have), key=lambda x: (x[0], int(x[1:])))
+    todo.append(("Photos not in content/photos/ yet", [f"{pid}: {registry[pid]['caption']}" for pid in gym_photos]))
+    todo.append(("Clubs with no captains", [k.name for k in c.clubs if not k.captains]))
+    todo.append(("Clubs with no mentor", [k.name for k in c.clubs if not k.mentor]))
+    cp = c.council_page
+    todo.append(("Council mentors missing", [x.name for x in c.councils if not x.mentor] + ([] if cp and cp.overall_mentor else ["the whole Gymkhana (council.yaml)"])))
+    todo.append(("Council (people.yaml) on the live site", [] if c.people and c.people.gymkhana_council else ["no names yet: the Council page says they're coming"]))
+    g = c.gymkhana
+    todo.append(("WhatsApp", [] if g and g.whatsapp else ["pages/gymkhana.yaml has no Gymkhana number: everything goes to the school's number"]))
+    todo.append(("Upcoming events on the live site", [] if c.gym_upcoming(dt.date.today()) else ["none: Events says \"Nothing pinned up yet\""]))
+    todo.append(("Projects on the live site", [] if c.projects else ["none: Projects says the wall is empty"]))
+    todo.append(("Made by credits with no names", [cr.role for cr in (c.made_by.credits if c.made_by else []) if not cr.names]))
+    scans = sorted(f.stem for f in (CONTENT / "gymkhana" / "hand").glob("*") if f.suffix.lower() in (".png", ".webp", ".svg")) if (CONTENT / "gymkhana" / "hand").exists() else []
+    todo.append(("Handwriting scans", [] if scans else ["none yet: headings use the stand-in handwriting font"]))
+    left = [(t, xs) for t, xs in todo if xs]
+    print(f"Gymkhana launch check: {len(todo) - len(left)} of {len(todo)} done.\n")
+    for title, xs in left:
+        print(f"{title} ({len(xs)}):")
+        for x in xs[:14]:
+            print(f"  - {x}")
+        if len(xs) > 14:
+            print(f"  … and {len(xs) - 14} more")
+        print()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", default="build", choices=["build", "serve", "check"])
+    ap.add_argument("command", nargs="?", default="build", choices=["build", "serve", "check", "gym-check"])
     ap.add_argument("--production", action="store_true", help="indexable build for the live domain")
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
     a = ap.parse_args()
@@ -374,6 +419,8 @@ def main() -> None:
     try:
         if a.command == "serve":
             serve(a.port)
+        elif a.command == "gym-check":
+            gym_report()
         elif a.command == "check":
             import tempfile
             with tempfile.TemporaryDirectory() as tmp:

@@ -1,5 +1,6 @@
 {% extends "gym/base.html.j2" %}
 {% from "components/media.html.j2" import photo_slot %}
+{% from "gym/live.html.j2" import sky, item %}
 {% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, cover, countdown, recruit_status, draft_tag %}
 {% set g = content.gymkhana %}
 {% set groups = content.council_clubs() %}
@@ -8,7 +9,7 @@
 {% set count_words = {1: "One council", 2: "Two councils", 3: "Three councils", 4: "Four councils", 5: "Five councils"} %}
 {% block title %}Gymkhana · {{ site.name }}{% endblock %}
 {% block description %}The MCS Gymkhana: the student body of {{ site.name }}, Jaipur. {{ content.clubs|length }} clubs in {{ content.councils|length }} councils, run by students and guided by teachers.{% endblock %}
-{% block gym_js %}<script src="{{ asset('js/gym-home.js') }}" defer></script>{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-home.js') }}" defer></script>{% if content.live and content.live.sky_club %}<script src="{{ asset('js/gym-sky.js') }}" defer></script>{% endif %}{% endblock %}
 {% block main %}
 
 <section class="gw g-hero">
@@ -105,6 +106,18 @@
 <label class="gline"><span>Why do you want to join? <span class="opt">(optional)</span></span><textarea name="why" rows="2"></textarea></label>
 <div class="g-send"><button class="mk ink" type="submit">Send my application</button><span class="muted">Opens WhatsApp with it written out. Press Send there.</span></div>
 {% endcall %}
+</section>
+{% endif %}
+
+{% set lv = content.live %}
+{% set lv_items = (lv.counters + [lv.motion, lv.photo, lv.writing])|select|list if lv else [] %}
+{% if lv and (lv.sky_club or lv_items) %}
+<section class="gw gsec" id="live">
+<div class="sec-row"><h2 class="g-title">Live from the clubs</h2><span class="mono" style="color: var(--soft)">kept up to date by each club</span></div>
+<div class="live-grid">
+{% if lv.sky_club %}{{ sky(content.club(lv.sky_club)) }}{% endif %}
+{% for x in lv_items %}{{ item(x, content.club(x.club), production) }}{% endfor %}
+</div>
 </section>
 {% endif %}
 

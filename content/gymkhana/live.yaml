@@ -1,0 +1,24 @@
+# "Live from the clubs": small corners on the Gymkhana home page and on each club's page.
+# Each club keeps its own corner up to date. Anything marked sample shows on the preview site only.
+# The sky over Jaipur works itself out every night: nobody needs to update it.
+sky_club: cosmos
+counters:
+  - {club: enviro, n: "340", label: saplings planted, note: this session, sample: true}
+  - {club: enviro, n: "1,200", label: kg recycled, note: this session, sample: true}
+  - {club: beacon, n: "860", label: books collected, note: for the community library, sample: true}
+motion:
+  text: This house believes homework should be optional.
+  month: November 2026
+  for: 58
+  against: 42
+  sample: true
+photo:
+  photo: C9
+  by: Riya, IX B
+  caption: Morning assembly from the roof
+  sample: true
+writing:
+  title: The fan in Room 12
+  excerpt: "The fan in Room 12 has opinions. It hums in Hindi on Mondays and goes quiet before tests, like it knows."
+  by: Aarav, VIII A
+  sample: true

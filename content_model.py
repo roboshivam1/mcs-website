@@ -822,6 +822,59 @@ class MadeBy(Model):
     rules: list[str] = []
 
 
+class LiveCounter(Model):
+    club: Slug
+    n: Annotated[str, StringConstraints(pattern=r"^[0-9][0-9,.]*\+?$")]   # "340", "1,200"
+    label: Short                       # "saplings planted"
+    note: str = ""                     # "this session"
+    sample: bool = False
+
+
+class LiveMotion(Model):
+    club: Slug = "voicefloor"
+    text: Annotated[str, StringConstraints(max_length=140)]   # "This house believes…"
+    month: Short                       # "November 2026"
+    votes_for: int = Field(default=0, ge=0, alias="for")
+    votes_against: int = Field(default=0, ge=0, alias="against")
+    sample: bool = False
+
+    @property
+    def pct_for(self) -> int:
+        total = self.votes_for + self.votes_against
+        return round(100 * self.votes_for / total) if total else 50
+
+
+class LivePhoto(Model):
+    club: Slug = "imagilens"
+    photo: str
+    by: Short                          # "Riya, IX B"
+    caption: str = ""
+    sample: bool = False
+
+
+class LiveWriting(Model):
+    club: Slug = "lorebound"
+    title: Short
+    excerpt: Annotated[str, StringConstraints(max_length=240)]
+    by: Short
+    link: str | None = None            # the whole piece, if it's somewhere
+    sample: bool = False
+
+
+class LivePage(Model):
+    """content/gymkhana/live.yaml: the "Live from the clubs" corners, each kept by its club."""
+    sky_club: Slug | None = "cosmos"   # the club whose page and corner show the sky over Jaipur
+    counters: list[LiveCounter] = []
+    motion: LiveMotion | None = None
+    photo: LivePhoto | None = None
+    writing: LiveWriting | None = None
+
+    def for_club(self, slug: str) -> list:
+        items = [c for c in self.counters if c.club == slug]
+        items += [x for x in (self.motion, self.photo, self.writing) if x and x.club == slug]
+        return items
+
+
 class Polaroid(Model):
     photo: str
     caption: Annotated[str, StringConstraints(max_length=28)] = ""
@@ -926,6 +979,7 @@ class Content:
     council_page: CouncilPage | None = None
     gym_about: GymAbout | None = None
     made_by: MadeBy | None = None
+    live: LivePage | None = None
     people: People | None = None
     albums: list[Album] = field(default_factory=list)
     results: list[YearResult] = field(default_factory=list)
@@ -1336,6 +1390,23 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
         f = root / "gymkhana" / f"{name}.yaml"
         if f.exists():
             setattr(c, attr, ld.build(model, ld.yaml_file(f"gymkhana/{name}.yaml", {}) or {}, f))
+    lf = root / "gymkhana" / "live.yaml"
+    if lf.exists():
+        c.live = ld.build(LivePage, ld.yaml_file("gymkhana/live.yaml", {}) or {}, lf)
+        if c.live:
+            slugs = {k.slug for k in c.clubs}
+            for x in [*c.live.counters, c.live.motion, c.live.photo, c.live.writing]:
+                if x and x.club not in slugs:
+                    ld.problem(lf, f"club {x.club!r} isn't a file in clubs/")
+            if c.live.sky_club and c.live.sky_club not in slugs:
+                ld.problem(lf, f"sky_club {c.live.sky_club!r} isn't a file in clubs/")
+            if production:
+                before = len(c.live.counters) + sum(1 for x in (c.live.motion, c.live.photo, c.live.writing) if x)
+                c.live.counters = [x for x in c.live.counters if not x.sample]
+                for attr in ("motion", "photo", "writing"):
+                    if getattr(c.live, attr) and getattr(c.live, attr).sample:
+                        setattr(c.live, attr, None)
+                ld.hidden += before - len(c.live.counters) - sum(1 for x in (c.live.motion, c.live.photo, c.live.writing) if x)
     if c.council_page and c.council_page.election and production and c.council_page.election.sample:
         c.council_page.election = None
         ld.hidden += 1
@@ -1403,6 +1474,8 @@ def load_content(root: Path, out_dir: Path, production: bool, photo_ids: set[str
     refs += [(f"gymkhana/projects/{pr.slug}.md", pr.title, pid) for pr in c.projects for pid in [pr.photo, *pr.photos]]
     if c.council_page and c.council_page.election:
         refs += [("gymkhana/council.yaml", cd.name, cd.photo) for cd in c.council_page.election.candidates]
+    if c.live and c.live.photo:
+        refs += [("gymkhana/live.yaml", "photo of the week", c.live.photo.photo)]
     for where, who, pid in refs:
         if pid and pid not in photo_ids:
             ld.problem(where, f"{who}: photo {pid!r} isn't in photos.yaml")

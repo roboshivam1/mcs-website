@@ -1,0 +1,45 @@
+{# "Live from the clubs": small corners kept by each club. The sky works itself out (gym-sky.js). #}
+{% from "components/media.html.j2" import photo_slot %}
+
+{% macro sky(k) -%}
+<article class="live live-sky" data-sky hidden>
+<span class="mono">{% if k %}<a href="{{ k.url }}">{{ k.name }}</a> · {% endif %}tonight</span>
+<span class="live-moon" data-sky-disc aria-hidden="true"></span>
+<b class="live-h">Sky over Jaipur</b>
+<p data-sky-moon></p>
+<p data-sky-planets></p>
+<span class="mono live-sun" data-sky-sun></span>
+</article>
+<noscript><article class="live live-sky"><b class="live-h">Sky over Jaipur</b><p>Worked out each night on this page. It needs JavaScript.</p></article></noscript>
+{%- endmacro %}
+
+{% macro item(x, k, production) -%}
+{% set tag %}{% if x.sample and not production %}<span class="live-sample">sample</span>{% endif %}{% endset %}
+{% if x.label is defined %}
+<article class="live live-count cv-{{ k.room }}">
+<span class="mono"><a href="{{ k.url }}">{{ k.name }}</a>{% if x.note %} · {{ x.note }}{% endif %} {{ tag }}</span>
+<b class="live-n">{{ x.n }}</b><span class="live-l">{{ x.label }}</span>
+</article>
+{% elif x.text is defined %}
+<article class="live live-motion">
+<span class="mono"><a href="{{ k.url }}">{{ k.name }}</a> · motion of the month {{ tag }}</span>
+<p class="live-q">“{{ x.text }}”</p>
+<div class="live-bar" role="img" aria-label="{{ x.pct_for }}% for, {{ 100 - x.pct_for }}% against"><span style="flex: {{ x.pct_for }}">FOR {{ x.pct_for }}</span><span style="flex: {{ 100 - x.pct_for }}">AGAINST {{ 100 - x.pct_for }}</span></div>
+<span class="mono live-sun">{{ x.month }}</span>
+</article>
+{% elif x.photo is defined %}
+<figure class="live live-photo pola">
+{{ photo_slot(x.photo) }}
+<figcaption class="pola-cap">by {{ x.by }}</figcaption>
+<span class="mono live-pk"><a href="{{ k.url }}">{{ k.name }}</a> · photo of the week {{ tag }}</span>
+</figure>
+{% elif x.excerpt is defined %}
+<article class="live live-write">
+<span class="mono"><a href="{{ k.url }}">{{ k.name }}</a> · new writing {{ tag }}</span>
+<b class="live-wt">{{ x.title }}</b>
+<p>“{{ x.excerpt }}”</p>
+<span class="hand live-by">— {{ x.by }}</span>
+{% if x.link %}<a class="live-more" href="{{ x.link }}">Read it all →</a>{% endif %}
+</article>
+{% endif %}
+{%- endmacro %}

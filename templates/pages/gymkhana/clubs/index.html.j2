@@ -31,6 +31,7 @@
 
 {% for c, clubs in groups %}
 <section class="gw gsec council-sec" id="{{ c.slug }}" data-council="{{ c.slug }}">
+{% if "-" in c.slug %}<span id="{{ c.slug|replace("-", "") }}" class="old-anchor" aria-hidden="true"></span>{% endif %}
 <div class="council-label" style="--c: var(--{{ c.slug }})">
 <h2 class="g-title g-title-s">{{ c.name }}</h2>
 {% if c.line %}<p class="g-lede">{{ c.line }}</p>{% endif %}

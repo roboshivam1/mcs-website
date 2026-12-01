@@ -70,7 +70,7 @@
     };
     requestAnimationFrame(tick);
   }), { threshold: 0.6 });
-  document.querySelectorAll(".stat b, .res-top b, .gym-stats b").forEach((b) => count.observe(b));
+  document.querySelectorAll(".stat b, .res-top b, .gym-stats b, .live-n").forEach((b) => count.observe(b));
 
   // ---- Kids Zone: once the hero is out of view, Patang waits in the corner and tilts as you scroll
   const kzHero = document.querySelector(".kz-hero");

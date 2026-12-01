@@ -2,6 +2,7 @@
 {% from "components/media.html.j2" import photo_slot %}
 {% from "gym/ui.html.j2" import hand, paper, polaroid, sticker, torn, button, recruit_status, draft_tag %}
 {% from "gym/rooms.html.j2" import band %}
+{% from "gym/live.html.j2" import sky, item %}
 {% set k = club %}
 {% set c = content.council_of(k) %}
 {% set g = content.gymkhana %}
@@ -15,7 +16,7 @@
 {% block title %}{{ k.name }} · {{ site.short_name }} Gymkhana{% endblock %}
 {% block description %}{{ k.name }}, a {{ c.name }} club of the {{ site.short_name }} Gymkhana: {{ k.tagline }}{% endblock %}
 {% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-club.css') }}">{% endblock %}
-{% block gym_js %}<script src="{{ asset('js/gym-club.js') }}" defer></script>{% endblock %}
+{% block gym_js %}<script src="{{ asset('js/gym-club.js') }}" defer></script>{% if content.live and content.live.sky_club == club.slug %}<script src="{{ asset('js/gym-sky.js') }}" defer></script>{% endif %}{% endblock %}
 {% block main %}
 <div class="gw club-page">
 
@@ -42,6 +43,14 @@
 {% if k.members %}<div class="facts-n">{{ sticker(k.members, "MEMBERS", c.slug, 96, seed=k.slug) }}</div>{% endif %}
 {% if k.draft and not production %}<p class="facts-note hand">Meeting days, rooms and who can join are our guesses: the {{ k.name }} captains correct them.</p>{% endif %}
 {% endcall %}
+
+{% set mine = content.live.for_club(k.slug) if content.live else [] %}
+{% set has_sky = content.live and content.live.sky_club == k.slug %}
+{% if mine or has_sky %}
+<section class="gsec club-live">
+<div class="live-grid">{% if has_sky %}{{ sky(none) }}{% endif %}{% for x in mine %}{{ item(x, k, production) }}{% endfor %}</div>
+</section>
+{% endif %}
 
 <section class="gsec club-about">
 <div class="club-body">
