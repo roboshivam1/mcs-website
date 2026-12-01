@@ -6,11 +6,13 @@ tagline: Competitive programming, app development and web design.
 short: code, apps, the web
 room: terminal
 motto: It works on my machine.
+photo: C2
 meets: Wednesday and Friday, after school
 where: Computer lab
 who: Classes VI to XII
 who_note: Bring curiosity, not a laptop
 recruiting: open
+ask: What would you like to make, or learn?
 calendar:
 - when: JAN
   title: Python, week one

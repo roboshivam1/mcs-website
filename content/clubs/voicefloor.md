@@ -6,11 +6,12 @@ tagline: Debate, Model United Nations and public policy.
 short: debate and MUN
 room: podium
 motto: The floor is yours.
-photo: P10
+photo: C13
 meets: Wednesday, after school
 where: Seminar room
 who: Classes VIII to XII
 recruiting: full
+ask: Debate, MUN, or both? Any experience?
 order: 13
 draft: true
 ---

@@ -6,10 +6,12 @@ tagline: Photography, filmmaking and digital editing.
 short: photos and film
 room: film
 motto: One more take.
+photo: C9
 meets: Friday, after school
 where: Computer lab
 who: Classes VII to XII
 recruiting: open
+ask: Photos, films, or both?
 order: 9
 draft: true
 ---

@@ -1,0 +1,49 @@
+{# The top of a club's page, drawn in the club's own style (its "room"). One small thing moves in each;
+   lite mode and reduced motion stop it. Styles in assets/css/gym-club.css. #}
+{% from "components/media.html.j2" import photo_slot %}
+{% from "gym/ui.html.j2" import recruit_status %}
+
+{% macro band(k, c, join_label, closes) -%}
+{% set kickers = {"blueprint": "drawing no. " ~ "%02d"|format(k.order), "night-sky": "tonight over Jaipur", "ledger": "ledger, page 1",
+  "dance-floor": "lights up", "vinyl": "side A", "curtains": "now showing", "paint": "wet paint", "film": "take 1", "book": "chapter one",
+  "kraft-leaves": "grow something", "lighthouse": "lighting the way", "podium": "the floor is yours", "plain": "club"} %}
+{% set r = k.room %}
+<section class="room cv-{{ r }} rb-{{ r }}" aria-labelledby="club-name">
+{% if r == "terminal" %}
+{% set parts = k.tagline.rstrip('.').replace(' and ', ', ').split(', ') %}
+<div class="term" data-term>
+<div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/gymkhana/clubs/{{ k.slug }}</span></div>
+<div class="term-out" data-term-out aria-live="polite">
+<p class="t-dim"><a href="/gymkhana/">~/gymkhana</a> $ cd <a href="/gymkhana/clubs/?council={{ c.slug }}">clubs</a>/{{ k.slug }}</p>
+<h1 id="club-name" class="term-name">{{ k.name }}<span class="t-cur" aria-hidden="true">_</span></h1>
+{% for p in parts %}<p>&gt; {{ p|lower }}</p>{% endfor %}
+<p>status: {{ recruit_status(k, closes) }}</p>
+</div>
+<form class="term-in" data-term-form hidden><label for="term-cmd">$</label><input id="term-cmd" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="type help, or tap below"></form>
+<div class="term-keys" data-term-keys hidden>{% for cmd in ["help", "about", "meets", "events", "join"] %}<button type="button" data-cmd="{{ cmd }}">{{ cmd }}</button>{% endfor %}</div>
+</div>
+{% else %}
+<div class="band-deco" aria-hidden="true">
+{% if r == "night-sky" %}<span class="ns-twinkle"></span><span class="ns-moon"></span><svg class="ns-line" viewBox="0 0 220 90"><path d="M10 70 L60 30 L110 50 L160 15 L210 40"/><g><circle cx="10" cy="70" r="3"/><circle cx="60" cy="30" r="3"/><circle cx="110" cy="50" r="3"/><circle cx="160" cy="15" r="3"/><circle cx="210" cy="40" r="3"/></g></svg>
+{% elif r == "ledger" %}<div class="lg-ticker"><span>IDEA ▲ · PITCH ▲ · PROTOTYPE ▲ · FIRST CUSTOMER ▲ · SHARK TANK FRIDAY ▲ · LEMONADE STAND ▼ · TRY AGAIN ▲ · </span><span>IDEA ▲ · PITCH ▲ · PROTOTYPE ▲ · FIRST CUSTOMER ▲ · SHARK TANK FRIDAY ▲ · LEMONADE STAND ▼ · TRY AGAIN ▲ · </span></div>
+{% elif r == "dance-floor" %}<span class="df-floor"></span>
+{% elif r == "vinyl" %}<span class="vy-record"><i></i></span><span class="vy-wave">{% for h in [30, 70, 45, 95, 60, 80, 35, 65, 90, 50, 25, 75, 40, 85, 55, 30, 70, 45] %}<i style="--h: {{ h }}%"></i>{% endfor %}</span>
+{% elif r == "curtains" %}<span class="ct-l"></span><span class="ct-r"></span>
+{% elif r == "paint" %}<span class="pt-b pt-1"></span><span class="pt-b pt-2"></span><span class="pt-b pt-3"></span>
+{% elif r == "film" %}<span class="fm-holes fm-top"></span><span class="fm-holes fm-bot"></span><span class="fm-rec">● REC <b data-rec>00:00:00</b></span><span class="fm-frame"></span>
+{% elif r == "book" %}<span class="bk-note">— margin notes welcome</span>
+{% elif r == "kraft-leaves" %}<span class="lf lf-1"></span><span class="lf lf-2"></span><span class="lf lf-3"></span>
+{% elif r == "lighthouse" %}<span class="lh-beam"></span><span class="lh-tower"></span><span class="lh-lamp"></span>
+{% elif r == "podium" %}<span class="pd-clock"><small>speaker's time</small><b data-clock>3:00</b></span>
+{% endif %}
+</div>
+<div class="band-text">
+<nav class="band-crumbs mono" aria-label="Breadcrumb"><a href="/gymkhana/">Gymkhana</a> / <a href="/gymkhana/clubs/?council={{ c.slug }}">{{ c.name }}</a> / <span aria-current="page">{{ kickers.get(r, k.name) }}</span></nav>
+<h1 id="club-name" class="band-name">{% if r == "book" %}<span class="bk-cap">{{ k.name[0] }}</span>{{ k.name[1:] }}{% else %}{{ k.name }}{% endif %}</h1>
+<p class="band-line">{{ k.tagline }}</p>
+</div>
+{% if r == "blueprint" %}<figure class="bp-fig"><span class="bp-dim bp-w" aria-hidden="true">← 320 mm →</span><span class="bp-dim bp-h" aria-hidden="true">↑ 140 mm ↓</span>{{ photo_slot(k.photo, eager=true) if k.photo else "" }}<figcaption class="mono">fig. 01 · {{ k.name|lower }} at work</figcaption></figure>{% endif %}
+{% endif %}
+<div class="band-act">{% if r != "terminal" %}{{ recruit_status(k, closes) }}{% endif %}{% if join_label %}<a class="mk on-room" href="#join">{{ join_label }}</a>{% endif %}</div>
+</section>
+{%- endmacro %}

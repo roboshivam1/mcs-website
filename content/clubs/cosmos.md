@@ -6,10 +6,12 @@ tagline: Astronomy, astrophysics and stargazing sessions.
 short: stars and space
 room: night-sky
 motto: Look up.
+photo: C3
 meets: Saturday, once a fortnight
 where: Physics lab, and the terrace after dark
 who: Classes VII to XII
 recruiting: open
+ask: What would you most like to see up there?
 order: 3
 draft: true
 ---

@@ -6,16 +6,14 @@ tagline: Robotics, automation and mechanical engineering projects.
 short: robots and engineering
 room: blueprint
 motto: Break it, fix it, write down why.
-photo: P5
+photo: C1
 meets: Tuesday and Thursday, after school
 where: Robotics lab
 who: Classes VI to XII
 who_note: No experience needed
 recruiting: open
+ask: What would you like to build?
 calendar:
-- when: 19 DEC
-  title: Inter-House RoboWars
-  note: Teams of four, one per house
 - when: JAN
   title: Soldering, level one
   note: For new members

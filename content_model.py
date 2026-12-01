@@ -274,6 +274,8 @@ class Club(Model):
     mentor: str | None = None
     members: int | None = Field(default=None, ge=0)
     recruiting: Literal["open", "auditions", "full", "closed"] = "closed"
+    ask: Annotated[str, StringConstraints(max_length=80)] = "Why do you want to join?"  # the question on the club's join form
+    whatsapp: Annotated[str, StringConstraints(pattern=r"^(91[6-9]\d{9})?$")] = ""  # the club's own number; empty: the Gymkhana's
     trophies: list[Trophy] = []
     calendar: list[ClubDate] = []
     order: int = 100

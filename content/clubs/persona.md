@@ -6,10 +6,12 @@ tagline: Theatre, street plays and scriptwriting.
 short: theatre and street plays
 room: curtains
 motto: From the top.
+photo: C7
 meets: Wednesday and Saturday
 where: Auditorium
 who: Classes VI to XII
 recruiting: auditions
+ask: On stage, backstage, or writing?
 order: 7
 draft: true
 ---

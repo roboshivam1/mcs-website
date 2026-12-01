@@ -6,10 +6,12 @@ tagline: Community service, charity outreach and social welfare.
 short: service and outreach
 room: lighthouse
 motto: Show up.
+photo: C12
 meets: Fortnightly, with drives on weekends
 where: Activity room
 who: Classes VIII to XII
 recruiting: open
+ask: Which cause matters most to you?
 order: 12
 draft: true
 ---

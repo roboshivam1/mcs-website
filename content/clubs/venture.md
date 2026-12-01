@@ -6,10 +6,12 @@ tagline: Business strategy, startups and financial literacy.
 short: startups and money
 room: ledger
 motto: Start small. Start anyway.
+photo: C4
 meets: Monday, after school
 where: Commerce room
 who: Classes IX to XII
 recruiting: closed
+ask: What's an idea you'd start, if you could?
 order: 4
 draft: true
 ---

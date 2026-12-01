@@ -68,6 +68,10 @@ are new, whether school is open, what's coming up. The live site rebuilds itself
 | An event | `gymkhana/events/<date>-<name>.md` | Copy `_TEMPLATE.md.txt`. The next one counts down on the Gymkhana home page; `signup: team` adds a sign-up button that writes a WhatsApp message |
 | Who can join a club | `who:` in its file | Write it as "Classes VI to XII": the "Open to" filter on All clubs reads the class numbers from it |
 | A club's few words for small lists | `short:` in its file | "robots and engineering", up to 40 letters |
+| The question on a club's join form | `ask:` in its file | "What would you like to build?" |
+| Where a club's applications go | `whatsapp:` in its file | The club's own WhatsApp number with 91 in front. Empty: the Gymkhana's number |
+| A club's trophies | `trophies:` in its file | Each one: `title` (Winners), `event`, `year`, `medal` (gold, silver, bronze or award). The shelf shows once there's one |
+| A club's photo | `photo:` in its file | C1 to C13 in photos.yaml, one per club |
 | The polaroids on the Gymkhana home page | `pages/gymkhana.yaml` → `mosaic` | Up to four, each a photo ID and a short handwritten caption |
 
 Club files we wrote ourselves carry `draft: true`. On the preview site they wear a red "Draft" tag, and every build lists

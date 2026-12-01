@@ -6,11 +6,13 @@ tagline: Contemporary, classical and street dance.
 short: dance, every style
 room: dance-floor
 motto: Count it in.
+photo: C5
 meets: Monday and Thursday, after school
 where: Activity hall
 who: Classes V to XII
 who_note: Auditions at the start of term
 recruiting: auditions
+ask: Which style do you dance, and for how long?
 order: 5
 draft: true
 ---

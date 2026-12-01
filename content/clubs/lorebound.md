@@ -6,10 +6,12 @@ tagline: Creative writing, poetry and book discussions.
 short: writing and books
 room: book
 motto: Every member gets a page.
+photo: C10
 meets: Tuesday, after school
 where: Library
 who: Classes V to XII
 recruiting: open
+ask: What do you like to read, or write?
 calendar:
 - when: JAN
   title: The Great Book Swap

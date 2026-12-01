@@ -6,10 +6,12 @@ tagline: Fine arts, sketching, painting and craft exhibitions.
 short: art and craft
 room: paint
 motto: Make a mess, then make it work.
+photo: C8
 meets: Thursday, after school
 where: Art room
 who: Classes III to XII
 recruiting: open
+ask: What do you like to make?
 order: 8
 draft: true
 ---

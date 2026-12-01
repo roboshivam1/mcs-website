@@ -6,10 +6,12 @@ tagline: Bands, choirs and music production.
 short: bands, choirs, production
 room: vinyl
 motto: Louder, but in tune.
+photo: C6
 meets: Tuesday and Friday, after school
 where: Music room
 who: Classes V to XII
 recruiting: auditions
+ask: What do you sing or play?
 calendar:
 - when: JAN
   title: Open Mic Night

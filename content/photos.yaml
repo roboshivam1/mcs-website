@@ -42,6 +42,20 @@ G10: {caption: "Enviro green drive, planting", ratio: 1/1, min: 1600}
 G11: {caption: "Cosmos stargazing at dusk", ratio: 1/1, min: 1600}
 G12: {caption: "Hack-a-Thon finalists presenting", ratio: 4/3, min: 2400}
 G13: {caption: "Macbeth curtain call", ratio: 4/3, min: 2400}
+# One photo per club, for the top of its page or beside "What we do"
+C1: {caption: "Kinetic in action", ratio: 4/3, min: 2400}
+C2: {caption: "LoopStack in action", ratio: 4/3, min: 2400}
+C3: {caption: "Cosmos in action", ratio: 4/3, min: 2400}
+C4: {caption: "Venture in action", ratio: 4/3, min: 2400}
+C5: {caption: "Pulse in action", ratio: 4/3, min: 2400}
+C6: {caption: "Resonance in action", ratio: 4/3, min: 2400}
+C7: {caption: "Persona in action", ratio: 4/3, min: 2400}
+C8: {caption: "Canvas in action", ratio: 4/3, min: 2400}
+C9: {caption: "ImagiLens in action", ratio: 4/3, min: 2400}
+C10: {caption: "LoreBound in action", ratio: 4/3, min: 2400}
+C11: {caption: "Enviro in action", ratio: 4/3, min: 2400}
+C12: {caption: "Beacon in action", ratio: 4/3, min: 2400}
+C13: {caption: "VoiceFloor in action", ratio: 4/3, min: 2400}
 
 A1: {caption: "The main gate, students arriving in the morning", ratio: 4/3, min: 2400}
 A2: {caption: "The building in 2008, from the old album", ratio: 4/3, min: 1200}
