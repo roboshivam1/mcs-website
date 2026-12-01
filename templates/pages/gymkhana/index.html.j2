@@ -9,7 +9,9 @@
 {% set count_words = {1: "One council", 2: "Two councils", 3: "Three councils", 4: "Four councils", 5: "Five councils"} %}
 {% block title %}Gymkhana · {{ site.name }}{% endblock %}
 {% block description %}The MCS Gymkhana: the student body of {{ site.name }}, Jaipur. {{ content.clubs|length }} clubs in {{ content.councils|length }} councils, run by students and guided by teachers.{% endblock %}
+{% block gym_css %}<link rel="stylesheet" href="{{ asset('css/gym-intro.css') }}">{% endblock %}
 {% block gym_js %}<script src="{{ asset('js/gym-home.js') }}" defer></script>{% if content.live and content.live.sky_club %}<script src="{{ asset('js/gym-sky.js') }}" defer></script>{% endif %}{% endblock %}
+{% block gym_intro %}{% include "gym/intro.html.j2" %}{% endblock %}
 {% block main %}
 
 <section class="gw g-hero">
@@ -18,6 +20,7 @@
 {{ hand("guided", "Guided by teachers.", cls="g-hero-hand") }}
 <p class="g-lede">{{ g.intro.replace("{clubs}", content.clubs|length|string).replace("{councils}", content.councils|length|string) }}</p>
 <div class="g-actions">{{ button("Find your club", "/gymkhana/clubs/") }}{% if upcoming %}{{ button("What's on", "#next", "paper-btn") }}{% endif %}</div>
+<a class="spin-note" data-spin href="/gymkhana/clubs/" hidden><span class="room-swatch" data-spin-swatch aria-hidden="true"></span><span><small>Today's spin</small><b data-spin-name></b> →</span></a>
 </div>
 <div class="collage">
 {% for m in g.mosaic %}{{ polaroid(m.photo, m.caption, cls="c" ~ loop.index) }}{% endfor %}

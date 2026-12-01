@@ -1,0 +1,86 @@
+/* The Gymkhana's slot machine intro (templates/gym/intro.html.j2). Shown only when html has
+   .gintro-on; it removes itself, and hides itself after 6 seconds even if the script never runs. */
+.gintro { display: none; }
+.gintro-on .gintro { display: block; position: fixed; inset: 0; z-index: 200; background: #1A1612; overflow: hidden; animation: gi-failsafe 0s 6s forwards; }
+@keyframes gi-failsafe { to { visibility: hidden; pointer-events: none; } }
+
+/* before the reels are built: the machine at rest */
+.gi-start { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; color: var(--paper, #F4ECDD); }
+.gi-start .mono { color: #F7D774; }
+.gi-start b { font: 800 clamp(56px, 10vw, 140px)/.9 "Anek Devanagari", sans-serif; font-variation-settings: "wdth" 125; }
+.gi-start .hand { font-size: clamp(30px, 4vw, 52px); color: #F7D774; transform: rotate(-2deg); }
+.go .gi-start { display: none; }
+
+/* three reels, side by side; each shows one third of every room */
+.gi-reels { position: absolute; inset: 0; display: flex; gap: 6px; background: #0B0907; transform-origin: 0 0; overflow: hidden; }
+.gi-reel { position: relative; flex: 1; overflow: hidden; }
+.gi-reel::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(0,0,0,.55), transparent 22%, transparent 78%, rgba(0,0,0,.55)); transition: opacity .3s; }
+.gi-reel.stopped::after { opacity: .35; }
+.won .gi-reel::after, .leaving .gi-reel::after { opacity: 0; }
+.won .gi-reels { gap: 0; transition: gap .18s; }
+.gi-strip { will-change: transform; }
+.gi-reel:nth-child(2) .sp-in { margin-left: calc(-100vw / 3 - 2px); }
+.gi-reel:nth-child(3) .sp-in { margin-left: calc(-200vw / 3 - 4px); }
+
+/* a room, full screen */
+.sp { position: relative; overflow: hidden; }
+.sp-in { position: absolute; top: 0; left: 0; width: 100vw; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 6vw; box-sizing: border-box; color: var(--fg); }
+.sp-k { font: 600 clamp(11px, 1.2vw, 14px)/1 "Gym Mono", monospace; letter-spacing: .12em; opacity: .85; }
+.sp-n { display: block; margin: 2vh 0 1.5vh; font-weight: 800; font-size: var(--ns, 15vw); line-height: .9; white-space: nowrap; font-variation-settings: "wdth" 115; letter-spacing: -.02em; }
+.sp-t { font-size: clamp(16px, 2vw, 26px); max-width: 30em; opacity: .9; }
+.sr-blueprint .sp-n, .sr-terminal .sp-n { font-family: "Gym Mono", monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: calc(var(--ns) * .92); }
+.sr-terminal .sp-n::after { content: "_"; }
+.sr-night-sky .sp-n { font-weight: 300; text-transform: uppercase; letter-spacing: .16em; font-variation-settings: "wdth" 100; font-size: calc(var(--ns) * .82); }
+.sr-ledger .sp-n, .sr-podium .sp-n { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-variation-settings: normal; }
+.sr-dance-floor .sp-n { font-style: italic; text-transform: uppercase; font-variation-settings: "wdth" 125; color: #FF38AA; text-shadow: .04em .04em 0 #38D6FF; }
+.sr-curtains .sp-n { font-family: "Rozha One", Georgia, serif; font-weight: 400; font-variation-settings: normal; }
+.sr-paint .sp-n { font-family: "Gym Hand", cursive; font-weight: 700; font-variation-settings: normal; font-size: calc(var(--ns) * 1.25); }
+.sr-book .sp-n { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-weight: 500; font-variation-settings: normal; }
+.sr-book .sp-n::first-letter { color: #B4432A; }
+.sr-film .sp-n { font-variation-settings: "wdth" 100; }
+.sr-dance-floor, .sr-curtains, .sr-lighthouse { background-size: auto; }
+
+/* the marquee bulbs round the edge, chasing */
+.gi-bulbs i { position: absolute; inset: 0; pointer-events: none; }
+.gi-bulbs i { background:
+  radial-gradient(circle, #FFE9A0 0 3.5px, transparent 4.5px) 0 0 / 28px 14px repeat-x,
+  radial-gradient(circle, #FFE9A0 0 3.5px, transparent 4.5px) 0 100% / 28px 14px repeat-x,
+  radial-gradient(circle, #FFE9A0 0 3.5px, transparent 4.5px) 0 0 / 14px 28px repeat-y,
+  radial-gradient(circle, #FFE9A0 0 3.5px, transparent 4.5px) 100% 0 / 14px 28px repeat-y; }
+.gi-bulbs i:last-child { background-position: 14px 0, 14px 100%, 0 14px, 100% 14px; }
+.go .gi-bulbs i:first-child { animation: gi-chase .22s steps(1) infinite; }
+.go .gi-bulbs i:last-child { animation: gi-chase .22s steps(1) .11s infinite; }
+.won .gi-bulbs i { animation-duration: .1s !important; filter: drop-shadow(0 0 6px #FFD54A); }
+@keyframes gi-chase { 0% { opacity: 1; } 50% { opacity: .15; } }
+
+/* the lever on the right: pulled once at the start */
+.gi-lever { position: absolute; right: 18px; top: 50%; width: 30px; height: 180px; margin-top: -90px; }
+.gi-arm { position: absolute; left: 13px; bottom: 30px; width: 5px; height: 140px; background: linear-gradient(90deg, #8A8F99, #E5E8EE, #8A8F99); border-radius: 3px; transform-origin: 50% 100%; }
+.gi-arm i { position: absolute; left: -11px; top: -14px; width: 27px; height: 27px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF8A73, #C2361F 60%, #7A1E10); box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+.gi-base { position: absolute; left: 3px; bottom: 16px; width: 26px; height: 26px; border-radius: 6px; background: #3A3632; box-shadow: inset 0 2px 0 rgba(255,255,255,.15); }
+.go .gi-arm { animation: gi-pull .5s cubic-bezier(.5, 0, .3, 1) forwards; }
+@keyframes gi-pull { 0% { transform: scaleY(1); } 35% { transform: scaleY(-.55); } 100% { transform: scaleY(1); } }
+.won .gi-lever, .leaving .gi-lever, .leaving .gi-bulbs, .leaving .gi-skip { opacity: 0; transition: opacity .2s; }
+@media (max-width: 640px) { .gi-lever { right: 6px; transform: scale(.7); } }
+
+/* the win */
+.gi-jack { position: absolute; left: 50%; top: 7%; width: clamp(130px, 16vw, 200px); aspect-ratio: 1; margin-left: calc(clamp(130px, 16vw, 200px) / -2);
+  display: grid; place-items: center; border-radius: 50%; border: 7px solid #fff; background: #C2361F; color: #fff;
+  font: 800 clamp(22px, 2.6vw, 32px)/1 "Anek Devanagari", sans-serif; font-variation-settings: "wdth" 115; box-shadow: 0 16px 30px -8px rgba(0,0,0,.7);
+  opacity: 0; transform: scale(2.4) rotate(-30deg); pointer-events: none; }
+.won .gi-jack { animation: gi-slam .34s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.leaving .gi-jack { opacity: 0 !important; transition: opacity .15s; animation: none; }
+@keyframes gi-slam { to { opacity: 1; transform: scale(1) rotate(-12deg); } }
+.won .sp-n { animation: gi-pop .4s ease-out; }
+@keyframes gi-pop { 40% { transform: scale(1.06); } }
+.gi-skip { position: absolute; right: 22px; bottom: 22px; color: rgba(244,236,221,.6); font-size: 11px; }
+
+/* "Today's spin" on the board, left behind by the intro */
+.spin-note { position: relative; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; padding: 10px 16px 10px 10px; background: var(--sticky); color: var(--ink) !important; text-decoration: none; font-weight: 700; transform: rotate(-4deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8); border-radius: 2px; }
+.spin-note .room-swatch { width: 40px; height: 40px; font-size: 12px; }
+.spin-note small { display: block; font: 600 11px/1.2 "Gym Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.spin-note b { font-size: 20px; }
+.spin-note:hover b { color: var(--marker); }
+.gi-bit { position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 3; }
+.gi-jack { z-index: 4; }

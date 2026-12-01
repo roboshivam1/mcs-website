@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{{ asset('css/gym.css') }}">{% block gym_css %}{% endblock %}{% endblock %}
 {% block body_attrs %} class="gym"{% endblock %}
 {% block header %}
+{% block gym_intro %}{% endblock %}
 {% set g = content.gymkhana %}
 {% set nav = [("Clubs", "/gymkhana/clubs/"), ("Events", "/gymkhana/events/"), ("Projects", "/gymkhana/projects/"), ("Council", "/gymkhana/council/"), ("About", "/gymkhana/about/")] %}
 {% set join = "/gymkhana/join/" if "/gymkhana/join/" in routes else "/gymkhana/#join" %}

@@ -9,6 +9,9 @@
   d.classList.add("js");
   if (lite || still) d.classList.add("lite");
   if (!lite && !still && location.pathname === "/") d.classList.add("intro-on");
+  /* The Gymkhana's own intro: the slot machine, on every load of its home page (not when a link
+     points somewhere on the page, like /gymkhana/#join). */
+  if (!lite && !still && location.pathname === "/gymkhana/" && !location.hash) d.classList.add("gintro-on");
   var skip = function (e) { if (d.classList.contains("lite") && e.viewTransition) e.viewTransition.skipTransition(); };
   window.addEventListener("pagereveal", skip);
   window.addEventListener("pageswap", skip);

@@ -1,0 +1,16 @@
+{# The Gymkhana's intro: a slot machine. Three reels spin through all the clubs' rooms and stop, one
+   after another, on the same club: today's room. Then the whole picture shrinks into the "Today's
+   spin" note on the board. Only on the home page, only when html has .gintro-on (see motion_head.js),
+   and a tap or any key skips it. Styles: gym-intro.css. #}
+{% set rooms = [] %}
+{% for k in content.clubs %}{% set _ = rooms.append({"slug": k.slug, "name": k.name, "room": k.room, "council": content.council_of(k).short, "line": k.short or k.tagline, "url": k.url, "n": loop.index}) %}{% endfor %}
+<div class="gintro" aria-hidden="true">
+<div class="gi-start"><span class="mono">MCS Gymkhana</span><b>{{ content.clubs|length }} rooms.</b><span class="hand">Which one today?</span></div>
+<div class="gi-reels"><div class="gi-reel"><div class="gi-strip"></div></div><div class="gi-reel"><div class="gi-strip"></div></div><div class="gi-reel"><div class="gi-strip"></div></div></div>
+<div class="gi-bulbs"><i></i><i></i></div>
+<div class="gi-lever"><span class="gi-arm"><i></i></span><span class="gi-base"></span></div>
+<div class="gi-jack">JACKPOT!</div>
+<span class="gi-skip mono">tap to skip</span>
+</div>
+<script>{% include "gym/intro.js" %}
+MCSSlot({{ {"rooms": rooms, "total": content.clubs|length}|tojson }});</script>
